@@ -42,4 +42,13 @@ describe("App routing", () => {
     expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /任务列表/ })).not.toBeInTheDocument();
   });
+
+  it("redirects the root path to the login page when signed out", () => {
+    renderAt("/");
+
+    expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: /fish farm video intelligence/i }),
+    ).not.toBeInTheDocument();
+  });
 });

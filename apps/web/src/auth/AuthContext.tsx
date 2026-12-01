@@ -28,9 +28,14 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+/** 校验登录态的最长等待时间，超时按未登录处理，避免卡在“正在校验”。 */
+const SESSION_CHECK_TIMEOUT_MS = 5000;
+
 /**
  * 登录态：token 存 localStorage，启动时用 /auth/me 校验一次。
- * 没有 token 时直接是 anonymous，不发请求（未登录首屏不会闪 loading）。
+ * - 没有 token 时直接是 anonymous，不发请求（未登录首屏不会闪 loading）；
+ * - 有 token 且校验成功 → 直接进入工作台（这是“已登录自动恢复”，不会停在登录页）；
+ * - 校验失败或超时 → 清 token 并回到登录页。
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser>();
@@ -42,22 +47,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     let cancelled = false;
+
+    const markAnonymous = () => {
+      if (cancelled) return;
+      setAccessToken(undefined);
+      setUser(undefined);
+      setStatus("anonymous");
+    };
+
+    // 网络挂起时 fetch 不会 reject，用超时兜底。
+    const timer = setTimeout(markAnonymous, SESSION_CHECK_TIMEOUT_MS);
+
     apiClient
       .me()
       .then((result) => {
         if (cancelled) return;
+        clearTimeout(timer);
         setUser(result.user as AuthUser);
         setStatus("authenticated");
       })
       .catch(() => {
+        clearTimeout(timer);
         // token 过期或被禁用：清掉，回到登录页。
-        if (cancelled) return;
-        setAccessToken(undefined);
-        setUser(undefined);
-        setStatus("anonymous");
+        markAnonymous();
       });
+
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, []);
 
