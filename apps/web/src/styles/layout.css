@@ -1,0 +1,125 @@
+.app-shell {
+  min-height: 100vh;
+  background: radial-gradient(circle at 82% 12%, var(--bg-glow), transparent 30%), var(--bg);
+}
+
+.topbar {
+  max-width: 1180px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 28px;
+}
+
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+nav {
+  display: flex;
+  gap: 22px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+nav a:hover {
+  color: var(--accent);
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 44px 28px 90px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 28px;
+  align-items: end;
+  padding: 40px 0 54px;
+}
+
+.hero.compact {
+  padding: 12px 0 30px;
+}
+
+.hero h1 {
+  max-width: 720px;
+  margin: 0;
+  font-size: clamp(2.8rem, 7vw, 6rem);
+  line-height: 0.93;
+  letter-spacing: -0.075em;
+  font-weight: 800;
+}
+
+.hero.compact h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+}
+
+.hero-copy {
+  grid-column: 1;
+  max-width: 580px;
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.hero-status {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  padding: 12px 16px;
+  border: 1px solid #cddbd5;
+  border-radius: 999px;
+  color: #45625b;
+  font-size: 0.82rem;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.workspace-grid > .panel:nth-child(3) {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+.panel-wide {
+  grid-column: 1 / -1;
+  max-width: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 760px) {
+  .topbar,
+  .hero {
+    display: block;
+  }
+  .topbar nav {
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .topbar-user {
+    margin-top: 14px;
+  }
+  .hero-status {
+    display: inline-block;
+    margin-top: 24px;
+  }
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
