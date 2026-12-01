@@ -1,0 +1,187 @@
+# 数据集版本清单 dataset-v0.1（草案）
+#
+# 只登记元信息；原始图像、视频、权重一律不提交到 Git。
+# 字段为 pending 表示尚未核对，禁止在未核对时改成具体值或写"已确认"。
+# 规范依据：docs/datasets/annotation-spec-v0.1.md、docs/datasets/dead-fish-dataset-selection.md
+
+datasetVersion: v0.1
+status: verified-3-public-sources   # 三个公开来源已下载并核对；self-collected 仍为 0
+updatedAt: "2026-12-01"
+owner: 潘禹恒
+reviewers: [姜瀚镇, 刘浩洋]
+spec: docs/datasets/annotation-spec-v0.1.md
+sourcesDoc: docs/datasets/dataset-sources.md    # 来源说明书：链接、许可证、哈希、获取与校验方法
+
+# 类别字典（v0.1 固定三类，鱼种细分待 PRD §9 确认）
+classes:
+  - code: LIVE
+    name: 活鱼
+  - code: SUSPECTED_DEAD
+    name: 疑似死亡
+  - code: UNCERTAIN
+    name: 不确定
+
+sources:
+  - id: ras-mortdb
+    name: RAS-MortDB
+    role: train-primary
+    url: https://zenodo.org/records/21829219        # v1.1.0 具体记录
+    doi: 10.5281/zenodo.20631781                   # 概念 DOI（指向最新版本）
+    license: CC-BY-4.0
+    licenseEvidence: 包内 LICENSE 文件首行 "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+    downloadedAt: "2026-12-01"
+    fileName: RAS-MortDB-v1.1.0.zip
+    fileSizeBytes: 785791682
+    sha256: b477a3f124989dbfddc7d009d3dd6539f89a0b801e18529620741a2a60b21fbc
+    declaredSamples: 2000
+    verifiedSamples: 3400                          # 1400 原图 + 1400 增强 + 400 valid + 200 test
+    verifiedBoxes: { Dead: 5273, Live: 7462 }      # 按全量 3400 张统计
+    verifiedEmptyImages: 72                        # 占 2.1%
+    verifiedSplits: { train: 2800, valid: 400, test: 200 }
+    verifiedSplitsBoxes: { train: { Dead: 4408, Live: 6418 }, valid: { Dead: 554, Live: 734 }, test: { Dead: 311, Live: 310 } }
+    uniqueSourceKeys: 1400                         # train 2800 张 = 1400 源图键 × 2 变体（.rf.<hash>）
+    resolution: 416x416                            # Roboflow 导出时已缩放
+    annotationFormat: YOLO txt
+    classMapping: { "0": SUSPECTED_DEAD, "1": LIVE }   # 源类别名为 Dead / Live
+    note: >
+      死鱼标签主来源，半商业 RAS、90 天采集、环境光与补光两种条件。
+      源数据只有 Dead / Live 两类，没有 UNCERTAIN；本仓库把 Dead 映射为
+      SUSPECTED_DEAD（对外文案必须写"疑似"），Live 映射为 LIVE。
+      数据集自带训练权重（weights/pytorch/ 12 个 .pt）与 84 份 args.yaml，可作为对照。
+      版本元信息有坑：文件名 v1.1.0，包内 CITATION.cff 写 version: 1.0.0；
+      README 提到的 dataset/data.yaml 实际不存在。记版本须同时记文件名 + CITATION + SHA256。
+
+  - id: dead-fish-dataset
+    name: dead_fish_dataset
+    role: supplement-optional
+    # 修正：原登记为 https://unnc.digitalcommonsdata.com/datasets/2xjxsvctzr/1，该域名无法访问；
+    # DOI 前缀 10.17632 对应 Mendeley Data，实际位置如下（2026-12-01 实测可达）。
+    url: https://data.mendeley.com/datasets/2xjxsvctzr/1
+    downloadUrl: https://data.mendeley.com/public-api/zip/2xjxsvctzr/download/1
+    doi: 10.17632/2xjxsvctzr.1
+    authors: [Zhennan TIAN, Heng ZHANG]
+    institutions: [University of Nottingham - Ningbo China, South China Normal University]
+    publishedAt: "2024-06-27"
+    license: CC-BY-4.0
+    licenseEvidence: 页面 Licence 栏标注 "CC BY 4.0"；包内为 .rar，无独立 LICENSE 文件，故以页面为准
+    downloadedAt: "2026-12-01"
+    fileName: dead_fish_dataset_2.3GB.zip
+    fileSizeBytes: 2467448108
+    sha256: 8ac2b710b261a31592ad86ef85cb1f027aa1c53aea91fab04a2dd090dbe0d870
+    md5: 6de4a8d5e96cb0188e14b8dbca47e89d
+    archiveLayout: zip 内仅一个 rar（dead_fish_dataset/dead_fish_dataset.rar，2,468,356,264 B），需两层解压；Windows 自带 tar.exe(bsdtar) 可直接解 rar
+    declaredSamples: null
+    verifiedSamples: 4766
+    verifiedBoxes: { "0(死鱼)": 40044 }
+    verifiedSplits: { train: 2891, val: 1094, test: 781 }
+    resolution: 1920x1080（train 中约 1% 为 4000x3000）
+    annotationFormat: YOLO txt
+    classMapping: { "0": SUSPECTED_DEAD }
+    note: >
+      UAV 俯视角，只作补充训练或跨域测试，不得与水下数据混为一个不分层的测试集。
+      单一类别（死鱼），无活鱼对照；框极小（宽中位数仅图宽 0.9%），
+      套 416×416 训练会丢目标，需切片或提高输入尺寸。
+
+  - id: pond-underwater
+    name: pond underwater fish detection
+    role: supplement-underwater
+    url: https://data.mendeley.com/datasets/7w45jx35hd/1
+    downloadUrl: https://data.mendeley.com/public-api/zip/7w45jx35hd/download/1
+    doi: 10.17632/7w45jx35hd.1
+    authors: [Vijayalakshmi M, Sasithradevi A]
+    institutions: [VIT University - Chennai Campus]
+    publishedAt: "2024-07-15"
+    license: CC-BY-4.0
+    licenseEvidence: 页面 Licence 栏标注 "CC BY 4.0"（包内无独立 LICENSE 文件，以页面为准）
+    downloadedAt: "2026-12-01"
+    fileName: pond-underwater-586.zip
+    fileSizeBytes: 17314678
+    sha256: 49a33321ca172f5cfe6a890fff83205c0395d912e95aa2dcb563206ef22efd4e
+    md5: 0f111874cf3e6f1236f57ab49174b5be
+    declaredSamples: 586
+    verifiedSamples: 586
+    verifiedBoxes: { "0(活鱼)": 10607 }
+    verifiedSplits: { train: 409, val: 118, test: 59 }
+    resolution: 640x640
+    annotationFormat: YOLO txt
+    classMapping: { "0": LIVE }
+    note: >
+      586 张 640×640 水下关键帧，含浑浊、遮挡、高密度（每图中位数 18 条、最多 39 条）；
+      单一物种 Orange Chromide（Etroplus maculatus），金奈 Kolathur 池塘；
+      只有活鱼框，不能用于死鱼单独训练，仅作跨域测试/预训练。
+      Mendeley 对 HEAD 请求返回 403，只能用 GET 下载。
+
+  - id: self-collected-v0.1
+    name: fish-farm-self-collected-v0.1
+    role: val-and-test
+    url: null
+    license: 团队内部（需授权记录）
+    downloadedAt: null
+    sha256: pending
+    verifiedSamples: null
+    note: 最终验证与测试来源；每段视频需记录鱼种、池塘、日期时段、相机位置、分辨率、帧率、光照与浑浊度
+
+split:
+  rule: group-by-video-or-shoot-batch
+  ratio: { train: 0.70, val: 0.15, test: 0.15 }
+  groupKey:
+    selfCollected: videoId
+    rasMortdb: tankId+shootDate          # 文件名 tl_<桶号>_<帧号>_<日期>_<时间>
+  train: [ras-mortdb]
+  val: [self-collected-v0.1]
+  test: [self-collected-v0.1]
+  leakageGuard: 同一视频相邻帧、同一池塘同一天不得跨 train/val/test
+  testFreeze: true          # 测试集只在实验结束后评估一次，调阈值只用 val
+  manifestFiles: pending    # 导出脚本生成后补入文件清单与帧哈希
+
+  # RAS-MortDB 的两套划分（EXP-20261130-01 / -02 使用）
+  rasMortdbOfficial:
+    rule: 数据集自带（按图片随机拆分）
+    counts: { train: 2800, valid: 400, test: 200 }
+    leakCheck: >
+      按 tankId+shootDate 核查后，test 中 199/200（99.5%）、valid 中 399/400（99.8%）
+      的图片在 train 里有同桶同日样本 ⇒ 该划分不能作为泛化能力证据。
+    checkedBy: training/src/check_split_leakage.py
+  rasMortdbGrouped:
+    rule: 本仓库按 tankId+shootDate 整组重划分，seed 0
+    counts: { train: 2286, val: 555, test: 559 }
+    groups: { train: 34, val: 10, test: 8 }
+    manifestSha256: 见 <yolo-grouped>/split_manifest.json
+    builder: training/src/dataset.py --group-regex "(tl_\d+)_\d+_(\d{8})"
+
+cleaning:
+  - 近重复与相邻帧去重（感知哈希 + videoId 分组校验）
+  - 越界框、空标注、非法类别值清理，空帧归档不静默丢弃
+  - 同一 trackId 的健康状态跳变逐条复核
+  - 类别、场景、光照分布统计，死鱼样本不得集中于单一场景
+
+stats:
+  totalSamples: 8752                       # 三个公开来源合计 3400 + 586 + 4766；自采为 0
+  totalBoxes: 63386                        # 12735 + 10607 + 40044
+  perClass: { Dead: 5273, Live: 7462 }     # 仅 ras-mortdb 的框数，不是图片数
+  perScene: pending                        # 清晰 / 浑浊 / 反光 / 低照度 / 遮挡 / 密集鱼群 尚未分层统计
+  resolution: { ras-mortdb: 416x416, pond-underwater: 640x640, dead-fish-dataset: 1920x1080 }
+  sourceBreakdown: { ras-mortdb: 3400, pond-underwater: 586, dead-fish-dataset: 4766, self-collected-v0.1: 0 }
+  note: 三个公开来源视角/类别互不重叠，不得混为一个不分层的测试集
+
+changelog:
+  - version: v0.1
+    date: "2026-11-30"
+    change: 建立版本清单骨架；登记四个候选来源、三类标签、分组划分规则与质检项；下载、许可证核对、哈希与统计待补
+  - version: v0.1
+    date: "2026-12-01"
+    change: >
+      RAS-MortDB v1.1.0 已下载并核对：许可证 CC BY 4.0（包内 LICENSE 一致）、
+      SHA256 已实测、类别映射确定为 Dead→SUSPECTED_DEAD / Live→LIVE、
+      记录官方划分与按组重划分两套统计。其余三个来源仍未下载。
+  - version: v0.1
+    date: "2026-12-01"
+    change: >
+      三个公开来源全部下载并实测，补齐 pending 字段（许可证证据、SHA256/MD5、
+      逐划分图片与框数、分辨率、类别映射、下载日期）。
+      修正 dead-fish-dataset 的 url：原 unnc.digitalcommonsdata.com 无法访问，
+      实际位于 data.mendeley.com（DOI 10.17632/2xjxsvctzr.1）；
+      补记其两层压缩结构（zip 内含 rar）与解压方法。
+      新增 docs/datasets/dataset-sources.md 作为来源说明书。
+      status 由 partial-verified-ras-mortdb 改为 verified-3-public-sources；
+      self-collected-v0.1 仍为 0，val/test 依旧缺失。

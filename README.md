@@ -10,6 +10,9 @@
 - [团队协作与仓库规范](docs/team/project-governance.md)
 - [模型实验记录模板](docs/model/experiment-record-template.md)
 - [死鱼数据集选择与维护规范](docs/datasets/dead-fish-dataset-selection.md)
+- [数据集标注规范 v0.1](docs/datasets/annotation-spec-v0.1.md)
+- [数据版本清单 v0.1](docs/datasets/manifests/dataset-v0.1.yaml)
+- [数据集来源说明书](docs/datasets/dataset-sources.md)
 - [工作报告归档](docs/reports/README.md)
 - [共享 skills 目录](skills/README.md)
 
@@ -118,7 +121,7 @@ git remote add upstream https://github.com/cheng180/fish.git
 | 工作内容 | 加载 skill | 主要文档 |
 |---|---|---|
 | 所有人：Issue、分支、PR、报告 | `required/fish-project-governance` + `required/fish-documentation` | `docs/team/`、`docs/reports/` |
-| 潘宇恒、姜瀚镇、刘浩洋：数据集、训练、推理和模型交付 | `deep-learning/fish-deep-learning` | `docs/datasets/`、`docs/model/`、`docs/design/` |
+| 潘禹恒、姜瀚镇、刘浩洋：数据集、训练、推理和模型交付 | `deep-learning/fish-deep-learning` | `docs/datasets/`、`docs/model/`、`docs/design/` |
 | 程鹏炜：TypeScript 页面 | `owner-only/fish-frontend` | `docs/requirements/`、`docs/design/` |
 | 程鹏炜：TypeScript API 和任务编排 | `owner-only/fish-backend` | `docs/design/` |
 | 程鹏炜：测试、部署和发布 | `owner-only/fish-testing-deployment` | `docs/requirements/`、`docs/team/` |
@@ -142,7 +145,7 @@ Copy-Item .\skills\deep-learning\fish-deep-learning $skillRoot -Recurse -Force
 ### 3. 标准工作流程
 
 1. 先创建 Issue：写清背景、目标/非目标、影响模块、验收条件、依赖和风险。
-2. 个人分支从对应基线创建：模型组三人（潘宇恒、姜瀚镇、刘浩洋）从 `model/framework` 开，其他模块从 `main` 开。示例：`feat/123-video-upload`、`model/exp-001-ras-mortdb`、`docs/125-dataset-report`。
+2. 个人分支从对应基线创建：模型组三人（潘禹恒、姜瀚镇、刘浩洋）从 `model/framework` 开，其他模块从 `main` 开。示例：`feat/123-video-upload`、`model/exp-001-ras-mortdb`、`docs/125-dataset-report`。
 3. 按工作起始日期、姓名和工作内容创建报告目录：
 
    ```text

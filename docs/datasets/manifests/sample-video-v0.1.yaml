@@ -1,0 +1,61 @@
+# 固定样例视频清单 sample-video-v0.1（草案）
+#
+# 用途：模型验收、PR 证据、回归对比的唯一固定输入。同一版本内视频不允许替换。
+# 视频文件本身不进 Git（见 .gitignore），只登记位置、哈希与期望结果。
+
+sampleVideoVersion: v0.1
+status: draft-pending-collection
+updatedAt: "2026-11-30"
+owner: 潘禹恒
+related:
+  - docs/requirements/product-requirements.md §8 模型验收
+  - docs/design/technical-design.md §8.1 test 环境
+  - docs/datasets/annotation-spec-v0.1.md
+
+cases:
+  - id: SV-01-normal
+    scene: 清晰、光照充足、鱼群分散
+    file: pending
+    durationMs: pending
+    resolution: pending
+    frameRate: pending
+    variableFrameRate: pending
+    content: 以 LIVE 为主，无死鱼
+    expected:
+      - 每条检测含类别、置信度、坐标、trackId、timestampMs
+      - deadFishCount 为 0，报告不出现"疑似死亡"告警
+    source: 自采（需授权记录）
+    sha256: pending
+
+  - id: SV-02-dead
+    scene: 同一池塘，含人工确认的死鱼
+    file: pending
+    durationMs: pending
+    resolution: pending
+    frameRate: pending
+    variableFrameRate: pending
+    content: LIVE + 至少 1 条 SUSPECTED_DEAD
+    expected:
+      - 死鱼使用独立颜色/标签，文案为"疑似/待复核"
+      - 报告 deadFishCount 与结构化结果一致
+    source: 自采（需授权记录）
+    sha256: pending
+
+  - id: SV-03-degraded
+    scene: 浑浊或水面强反光，低置信度场景
+    file: pending
+    durationMs: pending
+    resolution: pending
+    frameRate: pending
+    variableFrameRate: pending
+    content: 可见性差，允许大量 UNCERTAIN
+    expected:
+      - 报告 warnings 出现清晰度或反光提示
+      - 不因低置信度伪造成功数据
+    source: 自采（需授权记录）
+    sha256: pending
+
+acceptanceUse:
+  - 模型启用前必须跑完 SV-01~SV-03，结果写入实验记录与 PR
+  - 换模型、换阈值、换预处理都必须用同一版本样例视频对比
+  - 替换样例视频需升版本号，并在 changelog 说明原因

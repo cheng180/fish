@@ -17,6 +17,15 @@
 - 许可证、署名要求、是否允许二次分发。
 - 对本项目的用途：baseline、补充训练、验证、测试或仅参考。
 
+## 版本化清单
+
+具体版本、划分数量、哈希与来源状态写在清单文件里，登记表只保留用途和许可结论：
+
+- `docs/datasets/manifests/dataset-v0.1.yaml`：dataset-v0.1 的来源、角色、划分与哈希
+- `docs/datasets/manifests/sample-video-v0.1.yaml`：三支固定验收样例
+- `docs/datasets/dataset-sources.md`：来源说明书（链接、DOI、许可证证据、下载与校验命令）
+- 标注规则见 `docs/datasets/annotation-spec-v0.1.md`
+
 ## RAS-MortDB v1.0.0 下载记录
 
 下载与校验时间：2026-11-30。原始数据不进 Git，仓库只保留本记录。

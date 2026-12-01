@@ -7,7 +7,7 @@
 | 成员 | 当前可参与范围 | 已知状态/初始建议 | 必须交付 |
 |---|---|---|---|
 | 程鹏炜 | 前端、后端、部署、测试、模型接口协调 | 负责把模型输入/输出、任务状态和部署约束写清楚，不单方面决定模型指标 | 页面/API、任务状态机、环境说明、联调和发布验收 |
-| 潘宇恒 | 正常鱼类分割、死鱼识别、训练策略、水下增强、评估/推理 | 尚未固定；按 Issue 认领一个主模块并可参与其他模块 | 对应模块设计、实验配置、验证记录和工作报告 |
+| 潘禹恒 | 正常鱼类分割、死鱼识别、训练策略、水下增强、评估/推理 | 尚未固定；按 Issue 认领一个主模块并可参与其他模块 | 对应模块设计、实验配置、验证记录和工作报告 |
 | 姜瀚镇 | 正常鱼类分割、死鱼识别、训练策略、水下增强、评估/推理 | 尚未固定；可优先承担横向训练策略或水下数据处理，也可调整 | 对应模块设计、实验配置、验证记录和工作报告 |
 | 刘浩洋 | 共享训练框架、正常鱼类分割、死鱼识别、训练策略、水下增强、评估/推理 | 已提交 `training/` YOLO26 检测/分割 baseline 框架；共享框架维护不等于后续永久主责 | 共享框架维护或所认领模块的设计、代码/配置、验证记录和工作报告 |
 
@@ -73,14 +73,14 @@ fish/
 ## 3.1 Skill 加载规则
 
 - 所有人：`skills/required/fish-project-governance` + `skills/required/fish-documentation`。
-- 潘宇恒、姜瀚镇、刘浩洋：再加载 `skills/deep-learning/fish-deep-learning`。
+- 潘禹恒、姜瀚镇、刘浩洋：再加载 `skills/deep-learning/fish-deep-learning`。
 - 程鹏炜：按任务加载 `skills/owner-only/fish-frontend`、`fish-backend` 或 `fish-testing-deployment`。
 - 不要求模型成员加载前端、后端、测试或部署 skill。
 
 ## 3. 分支规范
 
 - `main`：可交付分支，禁止直接推送。
-- `model/framework`：模型组集成分支。潘宇恒、姜瀚镇、刘浩洋 的改动一律从这里开分支，不从 `main` 开；该分支由模型负责人维护，定期从 `main` 同步，合并顺序是个人分支 → `model/framework` → `main`。
+- `model/framework`：模型组集成分支。潘禹恒、姜瀚镇、刘浩洋 的改动一律从这里开分支，不从 `main` 开；该分支由模型负责人维护，定期从 `main` 同步，合并顺序是个人分支 → `model/framework` → `main`。
 - `develop`：集成分支；如果团队暂时不维护长期集成分支，则所有 PR 直接合并到 `main`，但必须保留 PR 审查。
 - `feat/<scope>-<short-name>`：新功能，例如 `feat/video-analysis-page`。
 - `fix/<scope>-<short-name>`：缺陷修复。
