@@ -26,7 +26,7 @@ BASELINE_SEG = ROOT / "modules" / "segmentation" / "configs" / "exp-002-usis10k-
 
 REQUIRED_API = ("MODULE", "TITLE", "OWNER", "TASK", "describe", "load_config", "train", "evaluate", "export")
 MODULES = (cls_api, seg_api, uw_api)
-EXPECTED_OWNER = {"cls": "姜瀚镇", "seg": "刘浩洋", "underwater": "潘宇恒"}
+EXPECTED_OWNER = {"cls": "姜瀚镇", "seg": "刘浩洋", "underwater": "潘禹恒"}
 EXPECTED_DIR = {"cls": "classification", "seg": "segmentation", "underwater": "underwater"}
 
 
@@ -93,8 +93,12 @@ def check_default_configs() -> list[str]:
 
 def check_underwater_is_data_only() -> list[str]:
     problems: list[str] = []
-    if uw_api.describe().get("status") != "not_implemented":
-        problems.append("underwater 应标记 not_implemented")
+    status = uw_api.describe().get("status")
+    # 数据模块永远不训练；status 允许 not_implemented（只有接口）或 implemented（已产出数据版本）
+    if status not in {"implemented", "not_implemented"}:
+        problems.append(f"underwater 的 status 取值异常：{status!r}")
+    if status == "implemented" and not hasattr(uw_api, "build_dataset_version"):
+        problems.append("underwater 标为 implemented 时必须实现 build_dataset_version")
     try:
         uw_api.train(None)
         problems.append("underwater.train 应该抛 NotImplementedError")

@@ -21,10 +21,10 @@ training/
 │  │  ├─ configs/                #   exp-002-usis10k-seg.yaml（基线）、smoke.yaml、seg-NNN-*.yaml
 │  │  ├─ src/                    #   分割专属实现：掩码质量检查、后处理
 │  │  └─ README.md
-│  └─ underwater/                # underwater 水下数据（主责：潘宇恒）
-│     ├─ api.py                  #   只有接口声明（NotImplementedError）
-│     ├─ configs/                #   数据版本参数（待实现）
-│     ├─ src/                    #   清洗/增强实现（待实现）
+│  └─ underwater/                # underwater 水下数据（主责：潘禹恒）
+│     ├─ api.py                  #   模块接口（build_dataset_version 已实现）
+│     ├─ configs/                #   data-NNN-*.yaml（数据版本参数）
+│     ├─ src/                    #   退化算子 / 物化 / 配置校验
 │     └─ README.md
 ├─ control/                      # 控制程序：唯一跨模块调度入口
 │  ├─ run.py
@@ -53,7 +53,15 @@ export(weights, output=None, **kwargs)         # 导出 ONNX
 ```
 
 `underwater` 是数据模块：`train/evaluate/export` 声明为不支持并抛 `NotImplementedError`，
-`describe()` 返回 `status: not_implemented`。
+`describe()` 返回 `status: implemented`（路径 A：只产出数据集版本，不训练）。
+它**不自带** `fish_train`，控制程序的 dry-run 会用配置对象自己的 `to_dict()` 打印。
+
+```powershell
+python training/control/run.py --module underwater --action describe
+python training/control/run.py --module underwater --action dry-run
+# cls 引用该模块产出的数据版本，只加一条 override，不改任何人的配置
+python training/control/run.py --module cls --action train --override data.root=runs/underwater/data-001-ras-mortdb-uw
+```
 
 ## 怎么用
 

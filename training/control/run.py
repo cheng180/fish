@@ -114,9 +114,16 @@ def main(argv: list[str] | None = None) -> int:
     config = module.load_config(args.config, args.override)
 
     if args.action == "dry-run":
-        from fish_train.config import dump_config  # 共享内核只读使用
+        # 训练模块的配置用内核的 dump_config 打印；数据模块（underwater）不自带 fish_train，
+        # 这里退回它自己的 to_dict()，避免 dry-run 因为「找不到框架」直接崩。
+        try:
+            from fish_train.config import dump_config  # 共享框架只读使用
+        except ModuleNotFoundError:
+            import yaml
 
-        print(dump_config(config))
+            print(yaml.safe_dump(config.to_dict(), allow_unicode=True, sort_keys=False))
+        else:
+            print(dump_config(config))
         return 0
 
     if args.action == "train":

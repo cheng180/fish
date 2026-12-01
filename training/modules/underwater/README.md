@@ -1,69 +1,101 @@
 # 水下数据模块（`underwater`）
 
-水下数据清洗、增强算法、数据集版本与 manifest 的**接口声明**。本模块是一个独立文件夹，
+水下数据清洗、退化/增强算子、数据集版本与 manifest。本模块是一个独立文件夹，
 只暴露 `api.py` 里的接口；其它模块不 import 这里，跨模块动作由 `training/control/run.py` 调度。
 
-**主责（初始建议）：潘宇恒。**
+**主责：潘禹恒。**
 
-> **当前状态**：只有接口声明，**尚无实现**（按维护者要求先建文件夹、不写框架）。
-> 调用 `build_dataset_version` / `load_config` / `train` / `evaluate` / `export` 都会抛
-> `NotImplementedError`，这是预期行为。
+> **当前状态**：**已实现路径 A（离线数据版本）**。`build_dataset_version` / `load_config`
+> 可用；`train` / `evaluate` / `export` 按契约声明为不支持。路径 B（在线增强钩子，需改 cls/seg 自己的 fish_train）
+> 尚未落地，需要跨模块 PR 由内核维护者 review。
 
 ## 接口（`api.py`）
 
 | 符号 | 作用 |
 |---|---|
 | `MODULE` / `TITLE` / `OWNER` / `TASK` | 模块元信息（`task: data`） |
-| `describe()` | 返回元信息，`status: not_implemented` |
-| `build_dataset_version(source, output, options)` | 产出增强/清洗后的数据集版本 + manifest（未实现） |
-| `load_config` / `train` / `evaluate` / `export` | 声明为不支持：本模块只做数据，不做训练与导出 |
+| `describe()` | 返回元信息，`status: implemented`，`delivery: path-a-offline-dataset-version` |
+| `load_config(config_path, overrides)` | 读 `configs/data-NNN-*.yaml`（数据版本参数），返回带 `to_dict()` 的对象 |
+| `build_dataset_version(source, output, options)` | 产出退化后的数据集版本：目录 + `data.yaml` + `manifest.json` + `MANIFEST.md` |
+| `train` / `evaluate` / `export` | 声明为不支持：本模块只做数据，训练与评估在 `cls`/`seg` |
 
 ```powershell
-python training/control/run.py --list
 python training/control/run.py --module underwater --action describe
+python training/control/run.py --module underwater --action dry-run     # 打印 data-001 参数
+python training/control/run.py --module underwater --action dry-run --override degrade.strength=0.5,0.9
 ```
+
+## 用法（路径 A）
+
+```python
+from modules.underwater import api
+
+config = api.load_config("training/modules/underwater/configs/data-001-ras-mortdb-uw.yaml")
+options = config.to_dict()
+options["source"]["root"] = "D:/fish_data/ras-mortdb/yolo-team-fast"   # 团队路径换成本机
+options["output"]["root"] = "D:/fish_data/ras-mortdb/yolo-team-uw-001"
+summary = api.build_dataset_version(options["source"]["root"], options["output"]["root"], options)
+print(summary["dataYaml"], summary["manifestPath"])
+```
+
+物化完成后，`cls`/`seg` 用一条 override 切过去，**不需要改任何人的配置**：
+
+```powershell
+python training/control/run.py --module cls --action train `
+  --config training/modules/classification/configs/exp-001-ras-mortdb.yaml `
+  --override data.root=D:/fish_data/ras-mortdb/yolo-team-uw-001 `
+  --override run.name=exp-003-a1-uw-001
+```
+
+## 物化规则
+
+1. **只退化 `splits.degrade` 里的划分**（默认只有 `train`）；`splits.frozen` 里的划分
+   原样硬链接，manifest 里逐文件比对 sha256，证明**一个字节都没动**。
+2. **标注文件硬链接、不重写**：物理退化只改光度不改几何，框不该变。
+3. **逐图种子由 `(seed, split, 文件名)` 派生**，同一个版本重跑结果完全一致，
+   且每张图实际用到的参数都写进 manifest，可单张复查。
+4. **输出目录非空即拒绝写入**：数据版本只追加，不原地覆盖（`options={"overwrite": True}` 可强制）。
+5. 质检项：图片与标签一一对应、类别 id 非负、坐标落在 `[0,1]`；问题记进 `issues` 不静默跳过。
+
+## 退化族：`underwater-physical`
+
+Jaffe–McGlamey 简化模型：`I = J·t + B·(1−t)`，`t = exp(−β·d)`。
+通道衰减 → 后向散射（带低频空间起伏）→ 浑浊高斯混合 → 暗角 + 定向补光 → 运动模糊 →
+传感器噪声（亮处更大）→ JPEG 重压缩。**强度 `s ∈ [0,1]` 只缩放水体效应，`s = 0` 逐像素返回原图。**
+
+不用 HSV 色相抖动替代水色：死鱼的判据是「鱼体发白、失去镜面反光」，大幅改色相会把发白的
+死鱼染成青绿，直接破坏类别判据。颜色变化在这里是**按通道衰减的物理结果**，不是随机涂抹。
+
+参数表与依据见 [水下数据增强与处理（underwater）](../../../docs/design/modules/underwater-data-processing.md)。
 
 ## 边界
 
-- **负责**：水下颜色/浑浊/反光/折射/低照度/遮挡增强算法、数据清洗与处理策略、数据集版本与 manifest、对 `cls`/`seg` 指标影响的对照实验。
-- **不负责**：训练与评估（`cls`/`seg`）、框架包（`modules/classification/fish_train/`）、推理侧实时增强（`model-service`）。
+- **负责**：水下颜色/浑浊/反光/折射/低照度/遮挡的退化算子、数据清洗与处理策略、
+  数据集版本与 manifest、对 `cls`/`seg` 指标影响的对照实验。
+- **不负责**：训练与评估（`cls`/`seg` 及其自带的 `fish_train` 框架）、推理侧实时增强（`model-service`）。
 
 ## 目录约定
 
 ```text
 modules/underwater/
 ├─ README.md
-├─ api.py                # 唯一对外接口（当前为声明）
-├─ configs/              # 后续放 data-NNN-*.yaml（数据版本参数）
-└─ src/                  # 后续放增强算子、清洗脚本、manifest 生成
+├─ api.py                     # 唯一对外接口
+├─ configs/
+│  └─ data-001-ras-mortdb-uw.yaml   # 一个数据版本一个文件
+└─ src/
+   ├─ operators.py            # 退化算子（纯 numpy/opencv，不依赖 ultralytics）
+   ├─ version_config.py       # data-NNN 配置的加载与严格校验
+   └─ build.py                # 物化：源数据集 → 新版本 + manifest
 ```
 
 - 结果目录：`runs/underwater/<version-id>/`（不入库）
 - 数据版本：`docs/datasets/dataset-registry.md` **追加**，不改已有条目
+- 实验记录：`docs/model/EXP-NNN-<短名>.md`，写明模块代号 `underwater`
 - 分支：`train/underwater-<短名>`，直接从最新 `main` 开，PR 直对 `main`
 
-## 与其他模块的协作方式（隔离）
+## 自测
 
-本模块**不 import** `cls`/`seg`，也不被它们 import。协作只通过数据契约：
-
-1. 本模块产出数据集版本（目录 + `data.yaml` + manifest）。
-2. `cls`/`seg` 在自己的配置里引用该数据路径，用 `--override data.root=...` 即可切换。
-3. 指标影响由 `cls`/`seg` 各自评估后反馈，本模块只记录对照结果。
-
-## 两条接入路径
-
-**路径 A：离线数据版本（默认，零代码耦合）** —— 用本模块 `src/` 脚本产出新版本 + manifest，`cls`/`seg` 引用路径。
-
-**路径 B：在线增强钩子（需协作，尚未实现）** —— 框架需要提供 `build_augmentation(config)` 钩子；这类改动要走跨模块 PR，由框架维护者 review。**未落地前不要假设钩子存在。**
-
-## 处理范围（规划）
-
-- 输入检查：尺寸、损坏图像、空标注、类别顺序、坐标范围
-- 颜色：白平衡、HSV/亮度对比度、色偏校正、水体颜色模拟
-- 成像扰动：模糊、噪声、反光、浑浊、局部遮挡、折射近似
-- 几何：缩放、裁剪、翻转时同步变换框与掩码
-- 数据策略：按视频/池塘/批次切分；增强只作用于训练集，验证/测试固定
-
-## 详细设计
-
-- [水下数据增强与处理（underwater）](../../../docs/design/modules/underwater-data-processing.md)
+```powershell
+python -m pytest training/tests/test_underwater.py -q
+python training/tests/test_module_contract.py
+```
