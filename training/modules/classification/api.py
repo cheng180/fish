@@ -13,7 +13,7 @@
     └─ README.md
 
 框架导入是**惰性**的（在 train/evaluate/export 里才 import），这样控制程序
-``--list`` 只调用 ``describe()`` 时不会加载训练代码，也避免同一进程内与分割模块的
+``--list`` 只调用 ``describe()`` 时不会加载训练代码，也避免同一进程内与检测模块的
 同名 ``fish_train`` 包互相覆盖。
 
 主责（初始建议）：姜瀚镇。框架与基线由刘浩洋提交。
@@ -106,7 +106,7 @@ def evaluate(config: Any, weights: str | Path, split: str | None = None) -> dict
 
     分两步，任何一步失败都不吞异常：
 
-    1. ``fish_train.engine.evaluate`` 给出 mAP / P / R（与 EXP-001、seg 同口径）；
+    1. ``fish_train.engine.evaluate`` 给出 mAP / P / R（与 EXP-001、det 同口径）；
     2. 在同一个划分上跑一遍 ``predict``，逐图匹配真值，产出类别级指标、死鱼误报漏报、
        阈值曲线和场景分层，落到 ``<valOutputDir>/cls-eval/``：
 

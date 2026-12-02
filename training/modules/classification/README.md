@@ -30,7 +30,7 @@ python training/control/run.py --module cls --action evaluate --weights runs/cls
 
 - **负责**：二分类配置、数据转换与校验（含按组重划分）、类别级指标、死鱼误报漏报、
   阈值曲线、场景分层、实验记录。
-- **不负责**：分割（`modules/segmentation/`）、水下数据增强与版本（`modules/underwater/`）、
+- **不负责**：十类鱼种目标检测（`modules/detection/`）、水下数据增强与版本（`modules/underwater/`）、
   框架包（`modules/classification/fish_train/`，只读）、推理服务与视频渲染。
 
 ## 已有基础
@@ -66,7 +66,7 @@ modules/classification/
 
 ## 评估报告
 
-`evaluate()` 分两步：先取 Ultralytics 的 mAP / P / R（与 EXP-001、seg 同口径），
+`evaluate()` 分两步：先取 Ultralytics 的 mAP / P / R（与 EXP-001、det 同口径），
 再在同一划分上跑一遍 `predict`，逐图匹配真值，产出五份文件到
 `<output_dir>/<run.name>-<split>/cls-eval/`（默认 `runs/<name>-<split>/cls-eval/`）：
 

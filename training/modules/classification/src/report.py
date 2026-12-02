@@ -2,7 +2,7 @@
 
 一份报告只回答四个问题，顺序固定：
 
-1. **Ultralytics 的 mAP**：与 EXP-001 和 seg 模块保持同一口径，不重算；
+1. **Ultralytics 的 mAP**：与 EXP-001 和 det 模块保持同一口径，不重算；
 2. **工作点**：置信度阈值取多少、这个阈值下两类别的 P/R/F1 和死鱼误报漏报；
 3. **阈值曲线**：阈值从 0.05 扫到 0.95，报告表和 PNG 图都在；
 4. **场景分层**：按密度 / 死亡率 / 亮度 / 对比度 / 清晰度分桶后的指标。
@@ -204,7 +204,7 @@ def to_markdown(report: Mapping[str, Any]) -> str:
     ultra = report.get("ultralytics") or {}
     lines += [
         "",
-        "## 2. Ultralytics 汇总指标（与 EXP-001 / seg 同口径）",
+        "## 2. Ultralytics 汇总指标（与 EXP-001 / det 同口径）",
         "",
         "| mAP50 | mAP50-95 | mAP75 | Precision | Recall |",
         "|---|---|---|---|---|",
