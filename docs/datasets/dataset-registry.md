@@ -93,3 +93,23 @@
 - 目录内 `MANIFEST.md` 是人读摘要，`manifest.json` 记录每张图实际用到的退化参数，可单张复查；
   两次独立物化的 `outputBytes` 完全一致（64,882,922 B），可复现。
 - 引用现有模型时用 `--override data.root=<版本目录>`，不要复制目录后再改内容。
+
+---
+
+## 十类鱼种检测数据集（det-001-ten-class）
+
+| 项 | 内容 |
+|---|---|
+| 版本 | `fish-ten-class-v1` |
+| 用途 | `det` 模块十类鱼种目标检测基线（DET-001） |
+| 类别（10） | tilapia 罗非鱼 / crucian_carp 鲫鱼 / common_carp 鲤鱼 / catfish 鲶鱼 / mullet 鲻鱼 / rohu 印度鲮 / grass_carp 草鱼 / silver_carp 鲢鱼 / milkfish 虱目鱼 / european_perch 欧洲河鲈 |
+| 来源（7） | TilapiaVision（Mendeley `bnst7jsdcx`，CC BY 4.0）、Golden crucian（Zenodo 7410176 / 7237529，CC BY 4.0）、SylFishBD（Kaggle `shakibabsar42/sylfishbd`，CC0）、fish-lvore（Roboflow `cselabfu/fish-lvore` v3，MIT）、fish-pytorch（Roboflow `project-b9wgf/fish-pytorch-sqszj-yd27p` v1，CC BY 4.0）、fish-data（Roboflow `fish-detection-d7azy/fish-data-cgott` v2，CC BY 4.0）、roboflow-fish-detection（Roboflow `personstickball/fish-detection-taxj6` v1） |
+| 标注格式 | YOLO 检测（`class cx cy w h`，归一化） |
+| 划分 | 跨源测试集：`fish-data` 整源不参与训练；其余按「来源 + 文件名 50 帧一块」分组，9:1 划 train/val，同组不跨集合 |
+| 每类封顶 | 图像上限 5,000（仅罗非鱼触发，其余全量） |
+| 实测规模 | train 10,571 图 / val 1,200 图 / test 453 图；框：鲫 15,998、罗非 11,135、鲤 1,614、鲶 1,077、鲻 801、草 633、印度鲮 624、鲢 484、虱目 337、欧洲河鲈 153，合计 33,856 |
+| 生成方式 | `training/modules/detection/src/build_ten_class_dataset.py`（只读原始数据，输出到新目录） |
+| 标签映射 | `fish_train/labels.py` 的 `SOURCE_LABEL_MAP`；`Black Rohu`、`boal`、`pabda`、`Pangasius`、`Mudfish` 等不在十类内，已丢弃 |
+| 已知限制 | `fish-data` 中没有 `crucian_carp` 与 `common_carp` 样本，这两类无法在跨源 test 上评估；类间样本量相差约 105 倍 |
+| 服务器路径 | `/root/fish/data/fish-ten-class` |
+| 本机路径 | `samples/detect/fish-ten-class/` |
