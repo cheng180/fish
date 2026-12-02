@@ -61,7 +61,7 @@ modules/classification/
 ## 详细设计
 
 - [活鱼死鱼二分类（cls）](../../../docs/design/modules/live-dead-classification.md)
-- [历史：死鱼识别](../../../docs/design/modules/dead-fish-recognition.md
+- [历史：死鱼识别](../../../docs/design/modules/dead-fish-recognition.md)
 
 
 ## 评估指标补充
