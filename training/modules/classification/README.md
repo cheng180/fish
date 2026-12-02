@@ -62,3 +62,22 @@ modules/classification/
 
 - [活鱼死鱼二分类（cls）](../../../docs/design/modules/live-dead-classification.md)
 - [历史：死鱼识别](../../../docs/design/modules/dead-fish-recognition.md)
+
+
+## 评估指标补充
+
+本模块新增 `src/metrics.py`，用于根据检测混淆矩阵计算类别级指标：
+
+- live_fish、dead_fish 的 TP、FP、FN
+- Precision、Recall、F1
+- 活鱼误判为死鱼的数量
+- 死鱼误判为活鱼的数量
+- 死鱼漏检数量
+
+混淆矩阵最后一行和最后一列表示 background。
+该模块负责指标统计，不负责检测框的 IoU 匹配。
+
+对应测试位于 `training/tests/test_cls_metrics.py`。
+
+注意：当前新增的是基础指标计算能力，尚未接入真实模型评估流程。
+

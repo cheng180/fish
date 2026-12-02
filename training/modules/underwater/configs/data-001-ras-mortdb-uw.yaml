@@ -1,0 +1,28 @@
+# data-001：RAS-MortDB 训练集施加水下物理退化（离线物化），val/test 原样冻结
+#
+# 只对 train 施加退化，val/test 逐文件哈希比对后证明未被改动 —— 这是 A0/A1 对照
+# 成立的前提。参数依据见 docs/design/modules/underwater-data-processing.md。
+version: data-001-ras-mortdb-uw
+description: >-
+  RAS-MortDB 官方划分的训练集上施加 Jaffe-McGlamey 简化水下退化（通道衰减+后向散射
+  +浑浊+暗角+运动模糊+传感器噪声+JPEG 重压缩），强度 0.35~1.0 逐图均匀采样、80% 命中，
+  其余 20% 保留原图以免训练分布整体漂移到退化域。验证/测试集硬链接原样，不动一个字节。
+
+source:
+  # 团队数据根（AutoDL）。本机复现时改成本地路径，例如 D:/fish_data/ras-mortdb/yolo-team-fast
+  root: /root/autodl-tmp/fish/data/ras-mortdb-yolo
+  yaml: data.yaml
+
+output:
+  root: runs/underwater/data-001-ras-mortdb-uw
+
+splits:
+  degrade: [train]
+  frozen: [val, test]
+
+degrade:
+  family: underwater-physical
+  strength: [0.35, 1.0]
+  ratio: 0.8
+  seed: 20261201
+  jpeg: true

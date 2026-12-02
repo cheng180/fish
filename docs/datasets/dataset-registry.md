@@ -57,3 +57,39 @@
 - **待确认**：zip 内没有 `data.yaml`，README 只写 `Classes: Dead, Live`。类别索引 `0`/`1` 与 `Dead`/`Live` 的对应关系尚未核对，训练前要抽几张图可视化确认，不能靠字母序猜。
 - 标签到本项目的映射（训练用单类检测）：所有框 `class = "fish"`；`Dead → health=SUSPECTED_DEAD`，`Live → health=LIVE`；`UNCERTAIN` 本次不使用。
 - 二次分发：CC BY 4.0 允许，但必须保留署名与许可说明；本项目只在报告和 PR 中引用，不再单独分发原始包。
+
+## data-001-ras-mortdb-uw（RAS-MortDB 的水下退化派生版本）
+
+登记时间：2026-12-01。由 `underwater` 模块的 `build_dataset_version` 物化，
+**不是新采集的数据**，只在本机/服务器生成、不进 Git（产物约 65 MB，manifest 另行引用）。
+
+| 项 | 值 |
+|---|---|
+| 版本号 | `data-001-ras-mortdb-uw` |
+| 派生自 | RAS-MortDB v1.0.0 官方划分（见上一节），类别已重映射为团队口径 `0=live_fish / 1=dead_fish` |
+| 参数文件 | `training/modules/underwater/configs/data-001-ras-mortdb-uw.yaml` |
+| 生成方式 | `underwater.build_dataset_version(source, output, options)`，用法见模块 README「用法（路径 A）」 |
+| 退化族 | `underwater-physical`（Jaffe–McGlamey 简化：通道衰减 + 后向散射 + 浑浊 + 暗角 + 运动模糊 + 噪声 + JPEG） |
+| 参数 | 强度 `U(0.35, 1.0)` 逐图均匀采样、命中率 `0.80`、种子 `20261201` |
+| 生效范围 | **仅 `train`**；`val` / `test` 硬链接原样，逐文件 sha256 与源一致 |
+| 许可证 | 继承 RAS-MortDB 的 CC BY 4.0（衍生作品需保留署名） |
+| 服务器路径 | `runs/underwater/data-001-ras-mortdb-uw/`（相对 `training/`） |
+| 本机路径 | `D:/fish_data/ras-mortdb/yolo-team-uw-001/` |
+| 用途 | `cls` 的 A1 对照实验（EXP-003），验证水下物理退化是否提升跨水域鲁棒性 |
+
+实测规模（`manifest.json` 的 `splits`）：
+
+| 集合 | 模式 | 图片 | 其中退化 | 保留原图 | 框数 | 空标签 | 质检问题 |
+|---|---|---|---|---|---|---|---|
+| train | degrade | 2800 | 2238 | 562 | 10826 | 56 | 0 |
+| val | frozen | 400 | 0 | 400 | 1288 | 11 | 0 |
+| test | frozen | 200 | 0 | 200 | 621 | 5 | 0 |
+
+要点：
+
+- 类别分布与源数据集一致（train `live_fish` 6418 / `dead_fish` 4408，死鱼占 40.7%），
+  退化**没有增删任何一个框**，所以 A0/A1 的差异只可能来自像素分布。
+- `val`/`test` 的 `sourceSha256 == outputSha256` 全量成立，是「测试集没被动过」的机器可验证证据。
+- 目录内 `MANIFEST.md` 是人读摘要，`manifest.json` 记录每张图实际用到的退化参数，可单张复查；
+  两次独立物化的 `outputBytes` 完全一致（64,882,922 B），可复现。
+- 引用现有模型时用 `--override data.root=<版本目录>`，不要复制目录后再改内容。

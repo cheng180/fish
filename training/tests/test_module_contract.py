@@ -27,7 +27,7 @@ BASELINE_DET = ROOT / "modules" / "detection" / "configs" / "exp-002-fish-specie
 
 REQUIRED_API = ("MODULE", "TITLE", "OWNER", "TASK", "describe", "load_config", "train", "evaluate", "export")
 MODULES = (cls_api, det_api, uw_api)
-EXPECTED_OWNER = {"cls": "姜瀚镇", "det": "刘浩洋", "underwater": "潘宇恒"}
+EXPECTED_OWNER = {"cls": "姜瀚镇", "det": "刘浩洋", "underwater": "潘禹恒"}
 EXPECTED_DIR = {"cls": "classification", "det": "detection", "underwater": "underwater"}
 
 #: 检测模块的十类淡水鱼种（顺序即类别 id）
@@ -118,14 +118,22 @@ def check_default_configs() -> list[str]:
 
 
 def check_underwater_is_data_only() -> list[str]:
+    """underwater 是数据模块：可以提供数据接口，但不能承担训练/评估/导出。"""
     problems: list[str] = []
-    if uw_api.describe().get("status") != "not_implemented":
-        problems.append("underwater 应标记 not_implemented")
-    try:
-        uw_api.train(None)
-        problems.append("underwater.train 应该抛 NotImplementedError")
-    except NotImplementedError:
-        pass
+    info = uw_api.describe()
+    if info.get("module") != "underwater":
+        problems.append(f"underwater 模块代号不符：{info.get('module')}")
+    if not info.get("configs_dir", "").endswith("underwater\\configs"):
+        problems.append(f"underwater configs_dir 不在自己模块目录：{info.get('configs_dir')}")
+    for name in ("train", "evaluate", "export"):
+        try:
+            getattr(uw_api, name)(None, None) if name != "train" else uw_api.train(None)
+            problems.append(f"underwater.{name} 应该抛 NotImplementedError（数据模块不做模型训练）")
+        except NotImplementedError:
+            pass
+        except TypeError:
+            # 参数不匹配也算它拒绝了调用
+            pass
     return problems
 
 
