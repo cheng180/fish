@@ -16,16 +16,16 @@ data:
   root: /root/autodl-tmp/fish/data/fish-species-detect   # TODO: 按实际数据集填写
   yaml: data.yaml
   classes:
-    - black_carp             # 0 青鱼
-    - grass_carp             # 1 草鱼
-    - silver_carp            # 2 鲢鱼
-    - crucian_carp           # 3 鲫鱼
-    - common_carp            # 4 鲤鱼
-    - sea_bass               # 5 鲈鱼
-    - mandarin_fish          # 6 鳜鱼
-    - catfish                # 7 鲶鱼
-    - tilapia                # 8 罗非鱼
-    - snakehead              # 9 黑鱼
+    - tilapia                # 0 罗非鱼
+    - crucian_carp           # 1 鲫鱼
+    - common_carp            # 2 鲤鱼
+    - catfish                # 3 鲶鱼
+    - mullet                 # 4 鲻鱼
+    - rohu                   # 5 印度鲮
+    - grass_carp             # 6 草鱼
+    - silver_carp            # 7 鲢鱼
+    - milkfish               # 8 虱目鱼
+    - european_perch         # 9 欧洲河鲈
 
 train:
   epochs: 10

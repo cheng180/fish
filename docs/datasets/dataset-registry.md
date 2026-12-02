@@ -94,38 +94,22 @@
   两次独立物化的 `outputBytes` 完全一致（64,882,922 B），可复现。
 - 引用现有模型时用 `--override data.root=<版本目录>`，不要复制目录后再改内容。
 
-## RAS-MortDB v1.1.0（EXP-004 数据源）
+---
 
-登记时间：2026-12-02。与 v1.0.0 **是同一批图像**，v1.1.0 只多了 84 次训练运行的
-`args.yaml` 和 README 里的模型性能表，因此图像/框数统计沿用 v1.0.0（§「RAS-MortDB v1.0.0 下载记录」）。
+## 十类鱼种检测数据集（det-001-ten-class）
 
-| 项 | 值 |
+| 项 | 内容 |
 |---|---|
-| 数据集 | RAS-MortDB v1.1.0（Zenodo record `21829219`，concept `20631780`） |
-| 下载地址 | `https://zenodo.org/api/records/21829219/files/PA-RRanjan/RAS-MortDB-v1.1.0.zip/content` |
-| 文件 | 785,791,682 字节，md5 `69c5da1caf67bcdf56b468a2bdadbdc1` |
-| 许可证 | CC BY 4.0，Copyright (c) 2026 Rakesh Ranjan |
-| 与 v1.0.0 的差异 | 新增 84 份 `args.yaml`、README 增加性能表与超参表；图像/标签未变 |
-| 用途 | `cls` 的 EXP-004（防泄漏划分）数据源 |
-
-## ras-mortdb-grouped-seed0（按「桶号+日期」整组重划分）
-
-登记时间：2026-12-02。**不是新采集数据**，由 `cls` 模块的
-`src/split_builder.py`（CLI：`build-grouped`）从 v1.1.0 生成，产物不进 Git。
-
-| 项 | 值 |
-|---|---|
-| 版本号 | `ras-mortdb-grouped-seed0` |
-| 派生自 | RAS-MortDB v1.1.0 |
-| 组键 | 文件名 `tl_0031_0153_20221022_001226_jpg.rf.<hash>.jpg` 中的 `tl_0031` + `20221022`，全库 52 组 |
-| 划分策略 | 同一组只进一个划分；`seed=0`；按**图像数**贪心均衡到 7:1.5:1.5 |
-| 泄漏检查 | 弱口径（去掉 `.rf.<hash>` 的源图键）与强口径（桶号_日期 组键）都必须跨集合为空 |
-| manifest | `<输出目录>/split-manifest.json`：组→划分、每划分图像数、空标注数、两道检查结果、组清单 SHA256 |
-| 实测规模（2026-12-02，seed 0） | 52 组；train 2381 / val 511 / test 508 张；框 `live_fish` 5273、`dead_fish` 7462（与全库一致，未丢框）；空标注 39 / 19 / 14 |
-| `groupManifestSha256` | `42ce4c416ee2c2422923a622b6818b780c6543fa8e5f9a978df71d759792fcad`（同包 + seed 0 必须复现此值） |
-| 用途 | `cls` 做 EXP-004 的防泄漏对照（唯一主要变量 = 划分） |
-| 与 `dataset-v0.1-grouped` 的关系 | 两套独立实现，组数与比例相同、组分配可能不同；绝对值不可直接对比 |
-
-说明：数据集版本构建原本归 `underwater` 模块；本版本是 `cls` 为回答「官方划分高估多少」
-而生成的可复现划分，先登记在此。若数据模块要接管版本管理，迁移 CLI 与登记条目即可，
-原始图像与统计口径不变。
+| 版本 | `fish-ten-class-v1` |
+| 用途 | `det` 模块十类鱼种目标检测基线（DET-001） |
+| 类别（10） | tilapia 罗非鱼 / crucian_carp 鲫鱼 / common_carp 鲤鱼 / catfish 鲶鱼 / mullet 鲻鱼 / rohu 印度鲮 / grass_carp 草鱼 / silver_carp 鲢鱼 / milkfish 虱目鱼 / european_perch 欧洲河鲈 |
+| 来源（7） | TilapiaVision（Mendeley `bnst7jsdcx`，CC BY 4.0）、Golden crucian（Zenodo 7410176 / 7237529，CC BY 4.0）、SylFishBD（Kaggle `shakibabsar42/sylfishbd`，CC0）、fish-lvore（Roboflow `cselabfu/fish-lvore` v3，MIT）、fish-pytorch（Roboflow `project-b9wgf/fish-pytorch-sqszj-yd27p` v1，CC BY 4.0）、fish-data（Roboflow `fish-detection-d7azy/fish-data-cgott` v2，CC BY 4.0）、roboflow-fish-detection（Roboflow `personstickball/fish-detection-taxj6` v1） |
+| 标注格式 | YOLO 检测（`class cx cy w h`，归一化） |
+| 划分 | 跨源测试集：`fish-data` 整源不参与训练；其余按「来源 + 文件名 50 帧一块」分组，9:1 划 train/val，同组不跨集合 |
+| 每类封顶 | 图像上限 5,000（仅罗非鱼触发，其余全量） |
+| 实测规模 | train 10,571 图 / val 1,200 图 / test 453 图；框：鲫 15,998、罗非 11,135、鲤 1,614、鲶 1,077、鲻 801、草 633、印度鲮 624、鲢 484、虱目 337、欧洲河鲈 153，合计 33,856 |
+| 生成方式 | `training/modules/detection/src/build_ten_class_dataset.py`（只读原始数据，输出到新目录） |
+| 标签映射 | `fish_train/labels.py` 的 `SOURCE_LABEL_MAP`；`Black Rohu`、`boal`、`pabda`、`Pangasius`、`Mudfish` 等不在十类内，已丢弃 |
+| 已知限制 | `fish-data` 中没有 `crucian_carp` 与 `common_carp` 样本，这两类无法在跨源 test 上评估；类间样本量相差约 105 倍 |
+| 服务器路径 | `/root/fish/data/fish-ten-class` |
+| 本机路径 | `samples/detect/fish-ten-class/` |
