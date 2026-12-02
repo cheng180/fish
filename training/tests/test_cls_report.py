@@ -75,6 +75,8 @@ def test_build_report_shape(tmp_path):
     assert report["confusion"]["atOperatingPoint"]["perClass"]["live_fish"]["tp"] >= 0
     assert report["ultralytics"]["map50"] == 0.91
     assert report["cuts"]["brightnessLow"] > 0
+    assert report["sweep"]["f1Optimal"]["threshold"] in report["sweep"]["thresholds"]
+    assert set(report["sweep"]["perClassOperatingPoint"]) == {"dead_fish", "live_fish"}
     assert "limitations" in report
 
 
@@ -99,6 +101,7 @@ def test_markdown_has_required_sections(tmp_path):
     assert "死鱼漏检" in text
     assert "死鱼误报" in text
     assert "对照（不看 recall 约束的 F1 最大点）" in text
+    assert "n/a" not in text.split("对照（不看 recall 约束的 F1 最大点）")[1].splitlines()[0]
 
 
 def test_write_outputs_creates_all_files(tmp_path):
