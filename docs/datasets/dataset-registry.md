@@ -93,3 +93,39 @@
 - 目录内 `MANIFEST.md` 是人读摘要，`manifest.json` 记录每张图实际用到的退化参数，可单张复查；
   两次独立物化的 `outputBytes` 完全一致（64,882,922 B），可复现。
 - 引用现有模型时用 `--override data.root=<版本目录>`，不要复制目录后再改内容。
+
+## RAS-MortDB v1.1.0（EXP-004 数据源）
+
+登记时间：2026-12-02。与 v1.0.0 **是同一批图像**，v1.1.0 只多了 84 次训练运行的
+`args.yaml` 和 README 里的模型性能表，因此图像/框数统计沿用 v1.0.0（§「RAS-MortDB v1.0.0 下载记录」）。
+
+| 项 | 值 |
+|---|---|
+| 数据集 | RAS-MortDB v1.1.0（Zenodo record `21829219`，concept `20631780`） |
+| 下载地址 | `https://zenodo.org/api/records/21829219/files/PA-RRanjan/RAS-MortDB-v1.1.0.zip/content` |
+| 文件 | 785,791,682 字节，md5 `69c5da1caf67bcdf56b468a2bdadbdc1` |
+| 许可证 | CC BY 4.0，Copyright (c) 2026 Rakesh Ranjan |
+| 与 v1.0.0 的差异 | 新增 84 份 `args.yaml`、README 增加性能表与超参表；图像/标签未变 |
+| 用途 | `cls` 的 EXP-004（防泄漏划分）数据源 |
+
+## ras-mortdb-grouped-seed0（按「桶号+日期」整组重划分）
+
+登记时间：2026-12-02。**不是新采集数据**，由 `cls` 模块的
+`src/split_builder.py`（CLI：`build-grouped`）从 v1.1.0 生成，产物不进 Git。
+
+| 项 | 值 |
+|---|---|
+| 版本号 | `ras-mortdb-grouped-seed0` |
+| 派生自 | RAS-MortDB v1.1.0 |
+| 组键 | 文件名 `tl_0031_0153_20221022_001226_jpg.rf.<hash>.jpg` 中的 `tl_0031` + `20221022`，全库 52 组 |
+| 划分策略 | 同一组只进一个划分；`seed=0`；按**图像数**贪心均衡到 7:1.5:1.5 |
+| 泄漏检查 | 弱口径（去掉 `.rf.<hash>` 的源图键）与强口径（桶号_日期 组键）都必须跨集合为空 |
+| manifest | `<输出目录>/split-manifest.json`：组→划分、每划分图像数、空标注数、两道检查结果、组清单 SHA256 |
+| 实测规模（2026-12-02，seed 0） | 52 组；train 2381 / val 511 / test 508 张；框 `live_fish` 5273、`dead_fish` 7462（与全库一致，未丢框）；空标注 39 / 19 / 14 |
+| `groupManifestSha256` | `42ce4c416ee2c2422923a622b6818b780c6543fa8e5f9a978df71d759792fcad`（同包 + seed 0 必须复现此值） |
+| 用途 | `cls` 做 EXP-004 的防泄漏对照（唯一主要变量 = 划分） |
+| 与 `dataset-v0.1-grouped` 的关系 | 两套独立实现，组数与比例相同、组分配可能不同；绝对值不可直接对比 |
+
+说明：数据集版本构建原本归 `underwater` 模块；本版本是 `cls` 为回答「官方划分高估多少」
+而生成的可复现划分，先登记在此。若数据模块要接管版本管理，迁移 CLI 与登记条目即可，
+原始图像与统计口径不变。

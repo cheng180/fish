@@ -1,0 +1,67 @@
+# EXP-004：防泄漏（桶号+日期整组）划分下的两类检测
+#
+# 编号说明：EXP-002 的编号已被分割基线配置 exp-002-usis10k-seg 占用，EXP-003 是
+# underwater 的物理退化增强实验，cls 的第二个实验因此顺延为 EXP-004。
+#
+# 唯一主要变量：`data.root` 指向按「桶号 + 日期」整组重划分的数据集，
+# 其它超参与 exp-001-ras-mortdb.yaml 完全一致（10 epoch、batch 4、lr0 0.01、416）。
+# 目的：回答 EXP-001 遗留的问题——官方随机划分因同桶同日相邻帧跨集合而高估多少。
+#
+# 生成方式（在 Colab / 服务器上，原始包同级执行）：
+#   python -m modules.classification.src.cli build-grouped \
+#       --source /content/RAS-MortDB-v1.1.0 --out /content/fish/data/ras-mortdb-grouped
+# 生成后 manifest 里 leakage.clean 必须为 true 才允许训练。
+# 实验记录：`docs/model/EXP-004-ras-mortdb-grouped.md`（当前标记为「未运行」，跑完回填）。
+#
+# 注意：EXP-001 的实验记录写的是「用 yolo26n.pt（COCO 预训练）初始化」，但基线配置
+# 文件里写的是 yolo26n.yaml（从零训）。本配置按记录里的实际做法用 .pt，避免拿两个
+# 初始化不同的结果做对照；这个配置与记录不一致的问题已在工作报告里登记给框架维护者。
+run:
+  name: exp-004-ras-mortdb-grouped
+  output_dir: runs
+  seed: 0
+
+task: detect
+
+model:
+  weights: yolo26n.pt
+  imgsz: 416
+
+data:
+  root: /content/fish/data/ras-mortdb-grouped
+  yaml: data.yaml
+  classes:
+    - live_fish
+    - dead_fish
+
+train:
+  epochs: 10
+  batch: 4
+  lr0: 0.01
+  optimizer: SGD
+  cos_lr: true
+  warmup_epochs: 1.0
+  weight_decay: 0.0005
+  amp: true
+  workers: 8
+  device: "0"
+  patience: 0
+  cache: false
+  close_mosaic: 0
+  deterministic: true
+
+eval:
+  conf: 0.001
+  iou: 0.6
+  split: val
+
+augment:
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  scale: 0.5
+  fliplr: 0.5
+  flipud: 0.0
+  mosaic: 0.0
+  mixup: 0.0
+  copy_paste: 0.0

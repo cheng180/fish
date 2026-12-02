@@ -13,7 +13,7 @@
     └─ README.md
 
 框架导入是**惰性**的（在 train/evaluate/export 里才 import），这样控制程序
-``--list`` 只调用 ``describe()`` 时不会加载训练代码，也避免同一进程内与检测模块的
+``--list`` 只调用 ``describe()`` 时不会加载训练代码，也避免同一进程内与分割模块的
 同名 ``fish_train`` 包互相覆盖。
 
 主责（初始建议）：姜瀚镇。框架与基线由刘浩洋提交。
@@ -21,6 +21,7 @@
 
 from __future__ import annotations
 
+import importlib
 import sys
 from pathlib import Path
 from typing import Any, Sequence
@@ -44,6 +45,17 @@ def _framework() -> tuple[Any, Any, Any, Any]:
     from fish_train.engine import evaluate, export_onnx, train  # noqa: PLC0415
 
     return Config, load_config, train, (evaluate, export_onnx)
+
+
+def _src(name: str) -> Any:
+    """惰性导入本模块的 ``src`` 包（评估、匹配、分层、报告）。
+
+    用全名 ``modules.classification.src.*`` 而不是 ``src.*``：控制程序会在同一进程里
+    加载多个模块，三个模块都有 ``src`` 目录，裸名会互相覆盖。
+    """
+    if str(TRAINING_ROOT) not in sys.path:
+        sys.path.insert(0, str(TRAINING_ROOT))
+    return importlib.import_module(f"modules.classification.src.{name}")
 
 
 def describe() -> dict[str, Any]:
@@ -90,9 +102,47 @@ def train(config: Any) -> dict[str, Any]:
 
 
 def evaluate(config: Any, weights: str | Path, split: str | None = None) -> dict[str, Any]:
-    """评估二分类模型；类别级指标与死鱼误报漏报复用本模块框架的评估结果。"""
+    """评估二分类模型，并在框架汇总指标之外补全「可交付」的评估报告。
+
+    分两步，任何一步失败都不吞异常：
+
+    1. ``fish_train.engine.evaluate`` 给出 mAP / P / R（与 EXP-001、seg 同口径）；
+    2. 在同一个划分上跑一遍 ``predict``，逐图匹配真值，产出类别级指标、死鱼误报漏报、
+       阈值曲线和场景分层，落到 ``<valOutputDir>/cls-eval/``：
+
+       - ``cls-metrics.json``：机器可读的完整报告；
+       - ``cls-report.md``：人读摘要（类别表、工作点、扫描表、分层表）；
+       - ``cls-curves.png`` / ``cls-strata.png``：可直接作为 PR / 工作报告证据；
+       - ``cls-records.jsonl``：逐图真值与预测，用于离线重算报告。
+
+    目录是 ``<output_dir>/<run.name>-<split>/cls-eval/``，按配置推导，不依赖
+    Ultralytics 的 save_dir（不同版本会把相对 project 再拼一层）。
+
+    返回值在原有框架结果上多一个 ``cls`` 字段；原有字段不变，其它模块不受影响。
+    """
     _, _, _, (evaluate_fn, _) = _framework()
-    return evaluate_fn(config, weights, split)
+    base = evaluate_fn(config, weights, split)
+
+    collect = _src("collect")
+    report_module = _src("report")
+    records = collect.collect_predictions(config, weights, split)
+    report = report_module.build_report(base, records, config.data.classes)
+
+    # 报告目录按配置推导，不用 Ultralytics 的 save_dir：后者在 8.4.x 会把相对的
+    # project 再拼到 settings.runs_dir 下面（变成 runs/detect/runs/<name>），路径随版本漂移。
+    split_name = base.get("split") or "val"
+    out_dir = Path(config.run.output_dir) / f"{config.run.name}-{split_name}" / "cls-eval"
+    paths = report_module.write_outputs(report, out_dir)
+    paths["records"] = str(collect.save_records(records, out_dir / "cls-records.jsonl"))
+
+    base["cls"] = {
+        "schemaVersion": report["schemaVersion"],
+        "operatingPoint": report["operatingPoint"],
+        "deadFish": report["confusion"]["atOperatingPoint"]["deadFish"],
+        "counts": report["counts"],
+        "paths": paths,
+    }
+    return base
 
 
 def export(weights: str | Path, output: str | Path | None = None, **kwargs: Any) -> dict[str, Any]:
