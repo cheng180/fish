@@ -3,7 +3,7 @@
 ## 1. 分工边界
 
 - **TypeScript API（`apps/api`）**：上传、元信息、任务状态机、权限、报告存储、产物下载鉴权、任务调度表。
-- **Python worker（`services/model-service`，待实现）**：视频解码、抽帧、检测/分割推理、跟踪、叠加渲染、结构化结果与报告生成。
+- **Python worker（`services/model-service`，待实现）**：视频解码、抽帧、目标检测推理（矩形框）、跟踪、叠加渲染、结构化结果与报告生成。
 
 API 不内嵌 FFmpeg 和 PyTorch，也不写推理逻辑；worker 不直接连业务表做写操作，只通过本协议接口推进任务。这样模型组换权重、换预处理策略不影响业务后端发布。
 

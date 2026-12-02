@@ -1,14 +1,14 @@
 """水下数据模块（``underwater``）的对外接口。
 
 本模块**只负责数据**：水下数据清洗、退化/增强算子、数据集版本与 manifest。
-不做训练、不做评估、不持有模型权重；训练由 ``cls``/``seg`` 在各自配置里引用
+不做训练、不做评估、不持有模型权重；训练由 ``cls``/``det`` 在各自配置里引用
 本模块产出的数据集版本（``--override data.root=<版本目录>``）。
 
 当前状态：**已实现路径 A（离线数据版本）**。
 
 - ``build_dataset_version()`` / ``load_config()`` 可用；
 - ``train`` / ``evaluate`` / ``export`` 按契约声明为不支持，调用即抛 ``NotImplementedError``；
-- 路径 B（在线增强钩子）需要改 `cls`/`seg` 各自的 ``fish_train`` 框架，属于跨模块 PR，
+- 路径 B（在线增强钩子）需要改 `cls`/`det` 各自的 ``fish_train`` 框架，属于跨模块 PR，
   代码里不做任何假设。
 
 主责：潘禹恒。
@@ -19,7 +19,7 @@
         configs/        data-NNN-*.yaml（数据版本参数）
         src/            operators.py（退化算子）、build.py（物化）、version_config.py（配置校验）
 
-注意：本模块**不自带** ``fish_train``。框架只在 ``cls``/``seg`` 里（各自一份），
+注意：本模块**不自带** ``fish_train``。框架只在 ``cls``/``det`` 里（各自一份），
 数据模块不需要它，也不应该为了「省事」去 import 别人的框架副本。
 """
 
@@ -39,15 +39,14 @@ MODULE_ROOT = Path(__file__).resolve().parent
 CONFIGS_DIR = MODULE_ROOT / "configs"
 DEFAULT_CONFIG_NAME = "data-001-ras-mortdb-uw.yaml"
 
-NOT_A_TRAINING_MODULE = "水下数据模块只提供数据接口，训练请用 cls 或 seg 模块"
-NOT_A_MODEL_MODULE = "水下数据模块不产出模型权重，评估请用 cls 或 seg 模块"
+NOT_A_TRAINING_MODULE = "水下数据模块只提供数据接口，训练请用 cls 或 det 模块"
+NOT_A_MODEL_MODULE = "水下数据模块不产出模型权重，评估请用 cls 或 det 模块"
 
 # 只加 training/ 这一层，让 `modules.underwater.*` 能按包名导入；
 # 不碰任何模块自带的 fish_train。
 if str(TRAINING_ROOT) not in sys.path:
     sys.path.insert(0, str(TRAINING_ROOT))
 
-from modules.underwater.src.build import build_dataset_version as _build  # noqa: E402
 from modules.underwater.src.version_config import (  # noqa: E402
     DataVersionConfig,
     DataVersionError,
@@ -107,6 +106,10 @@ def build_dataset_version(
     约定：只追加新版本，不原地覆盖已有数据集；调用方用返回的 ``dataYaml`` /
     ``output.root`` 在自己的训练配置里引用。
     """
+    # 惰性导入：build 依赖 opencv（cv2），只在真正产出数据版本时才需要，
+    # 这样 describe/--list 和无 GPU/无 cv2 的机器也能加载模块。
+    from modules.underwater.src.build import build_dataset_version as _build  # noqa: PLC0415
+
     return _build(source, output, options)
 
 
@@ -116,7 +119,7 @@ def train(config: Any) -> dict[str, Any]:
 
 
 def evaluate(config: Any, weights: str | Path, split: str | None = None) -> dict[str, Any]:
-    """水下数据模块不承担评估；指标对照由 cls/seg 各自跑完反馈。"""
+    """水下数据模块不承担评估；指标对照由 cls/det 各自跑完反馈。"""
     raise NotImplementedError(NOT_A_MODEL_MODULE)
 
 

@@ -4,8 +4,8 @@
 
 处理水下图像里的颜色偏移、浑浊、反光、折射、低照度、遮挡和密集目标问题，产出可控、可回退、可复现的增强算法与数据集版本。
 
-- **负责**：水下数据清洗与处理策略、增强算法（离线脚本 + 可选的在线算子）、数据集版本与 manifest、增强对 `cls`/`seg` 指标影响的对照实验。
-- **不负责**：训练循环与超参数（框架，见 [model-training-strategy.md](./model-training-strategy.md)）、二分类与分割的指标口径（各自模块）、推理侧实时增强（`model-service`）。
+- **负责**：水下数据清洗与处理策略、增强算法（离线脚本 + 可选的在线算子）、数据集版本与 manifest、增强对 `cls`/`det` 指标影响的对照实验。
+- **不负责**：训练循环与超参数（框架，见 [model-training-strategy.md](./model-training-strategy.md)）、二分类与鱼种检测的指标口径（各自模块）、推理侧实时增强（`model-service`）。
 
 工作空间：`training/modules/underwater/`。**主责：潘禹恒**；主责可变，以 Issue 认领为准。
 
@@ -54,7 +54,7 @@ training/modules/underwater/
 - **输入检查**：尺寸、损坏图像、空标注、类别顺序、坐标范围。
 - **颜色处理**：白平衡、HSV/亮度对比度、色偏校正、水体颜色模拟。
 - **成像扰动**：模糊、噪声、反光、浑浊、局部遮挡、折射近似。
-- **几何处理**：缩放、裁剪、翻转时同步变换框和掩码，不能破坏标签。
+- **几何处理**：缩放、裁剪、翻转时同步变换框，不能破坏标签。
 - **数据策略**：按视频/池塘/批次切分；增强只作用于训练集，验证/测试保持固定。
 
 ## 5. 两条接入路径（松耦合关键）
@@ -63,7 +63,7 @@ training/modules/underwater/
 
 1. 用本模块 `src/` 的脚本产出增强后的数据集版本，写 `data.yaml`、manifest 和统计。
 2. 在 `docs/datasets/dataset-registry.md` 追加新版本条目。
-3. `cls`/`seg` 在各自配置里引用该数据路径（`--override data.root=...`），并可用 Ultralytics 内置增强字段（`hsv_*`、`scale`、`mosaic`、`mixup`、`copy_paste`、`fliplr`、`flipud`）。
+3. `cls`/`det` 在各自配置里引用该数据路径（`--override data.root=...`），并可用 Ultralytics 内置增强字段（`hsv_*`、`scale`、`mosaic`、`mixup`、`copy_paste`、`fliplr`、`flipud`）。
 
 **路径 B：在线增强算子（需要协作，尚未实现）**
 
@@ -71,10 +71,10 @@ training/modules/underwater/
 
 ## 6. 实验约束
 
-1. 先建立无增强基线（`cls` 的 EXP-001 / `seg` 的 EXP-002），再一次只加入一个主要增强族。
+1. 先建立无增强基线（`cls` 的 EXP-001 / `det` 的 EXP-002），再一次只加入一个主要增强族。
 2. 每次记录增强参数、随机种子、数据集版本、manifest 路径和实际样例图。
-3. 必须检查增强后框/掩码仍在图像范围内，并保留空标注样本。
-4. 分别报告对 `cls`（死鱼误报漏报、活鱼/死鱼 recall）和 `seg`（box/mask mAP）的影响，不能用一个模块的指标替代另一个。
+3. 必须检查增强后框仍在图像范围内，并保留空标注样本。
+4. 分别报告对 `cls`（死鱼误报漏报、活鱼/死鱼 recall）和 `det`（box/mask mAP）的影响，不能用一个模块的指标替代另一个。
 5. 增强不等于真实效果；最终用养殖池固定样例视频复核。
 
 ## 7. 验收口径（实现后）

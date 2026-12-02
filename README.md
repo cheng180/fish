@@ -17,7 +17,7 @@
 
 - 业务应用：TypeScript monorepo；Web 前端和业务 API、任务编排、共享类型统一使用 TypeScript。
 - Agent（可选）：只有需要自然语言报告解读、问答或流程编排时，才增加独立 Java 21 + Spring Boot + Spring AI 服务。
-- 模型：独立 Python 推理服务，负责检测/分割、跟踪、健康状态判定和带标注视频生成。
+- 模型：独立 Python 推理服务，负责目标检测（矩形框）、跟踪、健康状态判定和带标注视频生成。
 - 训练：AutoDL + Conda + Python 3.10；深度学习训练和 GPU 推理保留 Python，不强行改成 TypeScript。
 
 当前仓库已经包含前后端可运行的基础框架；模型训练和 GPU 推理仍由独立 Python 服务负责，当前 TypeScript API 只创建视频资产元数据和排队任务，不伪造推理结果。
@@ -142,7 +142,7 @@ Copy-Item .\skills\deep-learning\fish-deep-learning $skillRoot -Recurse -Force
 ### 3. 标准工作流程
 
 1. 先创建 Issue：写清背景、目标/非目标、影响模块、验收条件、依赖和风险。
-2. 个人分支从最新 `main` 创建（所有人一致）：模型组分支名带模块代号 `train/cls-*`（二分类）、`train/seg-*`（分割）、`train/underwater-*`（水下数据），其他模块用 `feat/`、`fix/`、`docs/`。示例：`feat/123-video-upload`、`train/cls-ras-mortdb-baseline`、`docs/125-dataset-report`。`model/framework` 已归档只读，不再作为起点。
+2. 个人分支从最新 `main` 创建（所有人一致）：模型组分支名带模块代号 `train/cls-*`（二分类）、`train/det-*`（十类鱼种目标检测）、`train/underwater-*`（水下数据），其他模块用 `feat/`、`fix/`、`docs/`。示例：`feat/123-video-upload`、`train/cls-ras-mortdb-baseline`、`docs/125-dataset-report`。`model/framework` 已归档只读，不再作为起点。
 3. 按工作起始日期、姓名和工作内容创建报告目录：
 
    ```text

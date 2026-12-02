@@ -28,7 +28,7 @@ python training/control/run.py --module cls --action train --override train.epoc
 ## 边界
 
 - **负责**：二分类配置、数据转换与校验、类别级指标、死鱼误报漏报、场景分层评估、实验记录。
-- **不负责**：分割（`modules/segmentation/`）、水下数据增强与版本（`modules/underwater/`）、框架包（`modules/classification/fish_train/`）、推理服务与视频渲染。
+- **不负责**：十类鱼种目标检测（`modules/detection/`）、水下数据增强与版本（`modules/underwater/`）、框架包（`modules/classification/fish_train/`）、推理服务与视频渲染。
 
 ## 已有基础
 

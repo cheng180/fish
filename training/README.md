@@ -1,4 +1,4 @@
-# training：YOLO26 鱼类检测/分割训练工程
+# training：YOLO26 鱼类目标检测训练工程
 
 **三层结构：模块（`modules/`）→ 控制程序（`control/`）→ 跨模块测试（`tests/`）。**
 每个功能模块是一个自包含的主文件夹，只暴露 `api.py` 接口；模块之间不互相 import，
@@ -15,11 +15,11 @@ training/
 │  │  ├─ configs/                #   exp-001-ras-mortdb.yaml（基线）、smoke-detect.yaml、cls-NNN-*.yaml
 │  │  ├─ tools/                  #   数据准备：prepare_ras_mortdb / make_smoke_dataset / fast_download
 │  │  └─ README.md
-│  ├─ segmentation/              # seg   活鱼实例分割（主责：刘浩洋）
+│  ├─ detection/                 # det   十类鱼种目标检测（主责：刘浩洋）
 │  │  ├─ api.py                  #   模块接口
 │  │  ├─ fish_train/             #   本模块自带的 YOLO26 训练框架（与 cls 各自独立）
-│  │  ├─ configs/                #   exp-002-usis10k-seg.yaml（基线）、smoke.yaml、seg-NNN-*.yaml
-│  │  ├─ src/                    #   分割专属实现：掩码质量检查、后处理
+│  │  ├─ configs/                #   exp-002-fish-species-detect.yaml（基线）、det-NNN-*.yaml
+│  │  ├─ src/                    #   数据转换、框后处理、误检漏检分析
 │  │  └─ README.md
 │  └─ underwater/                # underwater 水下数据（主责：潘禹恒）
 │     ├─ api.py                  #   模块接口（build_dataset_version 已实现）
@@ -38,8 +38,8 @@ training/
 
 1. **一个功能模块 = 一个主文件夹**，代码、配置、工具都在自己文件夹里；只通过 `api.py` 对外暴露能力。
 2. **模块之间不互相 import**，跨模块动作由 `control/run.py` 调用接口完成；新增模块只改 `MODULES` 注册表。
-3. **框架各自独立**：`cls` 与 `seg` 各带一份 `fish_train`（当前内容相同，但分别维护），互不 import；修 bug 需要两边各自评估是否需要同步。
-4. **模块之间只通过数据契约协作**：`underwater` 产出数据集版本 + manifest，`cls`/`seg` 在配置里引用数据路径。
+3. **框架各自独立**：`cls` 与 `det` 各带一份 `fish_train`（当前内容相同，但分别维护），互不 import；修 bug 需要两边各自评估是否需要同步。
+4. **模块之间只通过数据契约协作**：`underwater` 产出数据集版本 + manifest，`cls`/`det` 在配置里引用数据路径。
 
 ### 统一接口契约
 
@@ -70,7 +70,7 @@ python training/control/run.py --list
 python training/control/run.py --module cls --action describe
 python training/control/run.py --module cls --action dry-run
 python training/control/run.py --module cls --action train --config training/modules/classification/configs/exp-001-ras-mortdb.yaml
-python training/control/run.py --module seg --action train --override train.epochs=5
+python training/control/run.py --module det --action train --override train.epochs=5
 python training/control/run.py --module cls --action evaluate --weights runs/cls/exp-001/weights/best.pt
 python training/control/run.py --module cls --action export --weights runs/cls/exp-001/weights/best.pt
 ```
@@ -80,16 +80,18 @@ python training/control/run.py --module cls --action export --weights runs/cls/e
 
 ## 类别契约（固定）
 
-- `live_fish`（0）：活鱼，二分类检测 + 分割。
-- `dead_fish`（1）：死鱼，只检测，**永远不输出掩码**。
+- `cls`（活死二分类）：`live_fish`（0）活鱼、`dead_fish`（1）死鱼。
+- `det`（鱼种检测）：十类淡水鱼种 `black_carp`…`snakehead`（0-9）。
+
+两套类别体系**解耦**，各自维护自己的 `fish_train/labels.py`，互不引用；所有输出都是矩形框，不做掩码。
 
 类别顺序由 `modules/classification/fish_train/labels.py` 统一提供，`data.yaml` 的 `names` 必须一致，禁止按字母序猜。
 
 ## 分支与防覆盖规则
 
-1. **分支**：`train/<cls|seg|underwater>-<短名>`，直接从最新 `main` 开，PR 直接对 `main`。`model/framework` 已归档只读。
+1. **分支**：`train/<cls|det|underwater>-<短名>`，直接从最新 `main` 开，PR 直接对 `main`。`model/framework` 已归档只读。
 2. **配置**：一实验一文件，放本模块 `configs/<module>-NNN-*.yaml`，禁止追加到别人的配置。
-3. **结果**：`runs/<cls|seg|underwater>/<exp-id>/`，不要写进别人的 run 目录。
+3. **结果**：`runs/<cls|det|underwater>/<exp-id>/`，不要写进别人的 run 目录。
 4. **实验记录**：`docs/model/EXP-NNN-<短名>.md`，一实验一文件，写明模块代号。
 5. **数据版本**：`docs/datasets/dataset-registry.md` 只追加，不改已有条目。
 6. **跨模块改动**：先开 Issue 说明，由对方主责改，不直接 edit 对方的文件夹。
@@ -98,7 +100,7 @@ python training/control/run.py --module cls --action export --weights runs/cls/e
 
 - `model-image-understanding.md`（总模块与接口化架构）
 - `live-dead-classification.md`（`cls`）
-- `live-fish-segmentation.md`（`seg`）
+- `fish-species-detection.md`（`det`）
 - `underwater-data-processing.md`（`underwater`）
 - `model-training-strategy.md`（`fish_train` 框架与调参规范）
 - `dead-fish-recognition.md`（历史，已并入 `cls`）

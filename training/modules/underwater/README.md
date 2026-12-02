@@ -6,7 +6,7 @@
 **主责：潘禹恒。**
 
 > **当前状态**：**已实现路径 A（离线数据版本）**。`build_dataset_version` / `load_config`
-> 可用；`train` / `evaluate` / `export` 按契约声明为不支持。路径 B（在线增强钩子，需改 cls/seg 自己的 fish_train）
+> 可用；`train` / `evaluate` / `export` 按契约声明为不支持。路径 B（在线增强钩子，需改 cls/det 自己的 fish_train）
 > 尚未落地，需要跨模块 PR 由内核维护者 review。
 
 ## 接口（`api.py`）
@@ -17,7 +17,7 @@
 | `describe()` | 返回元信息，`status: implemented`，`delivery: path-a-offline-dataset-version` |
 | `load_config(config_path, overrides)` | 读 `configs/data-NNN-*.yaml`（数据版本参数），返回带 `to_dict()` 的对象 |
 | `build_dataset_version(source, output, options)` | 产出退化后的数据集版本：目录 + `data.yaml` + `manifest.json` + `MANIFEST.md` |
-| `train` / `evaluate` / `export` | 声明为不支持：本模块只做数据，训练与评估在 `cls`/`seg` |
+| `train` / `evaluate` / `export` | 声明为不支持：本模块只做数据，训练与评估在 `cls`/`det` |
 
 ```powershell
 python training/control/run.py --module underwater --action describe
@@ -38,7 +38,7 @@ summary = api.build_dataset_version(options["source"]["root"], options["output"]
 print(summary["dataYaml"], summary["manifestPath"])
 ```
 
-物化完成后，`cls`/`seg` 用一条 override 切过去，**不需要改任何人的配置**：
+物化完成后，`cls`/`det` 用一条 override 切过去，**不需要改任何人的配置**：
 
 ```powershell
 python training/control/run.py --module cls --action train `
@@ -71,8 +71,8 @@ Jaffe–McGlamey 简化模型：`I = J·t + B·(1−t)`，`t = exp(−β·d)`。
 ## 边界
 
 - **负责**：水下颜色/浑浊/反光/折射/低照度/遮挡的退化算子、数据清洗与处理策略、
-  数据集版本与 manifest、对 `cls`/`seg` 指标影响的对照实验。
-- **不负责**：训练与评估（`cls`/`seg` 及其自带的 `fish_train` 框架）、推理侧实时增强（`model-service`）。
+  数据集版本与 manifest、对 `cls`/`det` 指标影响的对照实验。
+- **不负责**：训练与评估（`cls`/`det` 及其自带的 `fish_train` 框架）、推理侧实时增强（`model-service`）。
 
 ## 目录约定
 
