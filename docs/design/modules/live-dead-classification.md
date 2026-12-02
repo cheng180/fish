@@ -20,7 +20,7 @@
 | `describe()` | 元信息 + 默认配置路径 |
 | `load_config(config_path=None, overrides=None)` | 解析配置，支持 `key=value` 覆盖 |
 | `train(config)` | 训练 |
-| `evaluate(config, weights, split=None)` | 评估 |
+| `evaluate(config, weights, split=None)` | 框架汇总指标 + 本模块完整评估报告（见 §5.1） |
 | `export(weights, output=None, **kwargs)` | 导出 ONNX |
 
 ```powershell
@@ -28,6 +28,10 @@ python training/control/run.py --module cls --action describe
 python training/control/run.py --module cls --action dry-run
 python training/control/run.py --module cls --action train --override train.epochs=20
 ```
+
+`evaluate()` 返回原有框架字段（`box`、`weights`、`valOutputDir` 等）不变，额外多一个
+`cls` 字段：`operatingPoint`、`deadFish`、`counts`、`paths`。报告产物写在
+`<output_dir>/<run.name>-<split>/cls-eval/`，详见 §5.1；不改变 `det` 的调用方式，也不要求它使用这些字段。
 
 ## 3. 已有基础
 
@@ -51,12 +55,37 @@ training/modules/classification/
 ├─ README.md
 ├─ api.py                    # 唯一对外接口
 ├─ configs/cls-NNN-*.yaml    # 本模块新实验；一实验一文件（基线沿用 exp-001）
-└─ src/                      # 可选：类别级指标、分层评估
+└─ src/                      # 本模块实现，不进控制程序接口
+   ├─ metrics.py             # 混淆矩阵 → 类别级 P/R/F1
+   ├─ matching.py            # IoU 贪心匹配 → 混淆矩阵（不区分类别，保留跨类错误）
+   ├─ sweep.py               # 置信度阈值扫描 + 死鱼工作点选择
+   ├─ stratify.py            # 分层代理指标（亮度/对比度/清晰度/密度/大小/死亡率）
+   ├─ dataset.py             # 读 data.yaml、真值与图像质量
+   ├─ split_builder.py       # 「桶号+日期」整组重划分 + 两道泄漏检查
+   ├─ collect.py             # 逐图预测采集与记录落盘
+   ├─ plotting.py            # Pillow 出图（不引入 matplotlib）
+   ├─ report.py              # 组装 JSON / Markdown / PNG
+   └─ cli.py                 # build-grouped / check-leakage / report
 ```
 
 - 结果目录：`runs/cls/<exp-id>/`（不入库）
+- 评估报告：`<output_dir>/<run.name>-<split>/cls-eval/`（不入库，默认 `runs/<name>-<split>/cls-eval/`）
 - 实验记录：`docs/model/EXP-NNN-<短名>.md`，写明模块代号 `cls`
 - 分支：`train/cls-<短名>`，直接从最新 `main` 开，PR 直对 `main`
+
+### 5.1 评估报告产物（`evaluate` 的落盘结果）
+
+| 文件 | 内容 |
+|---|---|
+| `cls-metrics.json` | 汇总指标、工作点、两套混淆矩阵、阈值扫描表、分层表、标定切点、限制 |
+| `cls-report.md` | 人读摘要（数据量 / mAP / 工作点 / 类别表 / 死鱼专项 / 扫描表 / 分层表） |
+| `cls-curves.png` | 阈值 vs 两类 P/R/F1，工作点用竖虚线标出 |
+| `cls-strata.png` | 死鱼 recall/precision 按死亡率分层柱状图 |
+| `cls-records.jsonl` | 逐图真值与预测，可在无 GPU 机器上重算 |
+
+`cls-metrics.json` 的 schema 版本是 `cls-eval-1.0`；`ultralytics` 子块保留框架原始
+mAP 供 EXP-001 / det 同口径对比，`confusion.atOperatingPoint` 是业务口径（工作点），
+`confusion.allPredictions` 是不设业务阈值的版本，便于和 Ultralytics 混淆矩阵对照。
 
 ## 6. 二分类口径
 
@@ -66,26 +95,81 @@ training/modules/classification/
 - “当前帧死鱼数”和“视频内死鱼数（轨迹去重）”必须分开统计，报告里写口径说明。
 - 结果至少包含：类别、置信度、框、`timestampMs`、可选 `trackId`、健康状态、状态置信度和 `needsReview`。
 
+### 6.1 工作点（置信度阈值）的确定方式
+
+本模块把“低置信度进 `UNCERTAIN`”落成一个**可复现的数字**，不再凭感觉：
+
+1. 在 0.05–0.95 的网格上重做匹配，得到每个阈值的两类 P/R/F1 与死鱼误报漏报；
+2. 只保留 `dead_fish` recall ≥ 0.90 的阈值（死鱼优先，宁可多看几次疑似）；
+3. 在该集合里取 `dead_fish` F1 最大者；F1 相同取更高阈值；
+4. 没有阈值满足时退回 F1 最大，并在报告里标 `feasible=false`，不静默降级。
+
+工作点写进 `cls-metrics.json` 的 `operatingPoint`，同时给出**不看 recall 约束的 F1 最大点**
+（`sweep.f1Optimal`）。EXP-004 的真实数据显示这条策略有硬伤：val 上只有 `conf=0.05`
+能满足 recall ≥ 0.90（dead precision 0.3910、误报 1120），而同一张扫描表里 0.35 的
+dead F1 是 0.7910。因此报告必须同时呈现两个点，评审时按「复核成本 vs 漏检代价」取舍；
+后续版本应改成按类别分别设阈值（dead / live 分开），不再用单一 recall 约束。
+
+推理侧据此映射健康状态：
+分数 ≥ 工作点且类别为 `dead_fish` → `SUSPECTED_DEAD`（帧级）；低于工作点 → `UNCERTAIN`；
+`dead_fish` 得分低于工作点但高于采集下限的部分不计入确定死亡数。该映射由
+`model-service` 实现，本模块只负责给出阈值和两侧的误报/漏报计数。
+
 ## 7. 评估要求
 
-1. 类别级指标：分别给 `live_fish` 和 `dead_fish` 的 precision、recall、F1、`mAP50`、`mAP50-95`。
-2. 死鱼专项：误报（活鱼判死）、漏报（死鱼判活）、按置信度阈值的权衡曲线。
-3. 场景分层：静止活鱼、遮挡鱼、低照度、反光、浑浊、密集鱼群、空帧。
-4. 设置人工复核阈值，低置信度进 `UNCERTAIN`，不直接计入确定死亡数。
-5. 固定样例视频验证高亮颜色、时间戳、数量口径与报告汇总一致。
+1. 类别级指标：分别给 `live_fish` 和 `dead_fish` 的 precision、recall、F1、`mAP50`、`mAP50-95`
+   —— mAP 取 Ultralytics `val()`，P/R/F1 由 `src/matching.py` + `src/metrics.py` 从逐图匹配算出，
+   两者都写进报告，口径不同不得混用。
+2. 死鱼专项：误报（活鱼判死）、漏报（死鱼判活）、按置信度阈值的权衡曲线
+   —— `src/sweep.py` 出扫描表与 `cls-curves.png`，工作点见 §6.1。
+3. 场景分层：静止活鱼、遮挡鱼、低照度、反光、浑浊、密集鱼群、空帧
+   —— 现有数据只有 `mortality`（Zero/Low/High，数据集自带口径）是硬标签；`illumination`、
+   `contrast`（浑浊代理）、`clarity`、`density`、`size` 是**可计算代理**，切点由划分标定；
+   遮挡、静止、反光需要时序或人工标注，报告里必须写明未覆盖。
+4. 设置人工复核阈值，低置信度进 `UNCERTAIN`，不直接计入确定死亡数 —— 见 §6.1。
+5. 固定样例视频验证高亮颜色、时间戳、数量口径与报告汇总一致 —— 属 `model-service` 渲染侧；
+   本模块交付「固定样例逐帧预测 JSON/CSV」作为交接证据。
 6. smoke 只证明链路通，报告里必须与真实数据结果分开。
 
 ## 8. 验收口径
 
-- `cls-NNN` 配置能在干净环境跑通 smoke 与真实数据前置检查。
-- `training/control/run.py --module cls --action describe/dry-run` 正常返回。
-- 报告同时包含两类别的类别级指标、死鱼误报漏报和场景分层结果。
-- 结论可追溯到配置、命令、数据集版本和固定样例。
-- 不改框架就能完成上述实验；需要加指标输出等能力时走跨模块 PR。
+可复制的验收命令（在 `training/` 目录下）：
+
+```powershell
+python -m pytest tests -q
+python control/run.py --module cls --action describe
+python control/run.py --module cls --action dry-run --config modules/classification/configs/cls-004-ras-mortdb-grouped.yaml
+python -m modules.classification.src.cli check-leakage --data <grouped>/data.yaml
+python -m modules.classification.src.cli preflight --data <grouped>/data.yaml --config modules/classification/configs/cls-004-ras-mortdb-grouped.yaml
+python control/run.py --module cls --action evaluate --weights <best.pt> --split val
+```
+
+验收清单：
+
+- `cls-NNN` 配置能通过 `dry-run`；`describe` 返回 `MODULE=cls`、`TASK=detect`。
+- `evaluate` 在干净环境产出 `cls-metrics.json`、`cls-report.md`、`cls-curves.png`、
+  `cls-strata.png`、`cls-records.jsonl` 五份文件，JSON 的 `schemaVersion=cls-eval-1.0`。
+- 报告同时包含：两类别的 P/R/F1 与 mAP、死鱼误报漏报四项计数、阈值扫描表、
+  至少 `mortality` 维度的分层结果；`cuts` 与 `operatingPoint.policy` 在 JSON 里可查。
+- `preflight` 在训练前同时校验环境（torch/CUDA/ultralytics）、类别顺序、各划分图像数、
+  组数与两道泄漏检查，`errors` 非空时退出码为 1；
+- 分层数据来自真实划分的 `cut` 标定；遮挡/静止/反光未覆盖的限制写在报告的
+  `limitations` 里，不在正文里含糊带过。
+- 结论可追溯到配置、命令、数据集版本（含 manifest 哈希）、权重 SHA256 和分层切点。
+- 不改 `fish_train/` 框架即可完成上述工作；需要加指标输出等能力时走跨模块 PR。
 
 ## 9. 风险与后续
 
 - 死鱼样本偏少和域差异会让 recall 虚高或虚低，必须报告样本量与来源。
 - 静止活鱼与死鱼视觉上接近，稳定判定需要时序信息，属于推理服务侧（`model-service`）的后续工作。
-- 类别级指标与分层评估脚本尚未在 `src/` 落地，第一轮实验 PR 补齐。
+- 类别级指标与分层评估脚本已在 `src/` 落地（`matching/sweep/stratify/report`），
+  但**真实数据指标仍待 EXP-004 在 GPU 上跑出**；此前只能引用合成数据验证链路，不能当结论。
+- 防泄漏划分由本模块 `src/split_builder.py` 生成，与 `EXP-20261130-02` 的
+  `dataset-v0.1-grouped` 是**两套独立实现**：组数与比例一致、组分配可能不同，
+  两边的绝对值不可直接对比，只能与本划分内部对照。
+- 分层切点（亮度/对比度/清晰度）随数据集变化，换数据必须重新标定；
+  JSON 里的 `cuts` 若不来自当前划分，报告不可信。
+- 历史遗留不一致：`exp-001-ras-mortdb.yaml` 写 `yolo26n.yaml`（从零训），
+  而 `EXP-001` 记录说用 `yolo26n.pt`（COCO 预训练）；本模块新配置按记录的实际做法用 `.pt`，
+  建议框架维护者在最终合并时统一这两处，避免后续对照实验初始化不一致。
 - 旧文档 [dead-fish-recognition.md](./dead-fish-recognition.md) 已并入本模块，仅作历史参考。
