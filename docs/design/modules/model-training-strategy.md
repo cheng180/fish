@@ -1,7 +1,7 @@
 # 框架与调参规范（`modules/<module>/fish_train/`）
 
 > 本文件不是独立功能模块，而是**每个训练模块自带框架副本**的通用规范：
-> `modules/classification/fish_train/` 与 `modules/segmentation/fish_train/` 当前内容相同，
+> `modules/classification/fish_train/` 与 `modules/detection/fish_train/` 当前内容相同，
 > 但**分别维护、互不引用**。
 > 模块边界与接口契约见 [总模块](./model-image-understanding.md)。
 
@@ -9,7 +9,7 @@
 
 框架副本只提供**与业务无关**的通用能力：配置结构与校验、类别契约、随机种子、环境信息、训练/评估/导出循环、数据格式转换。
 
-两份副本最初都由刘浩洋提交（YOLO26 实现），现在分别由 `cls`、`seg` 的主责维护；改一份不影响另一份。框架不 import 任何模块，也不含二分类/分割/水下数据的业务判断。
+两份副本最初都由刘浩洋提交（YOLO26 实现），现在分别由 `cls`、`det` 的主责维护；改一份不影响另一份。框架不 import 任何模块，也不含二分类/鱼种检测/水下数据的业务判断。
 
 ## 2. 组成与归属
 
@@ -22,7 +22,7 @@
 | `modules/<module>/fish_train/datasets/` | RAS-MortDB 等格式转换、源图键、`data.yaml` 生成 | 各模块主责 |
 | `modules/classification/tools/` | 数据准备工具：`prepare_ras_mortdb.py`（RAS-MortDB 转 YOLO）、`make_smoke_dataset.py`（合成 smoke 数据）、`fast_download.py`（下载）、`_path.py`（把本模块目录加进 sys.path 的 shim） | 各模块主责 |
 | `tests/` | 框架回归测试（配置、覆盖、CSV、数据转换）+ 模块接口契约自检 | 各模块主责 |
-| `modules/classification/configs/exp-001-*`、`modules/segmentation/configs/exp-002-*`、`smoke*` | 各模块基线配置（随模块迁移） | 各模块主责 |
+| `modules/classification/configs/exp-001-*`、`modules/detection/configs/exp-002-*`、`smoke*` | 各模块基线配置（随模块迁移） | 各模块主责 |
 
 ## 3. 现有能力（已实现）
 

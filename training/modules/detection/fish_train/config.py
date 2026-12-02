@@ -49,7 +49,20 @@ class ModelConfig:
 class DataConfig:
     root: str
     yaml: str = "data.yaml"
-    classes: list[str] = field(default_factory=lambda: ["live_fish", "dead_fish"])
+    classes: list[str] = field(
+        default_factory=lambda: [
+            "black_carp",
+            "grass_carp",
+            "silver_carp",
+            "crucian_carp",
+            "common_carp",
+            "sea_bass",
+            "mandarin_fish",
+            "catfish",
+            "tilapia",
+            "snakehead",
+        ]
+    )
 
     @property
     def yaml_path(self) -> Path:

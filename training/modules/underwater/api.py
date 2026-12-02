@@ -61,12 +61,12 @@ def load_config(
 
 def train(config: Any) -> dict[str, Any]:
     """水下数据模块不承担训练。"""
-    raise NotImplementedError("水下数据模块只提供数据接口，训练请用 cls 或 seg 模块")
+    raise NotImplementedError("水下数据模块只提供数据接口，训练请用 cls 或 det 模块")
 
 
 def evaluate(config: Any, weights: str | Path, split: str | None = None) -> dict[str, Any]:
     """水下数据模块不承担评估。"""
-    raise NotImplementedError("水下数据模块只提供数据接口，评估请用 cls 或 seg 模块")
+    raise NotImplementedError("水下数据模块只提供数据接口，评估请用 cls 或 det 模块")
 
 
 def export(weights: str | Path, output: str | Path | None = None, **kwargs: Any) -> dict[str, Any]:

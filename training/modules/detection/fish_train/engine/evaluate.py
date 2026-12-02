@@ -67,7 +67,18 @@ def normalize_metrics(
     task: str,
     split: str,
     weights_path: str | Path | None = None,
-    classes: Sequence[str] = ("live_fish", "dead_fish"),
+    classes: Sequence[str] = (
+        "black_carp",
+        "grass_carp",
+        "silver_carp",
+        "crucian_carp",
+        "common_carp",
+        "sea_bass",
+        "mandarin_fish",
+        "catfish",
+        "tilapia",
+        "snakehead",
+    ),
 ) -> dict[str, Any]:
     names = _names(metrics, classes)
     boxes = _metric_block(getattr(metrics, "box", None), names)

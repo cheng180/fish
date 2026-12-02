@@ -16,7 +16,7 @@
 
 1. TypeScript 前端：只调用业务后端，负责页面和任务状态展示。
 2. TypeScript 业务后端：建议 NestJS/Fastify，负责账号、权限、视频资产、分析任务、报告和管理员能力。
-3. Python 模型服务：负责视频解码、检测/分割、跟踪、健康状态推断、结构化结果和带叠加视频。
+3. Python 模型服务：负责视频解码、目标检测（矩形框）、跟踪、健康状态推断、结构化结果和带叠加视频。
 
 选择独立模型服务的原因是模型训练和推理依赖 Python、CUDA、PyTorch 等运行环境，模型成员需要高频替换权重和预处理策略；前后端不应随着每次模型实验重新发布。
 
@@ -167,11 +167,11 @@ GET    /api/v1/internal/worker/jobs/:id/artifacts/:name
 ### 3.3 Python 模型服务模块
 
 - `decode`：使用 FFmpeg/ffprobe 读取容器、编码、分辨率、帧率、时长和时间基；按真实时间戳处理可变帧率视频，并记录坏帧。
-- `detect_or_segment`：检测或分割推理。
+- `detect`：目标检测推理，输出矩形框 + 类别 + 置信度（不做实例分割）。
 - `track`：跨帧跟踪和轨迹去重。
 - `health`：健康状态/疑似死亡规则或分类模型。
 - `measure`：像素尺寸、相对尺寸和标定尺寸接口。
-- `overlay`：绘制框、掩码、文字和指标栏。
+- `overlay`：绘制矩形框、类别标签、文字和指标栏（不绘制掩码）。
 - `report_export`：输出 JSON、摘要和结果视频。
 
 模型服务把每次推理视为不可变任务：输入视频、模型版本和参数固定后，输出目录由任务编号和 attempt 编号决定；重试不能覆盖上一次的输出。
@@ -183,25 +183,25 @@ GET    /api/v1/internal/worker/jobs/:id/artifacts/:name
 ```text
 模型训练/图像识别总模块
 ├─ cls        活鱼死鱼二分类    training/modules/classification/   （主责：姜瀚镇）
-├─ seg        活鱼实例分割      training/modules/segmentation/     （主责：刘浩洋）
+├─ det        十类鱼种目标检测  training/modules/detection/        （主责：刘浩洋）
 ├─ underwater 水下数据          training/modules/underwater/       （主责：潘宇恒）
-│  (框架)     fish_train         training/modules/classification/fish_train/
+│  (框架)     各模块自带 fish_train（cls 与 det 各一份）
 └─ control/   控制程序          training/control/run.py
 ```
 
 - **`cls`**：`live_fish` / `dead_fish` 二分类（`task: detect`）的配置、数据转换与校验、类别级指标、死鱼误报漏报和场景分层评估。基线由刘浩洋提交（EXP-001）。
-- **`seg`**：`live_fish` 实例分割（`task: segment`）的配置、掩码质量与后处理、box+mask 指标、分割结构与预训练权重；自带 `fish_train` 框架，接口形状与 `cls` 相同。
+- **`det`**：十类淡水鱼种（青鱼、草鱼、鲢鱼、鲫鱼、鲤鱼、鲈鱼、鳜鱼、鲶鱼、罗非鱼、黑鱼）的**矩形框检测**（`task: detect`）配置、数据转换与校验、类别级 mAP、易混品种与误检漏检；自带 `fish_train` 框架，接口形状与 `cls` 相同。
 - **`underwater`**：水下数据清洗、增强算法、数据集版本与 manifest；当前只有接口声明（`status: not_implemented`），只做数据不做训练。
 
-**隔离与接口化**：模块之间**不互相 import**，跨模块动作由 `training/control/run.py` 调用各模块 `api.py` 的 `describe`/`load_config`/`train`/`evaluate`/`export`；模块之间只通过数据契约协作（`underwater` 产出数据集版本，`cls`/`seg` 引用路径）。框架包 `training/modules/classification/fish_train/`（`config.py`、`labels.py`、`seed.py`、`envinfo.py`、`engine/`、`datasets/`）以及 `tools/`、`tests/`、基线配置对模块只读，改动必须单独 PR。
+**隔离与接口化**：模块之间**不互相 import**，跨模块动作由 `training/control/run.py` 调用各模块 `api.py` 的 `describe`/`load_config`/`train`/`evaluate`/`export`；模块之间只通过数据契约协作（`underwater` 产出数据集版本，`cls`/`det` 引用路径）。`cls` 与 `det` 各自带一份 `fish_train` 框架，**类别体系解耦**（`cls`：`live_fish`/`dead_fish`；`det`：十类鱼种），互不引用、不要求一致。
 
-防覆盖约定：分支 `train/<cls|seg|underwater>-<短名>` 直接从 `main` 开、PR 直对 `main`；配置一实验一文件（`modules/<module>/configs/<cls|seg>-NNN-*.yaml`）；结果目录 `runs/<cls|seg|underwater>/<exp-id>/`；跨模块改动单独 PR。`model/framework` 已归档只读。
+防覆盖约定：分支 `train/<cls|det|underwater>-<短名>` 直接从 `main` 开、PR 直对 `main`；配置一实验一文件（`modules/<module>/configs/<cls|det>-NNN-*.yaml`）；结果目录 `runs/<cls|det|underwater>/<exp-id>/`；跨模块改动单独 PR。`model/framework` 已归档只读。
 
 模块详细设计：
 
 - [模型训练/图像识别总模块](modules/model-image-understanding.md)
 - [活鱼死鱼二分类（cls）](modules/live-dead-classification.md)
-- [活鱼实例分割（seg）](modules/live-fish-segmentation.md)
+- [十类鱼种目标检测（det）](modules/fish-species-detection.md)
 - [水下数据（underwater）](modules/underwater-data-processing.md)
 - [框架包与调参规范](modules/model-training-strategy.md)
 - [历史：死鱼识别](modules/dead-fish-recognition.md)（已并入 `cls`，仅作参考）
@@ -572,7 +572,7 @@ erDiagram
 
 ### 7.3 评估要求
 
-不能只看单一准确率。至少同时记录检测/分割指标、不同水下场景表现、死鱼误报/漏报、推理速度、显存占用和结果视频可读性。
+不能只看单一准确率。至少同时记录检测指标（含类别级）、不同水下场景表现、死鱼误报/漏报、推理速度、显存占用和结果视频可读性。
 
 ## 8. 部署、测试和回滚
 

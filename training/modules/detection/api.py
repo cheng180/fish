@@ -1,20 +1,23 @@
-"""活鱼实例分割模块（``seg``）的接口实现。
+"""鱼种目标检测模块（``det``）的接口实现。
 
 本文件是该模块**唯一对外入口**：其它模块不 import 这里，只有
 ``training/control/run.py`` 会按模块代号加载并调用下列函数。
 
-目录（**完全自包含**，框架独立维护，不从别的模块引用）：
+任务：**十类淡水鱼种的目标检测**（矩形框），不输出掩码。
+类别与二分类模块（``live_fish`` / ``dead_fish`` 活死判断）**完全解耦**，
+两边各自维护自己的 ``labels.py``，互不引用。
 
-    training/modules/segmentation/
+目录（**完全自包含**，框架独立维护）：
+
+    training/modules/detection/
     ├─ api.py        本文件：模块接口
     ├─ fish_train/   本模块自带的 YOLO26 训练框架（config/labels/engine/datasets/...）
-    ├─ configs/      基线 exp-002-usis10k-seg.yaml + seg-NNN-*.yaml
-    ├─ src/          分割专属实现（掩码质量检查、后处理）
+    ├─ configs/      基线 exp-002-fish-species-detect.yaml + det-NNN-*.yaml
+    ├─ src/          本模块专属实现（数据转换、框后处理、小目标分析）
     └─ README.md
 
-框架导入是**惰性**的（在 train/evaluate/export 里才 import），这样控制程序
-``--list`` 只调用 ``describe()`` 时不会加载训练代码，也避免同一进程内与二分类模块的
-同名 ``fish_train`` 包互相覆盖。
+框架导入是惰性的（在 train/evaluate/export 里才 import），避免 ``--list`` 加载训练代码，
+也避免同一进程内与二分类模块的同名 ``fish_train`` 包互相覆盖。
 
 主责（初始建议）：刘浩洋。
 """
@@ -25,12 +28,12 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
-MODULE = "seg"
-TITLE = "活鱼实例分割"
+MODULE = "det"
+TITLE = "鱼种目标检测（十类）"
 OWNER = "刘浩洋"
-TASK = "segment"
+TASK = "detect"
 #: 相对 ``training/`` 的默认配置
-DEFAULT_CONFIG = "modules/segmentation/configs/exp-002-usis10k-seg.yaml"
+DEFAULT_CONFIG = "modules/detection/configs/exp-002-fish-species-detect.yaml"
 
 TRAINING_ROOT = Path(__file__).resolve().parents[2]
 MODULE_ROOT = Path(__file__).resolve().parent
@@ -82,13 +85,13 @@ def load_config(
 
 
 def train(config: Any) -> dict[str, Any]:
-    """训练分割模型，返回 run 目录、权重哈希和指标摘要（含 box/mask）。"""
+    """训练十类鱼种检测模型，返回 run 目录、权重哈希和指标摘要。"""
     _, _, train_fn, _ = _framework()
     return train_fn(config)
 
 
 def evaluate(config: Any, weights: str | Path, split: str | None = None) -> dict[str, Any]:
-    """评估分割模型；掩码质量、box/mask 指标复用本模块框架的评估结果。"""
+    """评估检测模型；类别级 mAP、precision/recall 复用本模块框架的评估结果。"""
     _, _, _, (evaluate_fn, _) = _framework()
     return evaluate_fn(config, weights, split)
 

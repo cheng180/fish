@@ -81,4 +81,4 @@ apps/api/src/
 
 ## 8. 分工与变更
 
-`apps/api` 由程鹏炜维护（前后端与部署负责人）。模型组按 worker 协议接入，不修改业务表结构；需要改动任务协议或报告 schema 时，先改 `packages/contracts` 和本文档，再改实现，并在 PR 中说明对三个模型模块（`cls` 二分类、`seg` 分割、`aug` 水下算法）的影响。
+`apps/api` 由程鹏炜维护（前后端与部署负责人）。模型组按 worker 协议接入，不修改业务表结构；需要改动任务协议或报告 schema 时，先改 `packages/contracts` 和本文档，再改实现，并在 PR 中说明对三个模型模块（`cls` 活死二分类、`det` 十类鱼种检测、`underwater` 水下数据）的影响。

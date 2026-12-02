@@ -32,7 +32,7 @@
 - 需求、设计、接口 schema 或实验记录发生变化时，先更新文档再写实现。
 - 每个业务模块或横向能力都在 `docs/design/modules/` 有对应详细设计，缺文件时先补设计；模块归属、初始主责和协作人写进 Issue/PR 和工作报告。
 - 所有人先加载两个 required skill；模型成员再加载 `fish-deep-learning`；程鹏炜才加载 owner-only skill。
-- **模型组三人的分支直接从 `main` 开、PR 直接对 `main`**，分支名带模块代号 `train/cls-*`（二分类）、`train/seg-*`（分割）、`train/underwater-*`（水下数据）；`model/framework` 已归档只读。
+- **模型组三人的分支直接从 `main` 开、PR 直接对 `main`**，分支名带模块代号 `train/cls-*`（二分类）、`train/det-*`（十类鱼种目标检测）、`train/underwater-*`（水下数据）；`model/framework` 已归档只读。
 - 每项持续工作都在 `docs/reports/YYYY-MM-DD-姓名-工作内容/` 建立工作报告目录。
 - 每份工作报告必须附至少一张 PNG 验证截图，和 `工作报告.md` 放在同级目录；没有截图工具时可让 Agent 协助，但维护者必须检查敏感信息。
 - fork 或 clone 后都从个人分支提交，Issue 负责记录问题，PR 负责审查和合并，不能直接推送主分支。

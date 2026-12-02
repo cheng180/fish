@@ -11,7 +11,7 @@
     python training/control/run.py --list
     python training/control/run.py --module cls --action describe
     python training/control/run.py --module cls --action dry-run
-    python training/control/run.py --module seg --action train --config training/configs/exp-002-usis10k-seg.yaml
+    python training/control/run.py --module det --action train --config training/modules/detection/configs/exp-002-fish-species-detect.yaml
     python training/control/run.py --module cls --action evaluate --weights runs/cls/exp-001/weights/best.pt
     python training/control/run.py --module cls --action train --override train.epochs=20
 """
@@ -39,9 +39,9 @@ if sys.platform == "win32":
 
 #: 模块代号 → 模块接口路径。新增功能模块只改这张表。
 MODULES: dict[str, str] = {
-    "cls": "modules.classification.api",
-    "seg": "modules.segmentation.api",
-    "underwater": "modules.underwater.api",
+    "cls": "modules.classification.api",     # 活鱼死鱼二分类（姜瀚镇）
+    "det": "modules.detection.api",          # 十类淡水鱼种目标检测（刘浩洋）
+    "underwater": "modules.underwater.api",  # 水下数据（潘宇恒，接口声明）
 }
 
 #: 每个模块接口必须提供的符号，缺一个就算不合规。
