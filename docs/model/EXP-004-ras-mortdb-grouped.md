@@ -212,6 +212,7 @@ val 每张无死鱼帧平均 **1.27 个死鱼误报**（165/130），test 0.37 �
   SHA256 `77d8572783addd8be5224221cd4d23ba9cb04310e5a826a59c6a6318905770d5`
 - 报告：`runs/exp-004-ras-mortdb-grouped-val/cls-eval/`、`runs/exp-004-ras-mortdb-grouped-test/cls-eval/`
   （各含 JSON / Markdown / 两张 PNG / 逐图记录）
+- 工作报告：[`docs/reports/2026-12-02-姜瀚镇-EXP-004防泄漏划分训练/`](../reports/2026-12-02-姜瀚镇-EXP-004防泄漏划分训练/工作报告.md)
 - 结果视频：无（静态数据集）
 - 单帧推理：预处理 0.1 ms、推理 4.0 ms、后处理 2.1 ms（T4）
 
