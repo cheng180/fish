@@ -18,6 +18,6 @@ python training/tests/test_module_contract.py
 
 尚未实现（按设计文档第 5 节，属于跨模块工作）：
 
-- **路径 B：在线增强钩子。** 需要在 `cls`/`seg` 各自的 `fish_train` 里加
+- **路径 B：在线增强钩子。** 需要在 `cls`/`det` 各自的 `fish_train` 里加
   `build_augmentation(config)`，由该模块主责改，本模块不越界。
 - 反光/折射的显式建模、遮挡合成（当前浑浊与暗角只是近似）。

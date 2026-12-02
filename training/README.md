@@ -85,7 +85,9 @@ python training/control/run.py --module cls --action export --weights runs/cls/e
 
 两套类别体系**解耦**，各自维护自己的 `fish_train/labels.py`，互不引用；所有输出都是矩形框，不做掩码。
 
-类别顺序由 `modules/classification/fish_train/labels.py` 统一提供，`data.yaml` 的 `names` 必须一致，禁止按字母序猜。
+**任务固定为 `task: detect`**：`fish_train/config.py` 仍保留 `segment` 的校验分支（框架通用能力），但本项目不再使用分割任务。
+
+类别顺序各自由本模块的 `fish_train/labels.py` 提供（`cls` 与 `det` 各一份），`data.yaml` 的 `names` 必须与之一致，禁止按字母序猜。
 
 ## 分支与防覆盖规则
 

@@ -44,7 +44,7 @@ python training/control/run.py --module cls --action export --weights runs/cls/e
 MODULE          # 模块代号，必须与注册表一致
 TITLE           # 中文标题
 OWNER           # 当前主责
-TASK            # detect / segment / data
+TASK            # detect（cls/det）/ data（underwater）；本项目不使用 segment
 describe()      # -> dict 元信息
 load_config(config_path=None, overrides=None)   # -> Config
 train(config)                                   # -> dict

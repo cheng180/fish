@@ -95,4 +95,4 @@ modules/detection/
 ## 详细设计
 
 - [鱼种目标检测（det）](../../../docs/design/modules/fish-species-detection.md)
-- [历史：正常鱼类分割（已废弃）](../../../docs/design/modules/fish-species-detection.md)
+- 本模块替代了原来的实例分割方案（`task: segment` / 掩码），分割不再作为本项目任务。

@@ -1,5 +1,5 @@
 # EXP-001：RAS-MortDB 两类检测（live_fish / dead_fish）
-# 只做检测，不训练掩码；分割是 EXP-002 的事。
+# 只做目标检测（矩形框），不训练掩码；EXP-002 是十类鱼种检测（det 模块）。
 run:
   name: exp-001-ras-mortdb
   output_dir: runs
