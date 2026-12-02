@@ -3,12 +3,12 @@
 为什么是离线物化而不是在线增强
 ------------------------------
 
-`cls`/`seg` 自带框架里的 ``AugmentConfig`` 是固定字段 dataclass，未知字段直接抛 ``ConfigError``；
+`cls`/`det` 自带框架里的 ``AugmentConfig`` 是固定字段 dataclass，未知字段直接抛 ``ConfigError``；
 ``train_kwargs()`` 又把字段原样展开给 ``ultralytics.model.train()``，自定义退化走不了
 它的白名单。在线注入只能在对方模块的 ``fish_train/`` 里加钩子，那是别人的文件夹，
 按 ``training/README.md`` 的隔离原则不能直接改。所以本模块走官方默认的路径 A：
 **产出一个新的数据集版本（目录 + data.yaml + manifest），
-``cls``/``seg`` 在自己配置里用 ``data.root`` 指向它。**
+``cls``/``det`` 在自己配置里用 ``data.root`` 指向它。**
 
 物化规则
 --------

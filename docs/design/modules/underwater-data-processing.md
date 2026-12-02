@@ -40,7 +40,7 @@ training/modules/underwater/
 └─ src/                  # operators.py（退化算子）、version_config.py、build.py（物化）
 ```
 
-本模块**不自带** `fish_train`；框架在 `cls`/`seg` 各自模块目录里，数据模块不需要也不引用。
+本模块**不自带** `fish_train`；框架在 `cls`/`det` 各自模块目录里，数据模块不需要也不引用。
 
 - 结果目录：`runs/underwater/<version-id>/`（不入库）
 - 数据版本：`docs/datasets/dataset-registry.md` **追加**新条目，不改已有条目
@@ -141,7 +141,7 @@ training/modules/underwater/
 
 ### 9.4 与路径 B 的关系
 
-路径 B 需要 `cls`/`seg` 各自模块里的 `fish_train` 提供 `build_augmentation(config)` 钩子。
+路径 B 需要 `cls`/`det` 各自模块里的 `fish_train` 提供 `build_augmentation(config)` 钩子。
 当前框架的 `AugmentConfig` 是固定字段 dataclass，`_check_unknown` 对未知字段直接抛
 `ConfigError`，`train_kwargs()` 又把字段原样展开给 `ultralytics.model.train()`，自定义退化
 走不了它的白名单。**因此路径 B 在钩子落地前无法接入，本模块不修改别人的框架副本。**

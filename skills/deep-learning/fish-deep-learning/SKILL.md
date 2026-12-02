@@ -27,7 +27,7 @@ training/
 ├─ modules/
 │  ├─ classification/         # cls   二分类接口实现
 │  ├─ detection/              # det   十类鱼种目标检测接口实现
-│  └─ underwater/             # underwater 水下数据接口（当前只有声明）
+│  └─ underwater/             # underwater 水下数据（离线数据版本已实现）
 └─ control/run.py             # 控制程序：唯一跨模块调度入口
 ```
 
@@ -44,7 +44,9 @@ training/
 |---|---|---|---|---|
 | `cls` | 活鱼死鱼二分类 | `training/modules/classification/` | 姜瀚镇 | `task: detect`，基线 `modules/classification/configs/exp-001-ras-mortdb.yaml`；类别级指标、死鱼误报漏报 |
 | `det` | 十类淡水鱼种目标检测 | `training/modules/detection/` | 刘浩洋 | `task: detect`（矩形框，不做掩码），基线 `modules/detection/configs/exp-002-fish-species-detect.yaml`；类别级 mAP、易混品种与误检漏检 |
-| `underwater` | 水下数据 | `training/modules/underwater/` | 潘宇恒 | `task: data`；只有接口声明（`status: not_implemented`），只做清洗/增强/版本，不做训练 |
+| `underwater` | 水下数据 | `training/modules/underwater/` | 潘禹恒 | `task: data`；离线数据版本已实现（`status: implemented`），只做清洗/增强/版本，不做训练 |
+
+**本项目只使用 `task: detect`**（矩形框）。`fish_train` 框架里保留的 `segment` 分支只是通用能力，不用于本项目；后续不要再新建 `task: segment` 的配置或模块。`underwater` 走数据接口，不做模型训练。
 
 主责可变（以 Issue/PR 为准）。二分类基线代码和框架内核由刘浩洋提交，历史事实保留；主责变更只影响认领，不改写历史。
 

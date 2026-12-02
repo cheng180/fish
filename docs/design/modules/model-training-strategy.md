@@ -29,7 +29,7 @@
 - 配置校验：取值域、必填项、`close_mosaic <= epochs` 等规则；命令行 `--override key=value` 覆盖。
 - 增强参数：`AugmentConfig` 提供 Ultralytics 内置字段（`hsv_h/s/v`、`scale`、`fliplr`、`flipud`、`mosaic`、`mixup`、`copy_paste`），直接透传给训练。
 - 训练证据：run 目录写元信息（配置、环境）、`results.csv` → `metrics.jsonl`、`best.pt`/`last.pt` 的 SHA256。
-- 评估/导出：`engine/evaluate.py`、`engine/export.py`（`task` 决定 detect/segment）。
+- 评估/导出：`engine/evaluate.py`、`engine/export.py`（`task` 决定 detect/segment；**本项目当前只用 `detect`**）。
 - 数据转换：`datasets/ras_mortdb.py` 把 RAS-MortDB 转成 YOLO 格式；`datasets/source_key.py` 防源图键泄漏。
 
 ## 4. 调参规范（三个模块共用）
