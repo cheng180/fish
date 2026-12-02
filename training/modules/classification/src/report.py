@@ -128,11 +128,9 @@ def build_report(
                 "deadFish": stats_all.get("deadFish"),
             },
         },
-        "sweep": {
-            "iouThreshold": sweep["iouThreshold"],
-            "thresholds": sweep["thresholds"],
-            "points": sweep["points"],
-        },
+        # 整个 sweep 原样落盘：operatingPoint / f1Optimal / perClassOperatingPoint 都在里面。
+        # 之前手工挑三个键，导致真实运行里 f1Optimal 被丢掉、Markdown 显示 n/a（EXP-005 发现）。
+        "sweep": dict(sweep),
         "strata": strata,
         "cuts": resolved_cuts,
         "limitations": [
