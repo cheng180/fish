@@ -3,21 +3,25 @@
  * 1. contracts 和 api 各起一个 tsc --watch（contracts 的 exports 指向 dist，必须先编译）；
  * 2. node --watch 跑 dist/main.js，编译产物变化后自动重启。
  * 不用 tsx 是因为 esbuild 不支持 emitDecoratorMetadata，Nest 依赖注入会拿不到构造函数参数类型。
+ * 不用 npx 启动 tsc：Node 22 在 Windows 上 spawn `.cmd` 会报 EINVAL（CVE-2024-27980 修复后的限制），
+ * 这里直接用当前 Node 执行 typescript 的 JS 入口，跨平台都不依赖 shell。
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
 
-const npx = process.platform === "win32" ? "npx.cmd" : "npx";
+const require = createRequire(import.meta.url);
+const tscBin = require.resolve("typescript/bin/tsc");
 
 const contracts = spawn(
-  npx,
-  ["tsc", "-p", "../../packages/contracts/tsconfig.json", "--watch", "--preserveWatchOutput"],
+  process.execPath,
+  [tscBin, "-p", "../../packages/contracts/tsconfig.json", "--watch", "--preserveWatchOutput"],
   { stdio: "inherit" },
 );
 const api = spawn(
-  npx,
-  ["tsc", "-p", "tsconfig.json", "--watch", "--preserveWatchOutput"],
+  process.execPath,
+  [tscBin, "-p", "tsconfig.json", "--watch", "--preserveWatchOutput"],
   { stdio: "inherit" },
 );
 
