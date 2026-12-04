@@ -80,7 +80,7 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
   ```
 
   源模型在 `scripts/fish-volume-models/`（来源与许可见该目录 README），输出到 `apps/web/public/assets/images/volumes/`。
-- 首页左下角有一块「ABOUT / TEAM」打字机浮层，介绍系统和四位成员（程鹏炜 / 姜瀚镇 / 刘浩洋 / 潘宇恒）。
+- 首页右上角 3D 场景自带的 `////// MISSION` 文案下方，接 1-2 行**无边框**动态打字机文案（英文、等宽字体、右对齐，与首页原本文字同风格），循环介绍系统和四位成员（程鹏炜 / 姜瀚镇 / 刘浩洋 / 潘宇恒）。
 - 3D 资源基于第三方站点 igloo.inc 的公开页面做**本地学习/参照**，详见文末「第三方参考素材说明」。
 
 ### 业务页面（V2）

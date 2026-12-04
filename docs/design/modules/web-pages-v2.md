@@ -9,7 +9,7 @@
 ## 页面结构
 
 ```text
-/                 3D 首页（public/home.html；团队介绍浮层；点击鱼 3 次进登录）
+/                 3D 首页（public/home.html；右上角 MISSION 下方 1-2 行无边框动态文案；点击鱼 3 次进登录）
 /login /register  认证页（同款 3D 背景 + 返回首页）
 /farms            我的养殖场（卡片、创建、空状态）
 /farms/:id        养殖场详情（档案编辑、照片、汇总、建议、报告归档）
