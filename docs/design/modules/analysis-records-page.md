@@ -31,28 +31,39 @@
 - 阶段映射：`STARTING → PROBING → MODEL → INFER → RENDERING → REPORTING`（与 `services/model-service` 上报 stage 对齐），当前阶段脉冲、已完成打勾；
 - 进度条宽度 = 任务 `progress`；`QUEUED` 时用 indeterminate 动画表示“等待 worker 领取”。
 
-## 2. 记录脊柱 `/records`
+## 2. 记录脊柱 `/records`（镜像直接改造）
 
-### 参考拆解（activetheory.net）
+> 交付方式按用户要求与 web-craft-skill 流程：**先完整镜像 activetheory.net 的 Work/脊柱界面，再在镜像代码上改**（不做“参考参数自实现”）。
+> 镜像只保留 Work 段运行所需资源（`apps/web/public/spine/`，220 files / 30.2MB），不包含原站 preview/reel/music 视频；第三方字体着色器贴图仅本地学习/对照使用。
 
-研究结论（详见本地规格 `D:\deepfish\tmp-logs\activetheory-spec.md`）：
+### 镜像与裁剪
 
-- 脊柱是 **WebGL 场景**：14 块屏幕（CMS 项目）排成螺旋，R≈3.8、每屏绕 Y −50°、垂直步进 0.84 世界单位；中央 40 层玻璃“脊椎柱”每层 rotY≈22.9° + 彩色粒子；
-- 相机 FOV 35°，滚动进度 `p` 经 `smoothStep(0.06,0.94)` 映射到 13 段，相机在相邻屏目标间 lerp/slerp，帧间再插值 0.2；
-- Work 段高约 1050vh（10.5 屏高），原生 1:1 滚动无吸附；屏幕入场 scale 0→1（1200ms easeOutQuint，逐屏延迟 200ms）；
-- 只有离相机最近的屏播放视频（共用一个隐藏 video，150ms 去抖切 src），其余屏用封面静帧 + tint；文字是烘焙在 1024² 纹理里的 UI 层；
-- 黑底 + 青紫雾 + 噪点 + fresnel 玻璃亮边。
+- 源：`https://activetheory.net/`（本地完整镜像 88 files / 55.5MB，另补抓 147 个动态图片资源后共 30.2MB 进仓库 `public/spine/`）；
+- 保留：`index.html`（改 base/标题/清空 VIDEO_PREVIEWS）、`assets/js/app.*.js`（2 处点击补丁）、`assets/js/hydra|lib/**`（basis/draco/qrious）、`assets/data/uil.*.json`、`assets/fonts/**`、`assets/shaders/compiled.vs`（2 条 WorkItem 亮度常量）、`assets/images/**`（补抓的 PBR/场景贴图）、`cms/*.json`（仅作模板）、`media/*.jpg`；
+- 不保留：`assets/video/previews/**`、`assets/video/reel*.mp4`、`assets/music/**`（体积/版权；视频全部走我们的 API blob，目录内 mp4/webm/mp3 数量为 0）。
 
-### 我们的实现（不复制其 WebGL 引擎）
+### bridge（`public/spine/records-bridge.js`，app loader 之前加载）
 
-采用更轻的 **CSS 3D + DOM 视频卡片**，保留“脊椎 + 屏幕 + 滚动驱动”的核心体验：
+- 读 `localStorage['fish.accessToken']` → `GET /api/v1/reports?page=1&pageSize=30` 过滤 `SUCCEEDED` → 对每条 `result-video` 取 blob（4 并发；历史 404 记录跳过）；
+- 用 `cms/projects-dev.json` 的真实 project 对象做模板，覆盖 `name`（ASCII 如 `GAOYOUHU 12/5`、`E386 12/4`）、`slug=jobId`、`clientName`（养殖场英文缩写）、`description`（AVG/鱼种/时间）、`priority`、`video.url=blob:`，保留模板 `uiColor`/`tags` 等；
+  屏内文字使用原站 NBArchitekt 字体（无中文字形），所以屏内标题必须 ASCII；中文只放在注入的 DOM 层；
+- `window.fetch` 拦截：`/cms/*.json` 返回我们生成的数据、`/assets/video|music/**` 返回空媒体占位，避免 404；
+- 跳过加载屏/首页：读 `.FXScroll` 各页高度，自动定位“第 2 块屏居中”（7 条记录时 workProgress≈0.288，1600×900 scrollTop≈6806，390×844≈3334），并把滚动夹在 0.03–0.972；`Router/state` 兜底到 `work`；
+- 视觉：注入雪山色系覆盖层（冷蓝白 `#c3d3e2~#f4f9fd`、暗角、噪点、`#Stage canvas` 轻微提亮），用 radial mask 让中央脊柱/屏幕保留原材质色彩（脊柱本体不动）；
+- DOM：左上 `FISH VISION · RECORD SPINE / 记录脊柱 / 返回工作台|首页`，右上胶囊遮挡原站 WORK/CONTACT，左下 `ANALYSIS ARCHIVE · N 条` 遮挡原站 AI 菜单，移动端顶部胶囊；
+- 点击屏幕：原站点击逻辑已补丁为 `postMessage({type:'fish-spine-open-task',jobId})`，由 React 父页面 `RecordsPage` 路由到 `/tasks/:jobId`。
 
-- 页面全宽暗色区（`records.css`），中间 `.records-spine` 是 34 段椭圆“脊椎”组成的发光柱，随滚动 `translateY`/`rotateX` 缓慢移动；
-- 视频卡片来自 `GET /reports?pageSize=30`（前端过滤 `SUCCEEDED`），每张卡 = overlay 结果视频 + 养殖场/文件名/平均单帧/主要鱼种/时间；
-- 滚动映射：`localScroll = window.scrollY - viewportTop`，每卡 `delta = index*520 - localScroll`；`translateY = delta*0.62`、`translateZ = -min(420, |delta|*0.32)`、左右交替 `translateX ± min(340, 21vw)`、`rotateY` 左右 ±26°（聚焦时 ±6°），`scale/opacity` 随距离衰减；卡片在 `.records-stage`（sticky + perspective 1500px）里；
-- 视频懒加载：只对 `|delta| < 0.95*viewportHeight` 的卡片 `fetchResultVideo(jobId)` 拉 blob，卸载时 revoke；
-- HUD：底部滚动进度条 + `当前 / 总数`；点击屏幕进入 `/tasks/:jobId`；
-- 移动端（≤820px）：隐藏 3D stage，退化为纵向视频卡片列表。
+### React 外层（`apps/web/src/pages/RecordsPage.tsx`）
+
+- `/records` 路由在 `AppLayout` 之外，全屏 iframe（100vw×100vh）+ 雪山色 loading/失败重试态；
+- 进入时隐藏 App 级 `.scene-bg`，避免两个 WebGL 页面同时跑；
+- 监听 `fish-spine-ready / fish-spine-error / fish-spine-open-task` 三消息，30s 超时兜底。
+
+### 验收结果
+
+- `bridgeReady=true`，count=7；iframe 内 9 个 `<video>`，其中 7 条 `blob:` 1280×720 `readyState=4 && !paused`；
+- 截图 `01-spine-overview / 02-spine-scrolled / 03-spine-video-playing / 04-mobile`（见工作报告）；
+- 已知非致命异常：原站 `AntimatterAttribute` 缺粒子数据、CookieNotice 警告、THREE 日志；不影响脊柱与视频。
 
 ## 3. 模型 worker 自动启动（解决“上传一直 0%”）
 

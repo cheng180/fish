@@ -39,8 +39,9 @@ export function App() {
           <Route path="/register" element={<RegisterPage />} />
 
           <Route element={<RequireAuth />}>
-            {/* 分析等待页是独立全屏暗色界面，不套 AppLayout */}
+            {/* 分析等待页 / 记录脊柱都是独立全屏界面，不套 AppLayout */}
             <Route path="/analysis/:id" element={<AnalysisPage />} />
+            <Route path="/records" element={<RecordsPage />} />
             <Route element={<AppLayout />}>
               <Route path="/farms" element={<FarmsPage />} />
               <Route path="/farms/:id" element={<FarmDetailPage />} />
@@ -48,7 +49,6 @@ export function App() {
               <Route path="/tasks" element={<TasksPage />} />
               <Route path="/tasks/:id" element={<TaskDetailPage />} />
               <Route path="/reports" element={<ReportsPage />} />
-              <Route path="/records" element={<RecordsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route element={<RequireRole role="ADMIN" />}>
                 <Route path="/admin" element={<AdminPage />} />
