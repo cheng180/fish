@@ -45,7 +45,7 @@
 }
 
 .badge.muted {
-  background: #e7edeb;
+  background: #e8ecf4;
   color: var(--text-muted);
 }
 
@@ -60,7 +60,7 @@
 
 .field input {
   padding: 11px 13px;
-  border: 1px solid #cddbd5;
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-solid);
   font: inherit;
@@ -80,9 +80,9 @@
   place-content: center;
   justify-items: center;
   gap: 8px;
-  border: 1px dashed #9abbb0;
+  border: 1px dashed #c9d0df;
   border-radius: var(--radius-md);
-  background: #f3f8f5;
+  background: #f4f7fb;
   color: var(--text-muted);
   text-align: center;
   cursor: pointer;
@@ -98,7 +98,7 @@
   height: 38px;
   place-items: center;
   border-radius: var(--radius-sm);
-  background: #d8efe7;
+  background: var(--accent-soft);
   color: var(--accent);
   font-size: 1.4rem;
 }
@@ -118,7 +118,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font: inherit;
   font-weight: 750;
   cursor: pointer;
@@ -136,9 +136,9 @@
 .ghost-button {
   margin-top: 12px;
   padding: 10px 16px;
-  border: 1px solid #cddbd5;
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface-solid);
   color: var(--accent);
   font: inherit;
   font-size: 0.85rem;
@@ -147,7 +147,7 @@
 }
 
 .ghost-button:hover {
-  background: #f1f8f5;
+  background: #f2f6fa;
 }
 
 .ghost-button:disabled {
@@ -226,7 +226,7 @@
 }
 
 .status-pill.running {
-  background: #dcecff;
+  background: rgba(120, 170, 235, 0.18);
   color: #1c5fa8;
 }
 
@@ -236,12 +236,12 @@
 }
 
 .status-pill.failed {
-  background: #fbe1dd;
+  background: rgba(235, 130, 110, 0.16);
   color: var(--danger);
 }
 
 .status-pill.cancelled {
-  background: #e7edeb;
+  background: #e8ecf4;
   color: var(--text-muted);
 }
 
@@ -252,7 +252,7 @@
   margin: 2px 0 4px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e2ebe7;
+  background: #e4e9f2;
 }
 
 .progress-track.large {
@@ -278,7 +278,7 @@
 .data-table th,
 .data-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid #e3ece8;
+  border-bottom: 1px solid #dfe5ef;
   text-align: left;
   vertical-align: middle;
 }
@@ -400,7 +400,7 @@
   padding: 22px;
   border-radius: var(--radius-md);
   background: var(--text);
-  color: #fff;
+  color: var(--accent-ink);
   text-align: center;
 }
 

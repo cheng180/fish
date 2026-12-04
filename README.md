@@ -37,6 +37,51 @@ training/                 # Python 训练工程
 
 前置环境：Node.js 22+、pnpm 10+。项目使用 pnpm workspace，不要在子目录单独初始化另一套包管理器。
 
+### 一键启动（推荐）
+
+Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会按顺序：检查 node/pnpm → 生成 `.env`（自动填 MySQL 密码和随机 JWT 密钥）→ 启动/复用 MySQL 容器 → 安装依赖 → 建表与种子 → 编译后端 → 同时启动后端（3001）与前端（5173）。
+
+```powershell
+# Windows：前后端一起起
+.\scripts\dev.ps1
+# 依赖和数据库已就绪时最快启动
+.\scripts\dev.ps1 -SkipInstall -SkipSeed
+# 只起一端
+.\scripts\dev.ps1 -ApiOnly
+.\scripts\dev.ps1 -WebOnly
+```
+
+```bash
+# Linux / macOS / WSL
+./scripts/dev.sh
+./scripts/dev.sh --skip-install --skip-seed
+./scripts/dev.sh --api-only
+./scripts/dev.sh --web-only
+```
+
+- 前端：`http://localhost:5173`
+- 后端：`http://127.0.0.1:3001/api/v1/health`
+- 数据库：默认 `127.0.0.1:3306`，docker 容器名 `mysql-test`，库名 `fish`（可用 `MYSQL_CONTAINER` / `MYSQL_ROOT_PASSWORD` / `MYSQL_DATABASE` 环境变量覆盖）
+- 不想用脚本时的等价命令：`pnpm install` → `pnpm --filter @fish/api db:migrate` → `pnpm --filter @fish/api db:seed` → `pnpm dev`
+
+### 3D 首页与体积粒子展品
+
+首页 `/` 由 `apps/web/vite.config.ts` 的 `serve3dHome()` 直接返回 `apps/web/public/home.html`（不走 React）；`/login`、`/register`、`/tasks` 等仍走 React SPA。3D 资源在 `apps/web/public/assets/`，模型在 `apps/web/public/models/`。
+
+- 首页滚动到最后的展厅时，三个展品（GRASS CARP / CRUCIAN CARP / MANDARIN FISH）由 15 万→25 万 GPGPU 粒子和 64³/128³ RGBA8 体积纹理渲染成鱼的散点雕塑；
+- 在展厅里**点击鱼模型 3 次**会跳转 `/login`；
+- `/login`、`/register`、`/upload`、`/tasks` 等非首页路由复用**同一套首页 3D 代码**做背景：`SceneBackground` 通过 iframe 加载 `home.html?bg=1`，在雪山机位之间缓慢往返、隐藏导航和最后那屏大鱼，并带首页背景音乐 `music-highq.ogg`（浏览器策略下首次点击/按键后开始播放，音量 0.18）；
+- 体积纹理语义：RGB=外法线（`n*0.5+0.5`），A=有符号距离（`dist/4+0.5`，表面=0.5），由 `scripts/bake-fish-volumes.py` 从鱼网格烘焙；
+- 重新烘焙（需要 Python 3.11+、numpy、pillow，PATH 里有 `zstd`）：
+
+  ```powershell
+  python scripts/bake-fish-volumes.py            # 全部三个展品
+  python scripts/bake-fish-volumes.py grassy     # 只烘焙其中一个
+  ```
+
+  源模型在 `scripts/fish-volume-models/`（来源与许可见该目录 README），输出到 `apps/web/public/assets/images/volumes/`。
+- 3D 资源基于第三方站点 igloo.inc 的公开页面做**本地学习/参照**，详见文末「第三方参考素材说明」。
+
 ```powershell
 # Windows 用户可先把 pnpm 的依赖 store 和元数据缓存放到 D 盘；路径按本机磁盘调整。
 pnpm config set store-dir D:\\pnpm-store
@@ -87,6 +132,12 @@ pnpm build
 ```
 
 目前已提供：共享 Zod 契约、JWT 登录注册改密、视频上传落盘与 Range 下载、分析任务状态机与 attempt、报告查询、管理员接口（用户/任务/模型版本/系统摘要）、Python worker 内部协议（领取、探测、进度、结果）。模型推断仍由后续 `services/model-service` 实现，协议见 [docs/design/model-service-protocol.md](docs/design/model-service-protocol.md)。
+
+## 第三方参考素材说明
+
+`apps/web/public/assets/` 里的 3D 场景、纹理、音频等素材来自第三方站点 igloo.inc 的公开页面，仅用于本项目学习与本地原型对照；这些素材的版权归原站点所有，不应被当作本仓库可再分发的资产，也不代表对原站点做任何授权声明。若要对外发布或商用，需要替换为自有素材。
+
+我们自己新增的内容包括：体积纹理 `apps/web/public/assets/images/volumes/fish_*.ktx2`（由 `scripts/bake-fish-volumes.py` 从本地鱼模型烘焙）、`App3D-fish40.js`、`index-fish40.js`、`index-fish-shared.js`、`home.html` 与 `fish-entry.js` 的改动、`scripts/fish-volume-models/` 下的鱼模型（来源见该目录 README）。
 
 ## 新成员使用方式
 

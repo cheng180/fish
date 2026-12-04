@@ -43,12 +43,14 @@ describe("App routing", () => {
     expect(screen.queryByRole("heading", { name: /任务列表/ })).not.toBeInTheDocument();
   });
 
-  it("redirects the root path to the login page when signed out", () => {
+  it("renders the public landing page at the root path", () => {
+    // / 整屏嵌入 3D 站（public/home.html）；父页面只负责容器与降级兜底。
+    // jsdom 不会真的加载 iframe，所以断言容器和 src 即可。
     renderAt("/");
 
-    expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { name: /fish farm video intelligence/i }),
-    ).not.toBeInTheDocument();
+    const frame = document.querySelector("iframe.fish-home__frame");
+    expect(frame).not.toBeNull();
+    expect(frame?.getAttribute("src")).toBe("/home.html");
+    expect(frame?.getAttribute("title")).toBe("Fish Vision");
   });
 });

@@ -1,7 +1,7 @@
 {
   "name": "fish-farm-video-intelligence",
   "private": true,
-  "packageManager": "pnpm@10.34.5",
+  "packageManager": "pnpm@12.25.1",
   "scripts": {
     "dev": "pnpm --parallel --filter @fish/api --filter @fish/web dev",
     "dev:api": "pnpm --filter @fish/api dev",

@@ -1,8 +1,46 @@
-import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
+/**
+ * 首页（/）直接用 3D 站的 HTML，不经过 React。
+ *
+ * 为什么不用 iframe 包一层：那层 iframe 会引入第二个视口，
+ * 3D 引擎按 iframe 尺寸算画布，滚动与指针事件也要跨一层文档，
+ * 结果就是「同样一份代码，直连能全屏、嵌进去尺寸不对」。
+ * 这里直接返回原文件，等价于把 3D 站单独跑在 5174 时的效果。
+ *
+ * /login、/register、/tasks 等仍然走 React 的 SPA。
+ */
+function serve3dHome(): Plugin {
+  const homeHtml = resolve(import.meta.dirname, "public/home.html");
+  return {
+    name: "fish-serve-3d-home",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = (req.url ?? "/").split("?")[0];
+        if (url !== "/" && url !== "/index.html") {
+          next();
+          return;
+        }
+        try {
+          const html = readFileSync(homeHtml, "utf8");
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "text/html; charset=utf-8");
+          res.setHeader("Cache-Control", "no-store");
+          res.end(html);
+        } catch (error) {
+          server.config.logger.warn(`[fish] 读取 home.html 失败：${String(error)}`);
+          next();
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [serve3dHome(), react()],
   server: {
     port: 5173,
     proxy: {

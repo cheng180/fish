@@ -1,6 +1,7 @@
 .app-shell {
   min-height: 100vh;
-  background: radial-gradient(circle at 82% 12%, var(--bg-glow), transparent 30%), var(--bg);
+  /* 背景交给底层的 3D 场景，这里必须是透明的，否则会把视频整个盖住 */
+  background: transparent;
 }
 
 .topbar {
@@ -83,7 +84,7 @@ main {
   border-radius: 999px;
   color: #45625b;
   font-size: 0.82rem;
-  background: rgba(255, 255, 255, 0.55);
+  background: #e8ecf4;
 }
 
 .workspace-grid {
