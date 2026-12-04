@@ -70,6 +70,7 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 
 - 首页滚动到最后的展厅时，三个展品（GRASS CARP / CRUCIAN CARP / MANDARIN FISH）由 15 万→25 万 GPGPU 粒子和 64³/128³ RGBA8 体积纹理渲染成鱼的散点雕塑；
 - 在展厅里**点击鱼模型 3 次**会跳转 `/login`；
+- `/login`、`/register`、`/upload`、`/tasks` 等非首页路由复用**同一套首页 3D 代码**做背景：`SceneBackground` 通过 iframe 加载 `home.html?bg=1`，在雪山机位之间缓慢往返、隐藏导航和最后那屏大鱼，并带首页背景音乐 `music-highq.ogg`（浏览器策略下首次点击/按键后开始播放，音量 0.18）；
 - 体积纹理语义：RGB=外法线（`n*0.5+0.5`），A=有符号距离（`dist/4+0.5`，表面=0.5），由 `scripts/bake-fish-volumes.py` 从鱼网格烘焙；
 - 重新烘焙（需要 Python 3.11+、numpy、pillow，PATH 里有 `zstd`）：
 

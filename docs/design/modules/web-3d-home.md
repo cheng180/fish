@@ -12,7 +12,8 @@
 2. entry 场景（滚动到最后的展厅）三个展品（GRASS CARP / CRUCIAN CARP / MANDARIN FISH）渲染成 15 万→25 万粒子的鱼形体积散点雕塑，而不是散点柱。
 3. 展厅内点击鱼模型 3 次跳转 `/login`；右上角 Register / Sign in 使用独立字体与更大字号。
 4. 提供可复现的体积纹理烘焙脚本与源模型。
-5. 本地启动脚本 `scripts/dev.ps1` / `scripts/dev.sh` 与 README 启动规范保持可用。
+5. 非首页路由（`/login`、`/register`、`/upload`、`/tasks`）复用首页同一套 3D 代码作动态雪山背景（`SceneBackground` iframe `home.html?bg=1`），并播放首页背景音乐。
+6. 本地启动脚本 `scripts/dev.ps1` / `scripts/dev.sh` 与 README 启动规范保持可用。
 
 ## 不做项
 
@@ -54,3 +55,4 @@
 4. Register / Sign in 导航字体和字号已更新（16px、Gill Sans/Trebuchet 栈）。
 5. `pnpm typecheck:web`、`pnpm test:web` 通过。
 6. 本地 `scripts/dev.ps1 -SkipInstall -SkipSeed -SkipBuild` 可同时起 5173/3001。
+7. `/login` 与 `/upload` 背景为同源 iframe 的首页 3D 雪山（`as-background` 生效、机位在移动、无 console 报错），背景音乐在首次用户手势后开始播放。

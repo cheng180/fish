@@ -1,58 +1,60 @@
-﻿import { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 /**
- * 全局 3D 背景：播放从首页录制的场景视频（雪山 / 冰屋 / 雪原）。
+ * 全局 3D 背景：直接 iframe 复用首页同一套 3D 代码（public/home.html?bg=1）。
  *
- * 为什么是视频而不是 iframe：
- * 那套场景靠虚拟滚动驱动，嵌进 iframe 后滚轮推不动它（只认真实用户输入），
- * 永远停在第一幕的空白加载态。录屏能还原画面的动态感，又不抢表单交互。
- *
- * 自动播放兜底：部分浏览器/扩展会拦住 autoplay，这里主动调一次 play()，
- * 再在用户第一次点击/按键时重试，避免一直停在 poster 上。
+ * - home.html 的 bg 模式会锁住交互、隐藏导航/最后那屏大鱼，并在雪山机位之间缓慢移动；
+ * - iframe 设 pointer-events: none，不抢登录/上传表单的点击与滚动；
+ * - 音乐用首页同一段 music-highq.ogg：浏览器要求用户手势后才能出声，
+ *   所以先尝试播放，失败则在用户第一次点击/按键/触摸时重试。
  */
+const MUSIC_SRC = "/assets/audio/music-highq.ogg";
+const MUSIC_VOLUME = 0.18;
+
 export function SceneBackground() {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = MUSIC_VOLUME;
 
-    video.muted = true;
-    video.defaultMuted = true;
-
-    const tryPlay = () => {
-      const p = video.play();
+    const play = () => {
+      const p = audio.play();
       if (p && typeof p.catch === "function") p.catch(() => void 0);
     };
 
-    tryPlay();
+    play();
 
-    // 被自动播放策略拦住时，等用户第一次交互再试
-    const onFirstGesture = () => tryPlay();
+    const onFirstGesture = () => play();
     document.addEventListener("pointerdown", onFirstGesture, { once: true, passive: true });
     document.addEventListener("keydown", onFirstGesture, { once: true });
     document.addEventListener("touchstart", onFirstGesture, { once: true, passive: true });
+
+    const onVisibility = () => {
+      if (document.hidden) audio.pause();
+      else play();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       document.removeEventListener("pointerdown", onFirstGesture);
       document.removeEventListener("keydown", onFirstGesture);
       document.removeEventListener("touchstart", onFirstGesture);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
   return (
     <div className="scene-bg" aria-hidden="true">
-      <video
-        ref={videoRef}
-        className="scene-bg__video"
-        src="/scene-bg.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        disablePictureInPicture
+      <iframe
+        className="scene-bg__frame"
+        title="Fish Vision 3D 雪山背景"
+        src="/home.html?bg=1&debug=1"
+        allow="autoplay"
+        tabIndex={-1}
       />
+      <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" />
       <div className="scene-bg__veil" />
     </div>
   );
