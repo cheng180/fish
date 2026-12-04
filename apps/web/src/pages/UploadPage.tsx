@@ -81,6 +81,7 @@ export function UploadPage() {
       setJobId(created.id);
       setJob(created);
       setNotice({ kind: "success", message: "视频已接收，分析任务已排队。" });
+      navigate(`/analysis/${created.id}`);
     } catch (caught) {
       setNotice({ kind: "error", message: describe(caught) });
     } finally {

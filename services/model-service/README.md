@@ -98,7 +98,9 @@ report.json                               # 额外拷到输出根目录，方便
 
 ## 5. 运行方式二：循环 worker（对接后端）
 
-worker 会自动读取 `apps/api/.env` 里的 `WORKER_TOKEN`、`STORAGE_DIR`（优先级：
+> `scripts/dev.ps1` / `dev.sh` 默认会自动检测并启动这个 worker（`-NoWorker` / `--no-worker` 可关闭），本地浏览器上传后任务会自动被领取；也可以按下文手动运行。
+>
+> worker 会自动读取 `apps/api/.env` 里的 `WORKER_TOKEN`、`STORAGE_DIR`（优先级：
 **命令行 > 进程环境变量 > apps/api/.env > 仓库根 .env > 默认值**），本地联调不用复制 token。
 
 ```powershell

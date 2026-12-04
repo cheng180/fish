@@ -39,16 +39,17 @@ training/                 # Python 训练工程
 
 ### 一键启动（推荐）
 
-Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会按顺序：检查 node/pnpm → 生成 `.env`（自动填 MySQL 密码和随机 JWT 密钥）→ 启动/复用 MySQL 容器 → 安装依赖 → 建表与种子 → 编译后端 → 同时启动后端（3001）与前端（5173）。
+Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会按顺序：检查 node/pnpm → 生成 `.env`（自动填 MySQL 密码和随机 JWT 密钥）→ 启动/复用 MySQL 容器 → 安装依赖 → 建表与种子 → 编译后端 → 同时启动后端（3001）、前端（5173）和 **Python 模型 worker**（自动检测解释器；没有依赖时只警告）。
 
 ```powershell
-# Windows：前后端一起起
+# Windows：前后端 + 模型 worker 一起起
 .\scripts\dev.ps1
 # 依赖和数据库已就绪时最快启动
 .\scripts\dev.ps1 -SkipInstall -SkipSeed
-# 只起一端
+# 只起一端 / 不自动跑模型
 .\scripts\dev.ps1 -ApiOnly
 .\scripts\dev.ps1 -WebOnly
+.\scripts\dev.ps1 -NoWorker
 ```
 
 ```bash
@@ -57,6 +58,7 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 ./scripts/dev.sh --skip-install --skip-seed
 ./scripts/dev.sh --api-only
 ./scripts/dev.sh --web-only
+./scripts/dev.sh --no-worker
 ```
 
 - 前端：`http://localhost:5173`
@@ -91,8 +93,10 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 |---|---|---|---|
 | 我的养殖场 | `/farms` | 养殖场卡片、创建、进入详情 | `GET/POST /farms` |
 | 养殖场详情 | `/farms/:id` | 档案编辑、照片、汇总指标、养殖建议、报告归档 | `/farms/:id/{summary,advice,reports,photos}` |
-| 视频工作台 | `/upload?farmId=` | 选养殖场 → 上传视频 → 建任务 → 轮询进度 | `/videos`、`/analysis-jobs` |
-| 任务 | `/tasks`、`/tasks/:id` | 任务列表、attempt、进度、结果视频与完整报告 | `/analysis-jobs/:id`、`/report` |
+| 视频工作台 | `/upload?farmId=` | 选养殖场 → 上传视频 → 建任务，随后跳转分析等待页 | `/videos`、`/analysis-jobs` |
+| 分析等待页 | `/analysis/:jobId` | 暗色全屏：3D 鱼群 + 雪山背景、真实进度条/阶段、完成后的统计与报告入口 | `GET /analysis-jobs/:id`、`/report` |
+| 任务 | `/tasks`、`/tasks/:id` | 任务列表（排队/运行中点击直接进等待页）、attempt、结果视频与完整报告 | `/analysis-jobs/:id`、`/report` |
+| 记录脊柱 | `/records` | 滚动驱动的暗色归档页：每个屏幕是一条已分析 overlay 视频，点击进报告 | `GET /reports`、`/analysis-jobs/:id/result-video` |
 | 报告中心 | `/reports` | 按关键词/养殖场/状态查询历史报告 | `GET /reports` |
 | 个人中心 | `/profile` | 显示名/电话、我的养殖场、最近报告 | `GET/PATCH /users/me` |
 | 管理后台 | `/admin`（仅 ADMIN） | 系统总览、用户启停、失败任务重试/取消 | `/admin/**` |
@@ -102,18 +106,27 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 - `/farms/:id/advice` 是**规则化建议**（按最新报告指标 + 档案完整度生成，`basis` 明确写“非模型预测”），可用于饲料/密度/巡检方向；
 - 新增/修改的共享契约在 `packages/contracts/src/index.ts`，后端设计见 `docs/design/modules/backend-farms-v2.md`，页面设计见 `docs/design/modules/web-pages-v2.md`。
 
+### 分析等待页与记录脊柱（V2.1）
+
+- **分析等待页 `/analysis/:jobId`**：上传视频提交任务后自动跳转；暗色全屏界面里一群 3D 低模鱼在首页同款雪山背景前游动，深色进度条直接绑定任务真实 `progress` 与 `stage`（领取任务 → 探测视频 → 加载模型 → 逐帧检测 → 叠加渲染 → 生成报告），下方显示已处理帧数与耗时；完成后展示平均单帧鱼数、抽帧数、主要鱼种、不确定检测数，并给出「查看完整报告 / 打开记录脊柱 / 继续上传」；失败/取消也有对应状态与回退入口。
+- **记录脊柱 `/records`**：参考 activetheory.net 的脊柱滚动界面重新实现（第三方站点仅本地镜像作对照，交付为自有 CSS 3D 实现）：中间一根发光脊椎缓慢转动，两侧屏幕沿脊柱滚动出现；每个屏幕展示一条已完成任务的 overlay 视频（懒加载，只拉取视野附近的 blob），附带养殖场、平均单帧鱼数、主要鱼种和生成时间，点击进入任务报告；移动端退化为纵向卡片列表。
+- 设计说明：`docs/design/modules/analysis-records-page.md`；分析页鱼模型在 `apps/web/public/models/fish/*.glb`，用 `glb.ts` 直接解析、`FishSwimCanvas` 渲染。
+
 ### 本地跑通一次真实分析（Python worker）
 
-没有 worker 时任务会停在 `QUEUED`；要看到真实报告，需要本地装依赖并运行一次 worker。依赖：Python 3.11+、`numpy`、`Pillow`、`onnxruntime`、`imageio-ffmpeg`（pip 自带 ffmpeg，无需系统安装）。
+`dev.ps1` / `dev.sh` 会**自动检测并启动**模型 worker：浏览器里上传视频后，任务会从 `QUEUED` 自动变成 `RUNNING → SUCCEEDED`，分析等待页的进度条随之推进。如果上传后一直停在 0% 且任务状态是“排队中”，说明 worker 没在跑，检查启动日志里的 Python 依赖警告。
+
+依赖：Python 3.11+、`numpy`、`Pillow`、`onnxruntime`、`imageio-ffmpeg`（pip 自带 ffmpeg，无需系统安装）。
 
 ```powershell
 # 1) 安装依赖（本机测试用 DSH 自带 Python，也可用 venv）
 $py = "D:\tools\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe"
 & $py -m pip install -i https://pypi.org/simple -r services/model-service/requirements.txt
 
-# 2) 后端 + 前端已启动，浏览器登录后上传视频并提交分析任务；然后领一个任务处理
-Set-Location services/model-service
-& $py -m model_service.run_worker --once     # 领 1 个任务处理完退出；不带 --once 则常驻轮询
+# 2) 正常用 dev.ps1 启动即可（会自动拉起 worker）；
+#    也可以手动常驻：Set-Location services/model-service; & $py -m model_service.run_worker
+#    或只领一个任务处理完退出：& $py -m model_service.run_worker --once
+#    指定解释器：$env:MODEL_SERVICE_PYTHON = $py; .\scripts\dev.ps1
 
 # 3)（可选）不经过后端的离线单视频测试
 & $py -m model_service.run_once --video "D:\path\sample.mp4" --out-dir test-output/offline

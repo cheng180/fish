@@ -44,7 +44,7 @@ export function TasksPage() {
         jobs={jobs}
         total={total}
         loading={loading}
-        onSelect={(job) => navigate(`/tasks/${job.id}`)}
+        onSelect={(job) => navigate(job.status === "QUEUED" || job.status === "RUNNING" ? `/analysis/${job.id}` : `/tasks/${job.id}`)}
         onRefresh={() => void load()}
       />
     </>
