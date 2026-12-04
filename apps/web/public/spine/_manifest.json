@@ -1,0 +1,360 @@
+{
+ "source": "https://activetheory.net/",
+ "generated": "2026-12-04T16:09:56.904Z",
+ "fileCount": 88,
+ "totalMB": 55.5,
+ "files": [
+  {
+   "path": "_manifest.json",
+   "kb": 1.7
+  },
+  {
+   "path": ".mirror-source",
+   "kb": 0.1
+  },
+  {
+   "path": "assets\\data\\uil.1795632580760.json",
+   "kb": 218.1
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Bold-export\\NBArchitektStd-Bold.otf",
+   "kb": 61.4
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Bold-export\\NBArchitektStd-Bold.woff",
+   "kb": 70.8
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Bold-export\\NBArchitektStd-Bold.woff2",
+   "kb": 18.5
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Bold.json",
+   "kb": 13
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Bold.png",
+   "kb": 46.8
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Light-export\\NBArchitektStd-Light.otf",
+   "kb": 61.6
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Light-export\\NBArchitektStd-Light.woff",
+   "kb": 71.4
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Light-export\\NBArchitektStd-Light.woff2",
+   "kb": 18.7
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Light.json",
+   "kb": 13
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Light.png",
+   "kb": 46.6
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Regular-export\\NBArchitektStd-Regular.otf",
+   "kb": 61.9
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Regular-export\\NBArchitektStd-Regular.woff",
+   "kb": 71.2
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Regular-export\\NBArchitektStd-Regular.woff2",
+   "kb": 19
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Regular.json",
+   "kb": 13
+  },
+  {
+   "path": "assets\\fonts\\NBArchitektStd-Regular.png",
+   "kb": 47.8
+  },
+  {
+   "path": "assets\\js\\app.1795632580760.js",
+   "kb": 1778.6
+  },
+  {
+   "path": "assets\\js\\hydra\\hydra-thread.js",
+   "kb": 12.9
+  },
+  {
+   "path": "assets\\js\\lib\\_draco\\draco_decoder.wasm",
+   "kb": 276.5
+  },
+  {
+   "path": "assets\\js\\lib\\_draco\\draco_wasm_wrapper.js",
+   "kb": 57.5
+  },
+  {
+   "path": "assets\\js\\lib\\basis_transcoder.js",
+   "kb": 61
+  },
+  {
+   "path": "assets\\js\\lib\\basis_transcoder.wasm",
+   "kb": 463.4
+  },
+  {
+   "path": "assets\\js\\lib\\qrious.js",
+   "kb": 17.2
+  },
+  {
+   "path": "assets\\js\\modules.1795632580760.js",
+   "kb": 0
+  },
+  {
+   "path": "assets\\meta\\apple-touch-icon.png",
+   "kb": 4.2
+  },
+  {
+   "path": "assets\\meta\\favicon-16x16.png",
+   "kb": 0.5
+  },
+  {
+   "path": "assets\\meta\\favicon-32x32.png",
+   "kb": 0.8
+  },
+  {
+   "path": "assets\\meta\\manifest.json",
+   "kb": 0.5
+  },
+  {
+   "path": "assets\\meta\\safari-pinned-tab.svg",
+   "kb": 11.2
+  },
+  {
+   "path": "assets\\music\\BXRDVJA%20-%20Ghost%20Cities.mp3",
+   "kb": 2702.9
+  },
+  {
+   "path": "assets\\shaders\\compiled.vs",
+   "kb": 261.2
+  },
+  {
+   "path": "assets\\video\\previews\\chile_1.13d05f6d2b.mp4",
+   "kb": 1658.8
+  },
+  {
+   "path": "assets\\video\\previews\\Discover_Your_Patronus_Case_Study_1_.92a8ddd866.mp4",
+   "kb": 1186.9
+  },
+  {
+   "path": "assets\\video\\previews\\EchoCaseStudy.2f2bcd6c5c.mp4",
+   "kb": 1833.2
+  },
+  {
+   "path": "assets\\video\\previews\\Kandinsky_2000Kbps_720p.7fa3e73085.mp4",
+   "kb": 1518
+  },
+  {
+   "path": "assets\\video\\previews\\Million_Piece_Mission_1.7d1296fb63.mp4",
+   "kb": 1867.8
+  },
+  {
+   "path": "assets\\video\\previews\\paperplanes_1.09cc0bf26f.mp4",
+   "kb": 1432
+  },
+  {
+   "path": "assets\\video\\previews\\prometheus_720p_.6a01eaa2a8.mp4",
+   "kb": 2108.5
+  },
+  {
+   "path": "assets\\video\\previews\\racer.7059655746.mp4",
+   "kb": 1076.4
+  },
+  {
+   "path": "assets\\video\\previews\\secret_sky_2021_recap_1080p__1.4b7202b2ce.mp4",
+   "kb": 3015.6
+  },
+  {
+   "path": "assets\\video\\previews\\sustainable_1_1.1c9e0334e6.mp4",
+   "kb": 3433.2
+  },
+  {
+   "path": "assets\\video\\previews\\the_harmonic_state_1080p_2.1de11c185a.mp4",
+   "kb": 1996.9
+  },
+  {
+   "path": "assets\\video\\previews\\thorne_installation.ca42517777.mp4",
+   "kb": 1920.8
+  },
+  {
+   "path": "assets\\video\\previews\\video.ff01b09e3c.mp4",
+   "kb": 794.7
+  },
+  {
+   "path": "assets\\video\\previews\\xbox_8_1.4ae5ca65fe.mp4",
+   "kb": 2729.6
+  },
+  {
+   "path": "assets\\video\\reel-texture.mp4",
+   "kb": 4768.6
+  },
+  {
+   "path": "assets\\video\\reel.mp4",
+   "kb": 18101.7
+  },
+  {
+   "path": "cms\\contact-dev.json",
+   "kb": 0.8
+  },
+  {
+   "path": "cms\\metadata-dev.json",
+   "kb": 3.2
+  },
+  {
+   "path": "cms\\projects-dev.json",
+   "kb": 167.1
+  },
+  {
+   "path": "index.html",
+   "kb": 11.2
+  },
+  {
+   "path": "media\\adidas-400x200.jpg",
+   "kb": 4.6
+  },
+  {
+   "path": "media\\adidas.jpg",
+   "kb": 13.1
+  },
+  {
+   "path": "media\\airforce-1-400x200.jpg",
+   "kb": 4
+  },
+  {
+   "path": "media\\airforce-1.jpg",
+   "kb": 10.6
+  },
+  {
+   "path": "media\\chile_1.jpg",
+   "kb": 31.4
+  },
+  {
+   "path": "media\\Discover_Your_Patronus_Case_Study (1).jpg",
+   "kb": 17.2
+  },
+  {
+   "path": "media\\EchoCaseStudy.jpg",
+   "kb": 33.7
+  },
+  {
+   "path": "media\\google-400x200.jpg",
+   "kb": 4.9
+  },
+  {
+   "path": "media\\google.jpg",
+   "kb": 12.7
+  },
+  {
+   "path": "media\\harrypotter-400x200.jpg",
+   "kb": 7
+  },
+  {
+   "path": "media\\harrypotter.jpg",
+   "kb": 18.3
+  },
+  {
+   "path": "media\\ibm-400x200.jpg",
+   "kb": 4.6
+  },
+  {
+   "path": "media\\ibm.jpg",
+   "kb": 11.4
+  },
+  {
+   "path": "media\\Kandinsky_2000Kbps_720p.jpg",
+   "kb": 18.6
+  },
+  {
+   "path": "media\\Million_Piece_Mission_1.jpg",
+   "kb": 26.4
+  },
+  {
+   "path": "media\\paperplanes_1.jpg",
+   "kb": 36.3
+  },
+  {
+   "path": "media\\porter-400x200.jpg",
+   "kb": 3.9
+  },
+  {
+   "path": "media\\porter.jpg",
+   "kb": 10.2
+  },
+  {
+   "path": "media\\prometheus (720p).jpg",
+   "kb": 39.4
+  },
+  {
+   "path": "media\\prometheus-400x200.jpg",
+   "kb": 3.8
+  },
+  {
+   "path": "media\\prometheus.jpg",
+   "kb": 10.4
+  },
+  {
+   "path": "media\\racer.jpg",
+   "kb": 23.5
+  },
+  {
+   "path": "media\\secret_sky_2021_recap (1080p)_1.jpg",
+   "kb": 49.1
+  },
+  {
+   "path": "media\\sustainable_1_1.jpg",
+   "kb": 98.7
+  },
+  {
+   "path": "media\\the_harmonic_state (1080p) 2.jpg",
+   "kb": 79
+  },
+  {
+   "path": "media\\thorne_installation.jpg",
+   "kb": 39.8
+  },
+  {
+   "path": "media\\thorne-1-400x200.jpg",
+   "kb": 1.4
+  },
+  {
+   "path": "media\\thorne-1.jpg",
+   "kb": 4.4
+  },
+  {
+   "path": "media\\video.jpg",
+   "kb": 30.3
+  },
+  {
+   "path": "media\\wsj-400x200.jpg",
+   "kb": 4.2
+  },
+  {
+   "path": "media\\wsj.jpg",
+   "kb": 10.8
+  },
+  {
+   "path": "media\\xbox_8_1.jpg",
+   "kb": 36.7
+  },
+  {
+   "path": "media\\xbox-1-400x200.jpg",
+   "kb": 6.4
+  },
+  {
+   "path": "media\\xbox-1.jpg",
+   "kb": 16.6
+  },
+  {
+   "path": "SERVING.md",
+   "kb": 2.1
+  }
+ ]
+}

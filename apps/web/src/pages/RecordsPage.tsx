@@ -1,327 +1,222 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ReportListItem } from "@fish/contracts";
-import { Link, useNavigate } from "react-router-dom";
-import { ApiError, apiClient } from "../api/client.js";
-import { formatDateTime, speciesSummary } from "../lib/format.js";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { useNavigate } from "react-router-dom";
 
 /**
- * 记录脊柱（/records）：参考 activetheory.net 的脊柱滚动界面重写。
- * 中间一根发光的“脊椎”缓慢转动，两侧的分析视频屏幕沿脊柱向上滑过；
- * 滚动一整屏换一组屏幕，每个屏幕是该分析任务的 overlay 视频 + 指标。
- * 移动端退化为纵向视频卡片列表。
+ * 记录脊柱（/records）：全屏 iframe 承载 `public/spine/index.html`。
+ *
+ * 页面本身只做三件事：
+ * 1. 以 100vw × 100vh 铺满 iframe（不套 AppLayout，路由在 App.tsx 中已独立）；
+ * 2. 首屏黑底 loading / 失败提示，等 iframe 内 bridge 的 `fish-spine-ready` 消息再淡出；
+ * 3. 接收 `fish-spine-open-task` 消息，把点击屏幕映射成 `/tasks/:jobId` 路由。
+ *
+ * 脊柱界面本体来自 activetheory.net 的本地镜像（public/spine，仅作对照改造），
+ * 数据/视频/主题由 public/spine/records-bridge.js 注入。
  */
-const STEP = 520;
-const SPINE_SEGMENTS = 34;
-const PAGE_SIZE = 30;
 
-function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window === "undefined" ? false : window.matchMedia("(max-width: 820px)").matches,
-  );
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 820px)");
-    const onChange = () => setIsMobile(query.matches);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-  return isMobile;
-}
+type SpineMessage =
+  | { type: "fish-spine-ready"; count?: number; scrollTop?: number; progress?: number }
+  | { type: "fish-spine-error"; message?: string }
+  | { type: "fish-spine-open-task"; jobId?: string };
 
-/** 单个视频屏幕：进入视野附近才去拉 overlay 视频 blob，避免一次下载几十条。 */
-function RecordScreen({
-  item,
-  index,
-  loadVideo,
-  variant,
-}: {
-  item: ReportListItem;
-  index: number;
-  loadVideo: boolean;
-  variant: "stage" | "mobile";
-}) {
-  const navigate = useNavigate();
-  const [videoUrl, setVideoUrl] = useState<string>();
-  const [failed, setFailed] = useState(false);
-  const fetchedRef = useRef(false);
+const FRAME_SRC = "/spine/index.html";
 
-  useEffect(() => {
-    if (!loadVideo || fetchedRef.current) return;
-    fetchedRef.current = true;
-    let cancelled = false;
-    let objectUrl: string | undefined;
-    apiClient
-      .fetchResultVideo(item.jobId)
-      .then((url) => {
-        if (cancelled || !url) {
-          if (url) URL.revokeObjectURL(url);
-          setFailed(true);
-          return;
-        }
-        objectUrl = url;
-        setVideoUrl(url);
-      })
-      .catch(() => !cancelled && setFailed(true));
-    return () => {
-      cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [loadVideo, item.jobId]);
+const shellStyle: CSSProperties = {
+  position: "fixed",
+  inset: 0,
+  zIndex: 9000,
+  background: "#c3d3e2",
+  overflow: "hidden",
+  isolation: "isolate"
+};
 
-  const onOpen = () => navigate(`/tasks/${item.jobId}`);
+const frameStyle: CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  width: "100%",
+  height: "100%",
+  border: 0,
+  display: "block",
+  background: "#c3d3e2"
+};
 
-  return (
-    <article
-      className={`record-screen record-screen-${variant}`}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onOpen();
-        }
-      }}
-      role="button"
-      tabIndex={0}
-      aria-label={`查看报告：${item.fileName}`}
-    >
-      <header className="record-screen-top">
-        <span className="record-screen-index mono">
-          {String(index + 1).padStart(2, "0")} / {item.farmName ?? "未归档"}
-        </span>
-        <span className="record-screen-badge">
-          <span className="record-screen-dot" />
-          {item.status === "SUCCEEDED" ? "ANALYZED" : item.status}
-        </span>
-      </header>
+const overlayBase: CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 18,
+  color: "#1e3a4f",
+  fontFamily:
+    "Inter, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif",
+  letterSpacing: "0.12em",
+  textAlign: "center",
+  padding: "0 24px",
+  background:
+    "radial-gradient(ellipse at 50% 36%, #f4f9fd 0%, #dfeaf4 56%, #c3d3e2 100%)",
+  transition: "opacity .6s ease"
+};
 
-      <div className="record-media">
-        {videoUrl ? (
-          <video
-            className="record-video"
-            src={videoUrl}
-            muted
-            loop
-            playsInline
-            autoPlay
-            preload="metadata"
-            onError={() => setFailed(true)}
-          />
-        ) : (
-          <div className="record-placeholder">
-            <span className="record-placeholder-ring" />
-            <span className="record-placeholder-label mono">
-              {failed ? "OVERLAY UNAVAILABLE" : "LOADING OVERLAY…"}
-            </span>
-          </div>
-        )}
-        <span className="record-media-scan" aria-hidden="true" />
-      </div>
+const brandStyle: CSSProperties = {
+  fontSize: 11,
+  letterSpacing: "0.42em",
+  textTransform: "uppercase",
+  color: "rgba(40,74,100,.72)"
+};
 
-      <footer className="record-screen-bottom">
-        <strong className="record-file" title={item.fileName}>
-          {item.fileName}
-        </strong>
-        <div className="record-metrics">
-          <span>
-            <small>平均单帧</small>
-            {item.averageFishPerFrame !== undefined ? item.averageFishPerFrame.toFixed(2) : "—"}
-          </span>
-          <span>
-            <small>主要鱼种</small>
-            {speciesSummary(item) || "—"}
-          </span>
-          <span>
-            <small>生成时间</small>
-            {formatDateTime(item.finishedAt ?? item.createdAt)}
-          </span>
-        </div>
-        <span className="record-open">查看报告 →</span>
-      </footer>
-    </article>
-  );
-}
+const titleStyle: CSSProperties = {
+  fontSize: "clamp(24px, 3.2vw, 40px)",
+  fontWeight: 600,
+  letterSpacing: "0.14em",
+  margin: 0
+};
+
+const hintStyle: CSSProperties = {
+  fontSize: 12,
+  lineHeight: 1.9,
+  color: "rgba(34,62,84,.7)",
+  letterSpacing: "0.06em",
+  maxWidth: 520
+};
+
+const spinnerStyle: CSSProperties = {
+  width: 22,
+  height: 22,
+  borderRadius: "50%",
+  border: "2px solid rgba(70,110,140,.22)",
+  borderTopColor: "#35637f",
+  animation: "fv-records-spin 1s linear infinite"
+};
+
+const actionsStyle: CSSProperties = {
+  display: "flex",
+  gap: 10,
+  marginTop: 6
+};
+
+const actionStyle: CSSProperties = {
+  padding: "9px 18px",
+  borderRadius: 999,
+  fontSize: 12,
+  letterSpacing: "0.14em",
+  color: "#21405a",
+  textDecoration: "none",
+  background: "rgba(255,255,255,.72)",
+  border: "1px solid rgba(120,152,180,.34)"
+};
 
 export function RecordsPage() {
-  const isMobile = useIsMobile();
-  const [items, setItems] = useState<ReportListItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>();
-  const [localScroll, setLocalScroll] = useState(0);
-  const [viewportHeight, setViewportHeight] = useState(() => (typeof window === "undefined" ? 900 : window.innerHeight));
-  const viewportRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [frameKey, setFrameKey] = useState(0);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const readyRef = useRef(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(undefined);
-    try {
-      const page = await apiClient.listReports(1, PAGE_SIZE);
-      setItems(page.items.filter((item) => item.status === "SUCCEEDED"));
-    } catch (caught) {
-      setError(caught instanceof ApiError ? `${caught.code}: ${caught.message}` : "报告加载失败");
-    } finally {
-      setLoading(false);
-    }
+  const retry = useCallback(() => {
+    readyRef.current = false;
+    setReady(false);
+    setError(null);
+    setFrameKey((value) => value + 1);
+  }, []);
+
+  // /records 是全屏脊柱页：暂时隐藏 App 级别的 3D 雪山背景 iframe，避免两个 WebGL 页面同时跑。
+  useEffect(() => {
+    const scene = document.querySelector<HTMLElement>(".scene-bg");
+    if (!scene) return;
+    const previous = scene.style.display;
+    scene.style.display = "none";
+    return () => {
+      scene.style.display = previous;
+    };
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as SpineMessage | null;
+      if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+      if (data.type === "fish-spine-ready") {
+        readyRef.current = true;
+        setReady(true);
+        setError(null);
+      } else if (data.type === "fish-spine-error") {
+        setError(data.message || "脊柱加载失败");
+      } else if (data.type === "fish-spine-open-task" && typeof data.jobId === "string" && data.jobId) {
+        navigate(`/tasks/${encodeURIComponent(data.jobId)}`);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [navigate]);
 
-  // 滚动驱动：rAF 节流，只保存一个 localScroll 数字，卡片/脊椎全部由它推导
+  // 兜底：iframe 30s 还没 ready 就提示（避免永远黑屏）
   useEffect(() => {
-    if (isMobile) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const top = viewportRef.current?.offsetTop ?? 0;
-      setLocalScroll(Math.max(0, window.scrollY - top));
-      setViewportHeight(window.innerHeight);
-    };
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [isMobile]);
+    const timer = window.setTimeout(() => {
+      if (!readyRef.current) {
+        setError((current) => current ?? "脊柱界面加载超时，请检查登录状态与后端服务后重试。");
+      }
+    }, 30000);
+    return () => window.clearTimeout(timer);
+  }, [frameKey]);
 
-  const count = items.length;
-  const scrollLength = Math.max(3, count) * STEP + viewportHeight * 0.5;
-  const progress = Math.min(1, localScroll / Math.max(1, scrollLength - viewportHeight));
-
-  const cardOffset = useMemo(
-    () => Math.min(340, Math.max(240, viewportHeight * 0.0 + (typeof window === "undefined" ? 320 : window.innerWidth * 0.21))),
-    [viewportHeight],
-  );
-
-  const spineShift = localScroll * 0.55;
+  const onFrameLoad = useCallback(() => {
+    // iframe 文档加载完成不代表脊柱渲染完成，这里只记录，ready 仍以 postMessage 为准。
+  }, []);
 
   return (
-    <div className="records-page">
-      <section className="records-hero">
-        <p className="records-eyebrow mono">RECORD SPINE · OVERLAY ARCHIVE</p>
-        <h1 className="records-title">记录脊柱</h1>
-        <p className="records-subtitle">
-          所有分析完成的视频都存进这条脊柱：向下滚动，每块屏幕是一条 overlay 结果视频，点开可看完整报告。
-        </p>
-        <div className="records-hero-meta mono">
-          <span>{count} SCREENS</span>
-          <span>SCROLL TO TRAVERSE</span>
-          <span>{loading ? "SYNCING…" : "SYNCED"}</span>
-        </div>
-      </section>
-
-      {error && <p className="notice error">{error}</p>}
-
-      {loading && count === 0 && (
-        <div className="records-loading mono">
-          <span className="record-placeholder-ring" />
-          LOADING ARCHIVE…
-        </div>
-      )}
-
-      {!loading && count === 0 && (
-        <section className="records-empty">
-          <p>脊柱上还没有视频。先到「工作台」上传一条视频并完成分析。</p>
-          <Link className="analysis-primary-button" to="/upload">
-            去上传视频
-          </Link>
-        </section>
-      )}
-
-      {count > 0 && !isMobile && (
-        <div
-          className="records-viewport"
-          ref={viewportRef}
-          style={{ height: `${scrollLength}px` }}
-          aria-label="记录脊柱滚动区"
-        >
-          <div className="records-stage">
-            <div className="records-grain" aria-hidden="true" />
-            <div className="records-spine" aria-hidden="true">
-              <div
-                className="records-spine-inner"
-                style={{ transform: `translateY(${-(spineShift % 78)}px) rotateX(${8 + progress * 6}deg)` }}
-              >
-                {Array.from({ length: SPINE_SEGMENTS }).map((_, i) => (
-                  <span
-                    key={i}
-                    className="records-vertebra"
-                    style={{
-                      transform: `rotateZ(${i % 2 === 0 ? -7 : 7}deg) scaleX(${i % 3 === 0 ? 1 : 0.82})`,
-                      opacity: 0.35 + ((i * 37) % 60) / 100,
-                    }}
-                  />
-                ))}
-              </div>
-              <span className="records-spine-glow" />
-            </div>
-
-            {items.map((item, index) => {
-              const delta = index * STEP - localScroll;
-              const distance = Math.abs(delta);
-              const near = distance < viewportHeight * 0.95;
-              const focus = distance < 170;
-              const side = index % 2 === 0 ? -1 : 1;
-              const opacity = Math.max(0.18, Math.min(1, 0.35 + (1 - distance / (viewportHeight * 0.95)) * 0.75));
-              const translateY = delta * 0.62;
-              const translateZ = -Math.min(420, distance * 0.32);
-              const rotateY = focus ? side * 6 : side * -26;
-              const scale = (focus ? 1.04 : 1) - Math.min(0.18, distance / 5200);
-              return (
-                <div
-                  key={item.jobId}
-                  className={`record-node ${focus ? "is-focus" : ""}`}
-                  style={{
-                    transform: `translate(-50%, -50%) translate3d(${side * cardOffset}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) rotateZ(${side * -1.4}deg) scale(${scale})`,
-                    opacity: near ? opacity : 0,
-                    pointerEvents: near ? "auto" : "none",
-                    zIndex: 20 - Math.round(distance / 120),
-                  }}
+    <div style={shellStyle} className="records-spine-shell">
+      <style>
+        {`@keyframes fv-records-spin { to { transform: rotate(360deg); } }
+          .records-spine-shell iframe { outline: none; }
+          body:has(.records-spine-shell) { overflow: hidden; }`}
+      </style>
+      <iframe
+        key={frameKey}
+        ref={frameRef}
+        src={FRAME_SRC}
+        title="Fish Vision · 记录脊柱"
+        style={frameStyle}
+        allow="autoplay; fullscreen; encrypted-media"
+        onLoad={onFrameLoad}
+      />
+      {!ready && (
+        <div style={overlayBase}>
+          <div style={brandStyle}>Fish Vision · Record Spine</div>
+          <h1 style={titleStyle}>记录脊柱</h1>
+          {error ? (
+            <>
+              <p style={{ ...hintStyle, color: "#9c3a3a" }}>{error}</p>
+              <div style={actionsStyle}>
+                <button
+                  type="button"
+                  onClick={retry}
+                  style={{ ...actionStyle, cursor: "pointer", background: "rgba(255,255,255,.85)" }}
                 >
-                  <RecordScreen item={item} index={index} loadVideo={near} variant="stage" />
-                </div>
-              );
-            })}
-
-            <div className="records-hud">
-              <span className="records-hud-label mono">SPINE PROGRESS</span>
-              <span className="records-hud-bar">
-                <span style={{ transform: `scaleX(${progress})` }} />
-              </span>
-              <span className="records-hud-value mono">
-                {String(Math.min(count, Math.floor(localScroll / STEP) + 1)).padStart(2, "0")} / {String(count).padStart(2, "0")}
-              </span>
-            </div>
-          </div>
+                  重新加载
+                </button>
+                <a href="/tasks" style={actionStyle}>
+                  返回工作台
+                </a>
+                <a href="/" style={actionStyle}>
+                  返回首页
+                </a>
+              </div>
+            </>
+          ) : (
+            <>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span style={spinnerStyle} />
+                <span style={{ fontSize: 13, letterSpacing: "0.14em" }}>正在加载分析记录脊柱…</span>
+              </div>
+              <p style={hintStyle}>
+                首次加载会读取分析记录与检测视频，约需数秒。滚动屏幕可穿行脊柱，点击屏幕进入任务详情。
+              </p>
+            </>
+          )}
         </div>
-      )}
-
-      {count > 0 && isMobile && (
-        <section className="records-mobile-list">
-          {items.map((item, index) => (
-            <RecordScreen key={item.jobId} item={item} index={index} loadVideo variant="mobile" />
-          ))}
-        </section>
-      )}
-
-      {count > 0 && (
-        <footer className="records-footer">
-          <span className="mono">滚动查看所有已分析视频；点击屏幕进入任务报告。</span>
-          <div className="records-footer-actions">
-            <Link className="ghost-button compact" to="/reports">
-              报告中心
-            </Link>
-            <Link className="ghost-button compact" to="/upload">
-              继续上传
-            </Link>
-          </div>
-        </footer>
       )}
     </div>
   );
