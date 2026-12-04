@@ -59,6 +59,14 @@
 - 进入时隐藏 App 级 `.scene-bg`，避免两个 WebGL 页面同时跑；
 - 监听 `fish-spine-ready / fish-spine-error / fish-spine-open-task` 三消息，30s 超时兜底。
 
+### bridge TypeScript 化（工程实现）
+
+- 源码：`apps/web/src/spine/**`（`types.ts` / `geometry.ts` / `projects.ts` / `theme.ts` / `bridge.ts` / `records-bridge.ts`；vendor 全局用窄接口，JSON 用 `unknown` + 校验/断言）
+- 构建：`apps/web/vite.spine.config.ts`（Vite lib build，单文件 IIFE，`outDir=public/spine`、`emptyOutDir:false`、`publicDir:false`），命令 `pnpm --filter @fish/web build:spine` → `public/spine/records-bridge.js`（29.5KB，首行 `Generated … do not edit`，无 ESM 残留）
+- 测试：`geometry.test.ts` 14 + `projects.test.ts` 15，覆盖滚动几何与 report→CMS project 映射；`pnpm test:web` 共 33 tests 通过
+- 等价性：生成物注入的 CSS 字符串与迁移前逐字节一致（6138 chars）；44 个行为常量/钩子（fetch URL、`Router/state`、`fish-spine-*`、`fv-*`、`__FISH_SPINE__` 字段、中文文案）一致；页面回归 `bridgeReady=true / count=7 / playing=7 / scrollTop=6806 / progress=0.2881` 与基线一致；截图覆盖层像素差 <7/255（镜像自身随机 `workids` 导致屏上记录顺序不同，属于迁移前既有行为）
+- 镜像自带的 `assets/js/app.*.js`、shader 是第三方压缩产物，按 web-craft-skill 规则保持原样，不参与 TS 构建
+- 改 bridge 逻辑时：改 `src/spine/**` → `pnpm --filter @fish/web build:spine` → 提交生成物
 ### 验收结果
 
 - `bridgeReady=true`，count=7；iframe 内 9 个 `<video>`，其中 7 条 `blob:` 1280×720 `readyState=4 && !paused`；
