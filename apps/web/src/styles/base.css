@@ -7,8 +7,17 @@ body {
   min-width: 320px;
   font-family: var(--font-sans);
   color: var(--text);
-  background: var(--bg);
+  /*
+   * 雪原底色：取自首页 3D 场景的雾色（#e1e6f1 / #c9d0df），
+   * 顶部泛一层淡蓝光，向下压到略深的灰蓝。
+   */
+  background:
+    radial-gradient(90% 55% at 78% 0%, var(--bg-glow), transparent 62%),
+    radial-gradient(70% 45% at 18% 8%, rgba(201, 208, 223, 0.55), transparent 68%),
+    linear-gradient(180deg, #f6f8fc 0%, #eef3f9 42%, #e4eaf3 100%);
+  background-attachment: fixed;
   font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -42,6 +51,32 @@ h2 {
   height: 8px;
   margin-right: 8px;
   border-radius: 50%;
-  background: #0e9b77;
-  box-shadow: 0 0 0 4px rgba(14, 155, 119, 0.13);
+  background: #67707e;
+  box-shadow: 0 0 0 4px rgba(103, 112, 126, 0.16);
+}
+
+/* 深色滚动条，避免白条割裂雪原背景 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e9eef6;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  background-color: #c9d0df;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #a1aab7;
+}
+
+::selection {
+  background: rgba(103, 112, 126, 0.18);
+  color: #3c3c54;
 }

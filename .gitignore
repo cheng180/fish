@@ -39,3 +39,5 @@ target/
 *.tsbuildinfo
 .idea/
 .vscode/
+# 首页背景视频（本站自己的资源，需要随仓库分发）
+!apps/web/public/scene-bg.mp4

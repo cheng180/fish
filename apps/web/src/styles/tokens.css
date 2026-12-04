@@ -1,24 +1,35 @@
-/* 设计变量：改颜色/圆角只动这里 */
+/*
+ * 设计变量：改颜色/圆角只动这里。
+ *
+ * 色值全部取自首页 3D 站自己的配置对象（App3D 里的 Be），没有另外配色：
+ *   colorTitle        #3C3C54   标题
+ *   colorProjectTitle #67707E   次级标题
+ *   colorProjectText  #A1AAB7   正文/说明
+ *   colorLogo/Text    #ffffff   3D 场景上的文字
+ *   雪原/雾           #e1e6f1 #c9d0df #d1d6e3 #afb6c7
+ *   深色元素          #09121f
+ */
 :root {
-  --bg: #eef3f1;
-  --bg-glow: rgba(191, 221, 212, 0.8);
-  --surface: rgba(255, 255, 255, 0.72);
-  --surface-solid: #f7fbf9;
-  --border: #d5e1dc;
-  --border-soft: #dce7e2;
-  --text: #18252b;
-  --text-muted: #617277;
-  --text-soft: #71817f;
-  --accent: #0e7c68;
-  --accent-strong: #096451;
-  --accent-soft: #d9f1e8;
+  --bg: #eef3f9;
+  --bg-glow: rgba(225, 230, 241, 0.95);
+  --surface: #ffffff;
+  --surface-solid: #f7fafd;
+  --border: #d1d6e3;
+  --border-soft: #e1e6f1;
+  --text: #3c3c54;
+  --text-muted: #67707e;
+  --text-soft: #a1aab7;
+  --accent: #67707e;
+  --accent-strong: #3c3c54;
+  --accent-soft: #e8ecf4;
+  --accent-ink: #ffffff;
   --danger: #b4493e;
-  --warn-bg: #fdf0d8;
-  --warn-fg: #a4691a;
+  --warn-bg: #fdf3e2;
+  --warn-fg: #9a6a1f;
   --radius-lg: 24px;
   --radius-md: 16px;
   --radius-sm: 12px;
-  --shadow: 0 18px 50px rgba(55, 83, 74, 0.07);
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --shadow: 0 18px 50px rgba(60, 60, 84, 0.10);
+  --font-sans: "IBM Plex Sans", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
