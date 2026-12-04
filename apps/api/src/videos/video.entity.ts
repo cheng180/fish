@@ -19,6 +19,11 @@ export class VideoEntity {
   @Column({ name: "owner_id", type: "char", length: 36 })
   ownerId!: string;
 
+  /** V2：所属养殖场；旧数据为空，允许不指定。 */
+  @Index("ix_videos_farm")
+  @Column({ name: "farm_id", type: "char", length: 36, nullable: true })
+  farmId!: string | null;
+
   @Column({ name: "file_name", type: "varchar", length: 255 })
   fileName!: string;
 

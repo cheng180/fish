@@ -1,0 +1,61 @@
+# Web 业务页面（V2）· 模块详细设计
+
+- 模块：Web 前端（`apps/web`）
+- 对应需求：不再把主要功能集中在 `/upload`；按「养殖场 → 视频/任务 → 报告归档 → 汇总与建议」拆分页面，并补齐返回首页、个人中心、管理后台。
+- 初始主责：程鹏炜（前端）
+- 协作者：AI Agent（DSH）
+- 对应后端设计：[`backend-farms-v2.md`](backend-farms-v2.md)；模型服务：[`model-service-runtime.md`](model-service-runtime.md)
+
+## 页面结构
+
+```text
+/                 3D 首页（public/home.html；右上角 MISSION 下方 1-2 行无边框动态文案；点击鱼 3 次进登录）
+/login /register  认证页（同款 3D 背景 + 返回首页）
+/farms            我的养殖场（卡片、创建、空状态）
+/farms/:id        养殖场详情（档案编辑、照片、汇总、建议、报告归档）
+/upload           视频工作台（选择养殖场 → 上传 → 创建任务 → 轮询进度）
+/tasks            任务列表（旧页面，保留）
+/tasks/:id        任务详情（attempt、进度、overlay 视频、完整报告）
+/reports          报告中心（关键词/养殖场/状态查询、分页）
+/profile          个人中心（显示名/电话、我的养殖场、最近报告）
+/admin            管理后台（仅 ADMIN：总览/用户/任务）
+```
+
+- 全局布局：`layouts/AppLayout.tsx`（顶部导航 + 返回首页 + 退出）；`auth/RequireRole.tsx` 负责 ADMIN 门禁。
+- 全局背景：`components/SceneBackground.tsx` 用同源 iframe 加载 `home.html?bg=1&debug=1`，复用首页 3D 雪山；iframe `pointer-events:none`，不抢表单交互；音乐为首页 `music-highq.ogg`（首次用户手势后播放）。
+- 认证页：`layouts/AuthLayout.tsx` 增加「返回首页」。
+
+## 数据契约
+
+全部来自 `packages/contracts`：
+
+- 养殖场：`FarmSchema` / `FarmCreateSchema` / `FarmUpdateSchema` / `FarmPageSchema`
+- 照片：`FarmPhotoSchema` / `FarmPhotoPageSchema`（后端返回同源 `url`，前端带 Bearer 取 blob 再展示）
+- 汇总与建议：`FarmSummarySchema` / `FarmAdviceSchema`（规则化，`basis` 说明非模型预测）
+- 报告归档：`ReportListItemSchema` / `ReportListQuerySchema` / `ReportListPageSchema`
+- 个人资料：`UserProfileSchema` / `UserProfileUpdateSchema`
+- 管理总览：`AdminSystemSummarySchema`
+
+## 交互与状态
+
+- 所有列表页：loading / empty / error 三态；错误显示 `ApiError.code + message`。
+- 养殖场详情：并行加载 farm/summary/advice/photos/reports；照片 blob URL 在卸载时 revoke。
+- 上传工作台：`useSearchParams` 读取 `farmId` 预选养殖场；上传成功后创建任务并每 2s 轮询任务状态。
+- 报告查询：关键词 + 养殖场 + 状态 + 分页；点击行进入任务详情。
+- 管理后台：tab（总览/用户/任务）；用户启停、失败任务重试、排队/运行任务取消。
+
+## 边界与不做项
+
+- 不新增业务数据表（由后端 V2 负责）；前端只调用 TypeScript API。
+- 不在前端做真实推理或读取数据库/私有存储路径。
+- 3D 页面样式与素材来自 igloo.inc 参照，仅本地学习使用。
+
+## 验收标准
+
+1. 登录后导航可在养殖场/工作台/任务/报告/个人中心/管理后台之间切换，且都能「返回首页」。
+2. `/farms` 可创建养殖场并进入详情；详情能上传/删除照片、看到汇总指标与规则化建议、按条件查询报告归档。
+3. `/upload?farmId=` 上传的视频挂到对应养殖场，任务完成后 `/tasks/:id` 能看到报告与结果视频。
+4. `/reports` 可按关键词/养殖场/状态过滤并分页。
+5. `/admin` 仅 ADMIN 可访问，能看系统总览、启停用户、重试/取消任务。
+6. 所有页面背景为同款动态 3D 雪山，控制台无应用错误。
+7. `pnpm typecheck:web`、`pnpm test:web` 通过。

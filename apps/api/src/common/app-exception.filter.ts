@@ -37,11 +37,20 @@ export class AppExceptionFilter implements ExceptionFilter {
       String((exception as { code?: string }).code).startsWith("LIMIT_")
     ) {
       const code = (exception as { code?: string }).code;
+      // 养殖场照片和视频上传上限不同，错误码分开，前端才能给出正确提示。
+      const isFarmPhoto = /\/farms\/[^/]+\/photos/.test(request.originalUrl ?? "");
       response.status(HttpStatus.BAD_REQUEST).json({
-        code: code === "LIMIT_FILE_SIZE" ? "VIDEO_TOO_LARGE" : "VIDEO_UPLOAD_INVALID",
+        code:
+          code === "LIMIT_FILE_SIZE"
+            ? isFarmPhoto
+              ? "IMAGE_TOO_LARGE"
+              : "VIDEO_TOO_LARGE"
+            : "VIDEO_UPLOAD_INVALID",
         message:
           code === "LIMIT_FILE_SIZE"
-            ? "视频超过允许的最大体积，请压缩后重试"
+            ? isFarmPhoto
+              ? "照片超过 10MB 上限，请压缩后重试"
+              : "视频超过允许的最大体积，请压缩后重试"
             : "上传失败，请检查文件后重试",
       });
       return;

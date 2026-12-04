@@ -26,6 +26,13 @@ export class UserEntity {
   @Column({ type: "enum", enum: ["ACTIVE", "DISABLED"], default: "ACTIVE" })
   status!: UserStatus;
 
+  /** V2 个人资料：旧用户为空，读取时按可选字段处理。 */
+  @Column({ name: "display_name", type: "varchar", length: 64, nullable: true })
+  displayName!: string | null;
+
+  @Column({ type: "varchar", length: 32, nullable: true })
+  phone!: string | null;
+
   @CreateDateColumn({ name: "created_at", type: "datetime", precision: 3 })
   createdAt!: Date;
 

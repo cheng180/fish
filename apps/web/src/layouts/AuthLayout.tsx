@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 /** 登录 / 注册页专用布局：整屏居中，不带业务导航，避免和功能页面混在一起。 */
 export function AuthLayout({
@@ -12,6 +13,11 @@ export function AuthLayout({
 }) {
   return (
     <div className="auth-shell">
+      <p className="auth-home-link">
+        <Link className="ghost-button compact" to="/">
+          ← 返回首页
+        </Link>
+      </p>
       <div className="auth-card">
         <div className="auth-brand">
           <span className="status-dot" />

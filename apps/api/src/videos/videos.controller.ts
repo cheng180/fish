@@ -18,6 +18,7 @@ import { z } from "zod";
 import { CurrentUser } from "../auth/current-user.decorator.js";
 import type { AuthenticatedUser } from "../auth/auth.types.js";
 import { parseOrThrow } from "../common/api-error.js";
+import { decodeOriginalName } from "../common/multipart.js";
 import { streamVideo } from "../common/stream-file.js";
 import { StorageService } from "./storage.service.js";
 import { VideosService } from "./videos.service.js";
@@ -28,11 +29,9 @@ const MetadataOnlyUploadSchema = z.object({
   durationMs: z.coerce.number().int().nonnegative().optional(),
 });
 
-/** multer 默认按 latin1 解释文件名，中文名需要转回 UTF-8。 */
-function decodeOriginalName(name: string): string {
-  if (!/[\u0080-\u00ff]/.test(name)) return name;
-  return Buffer.from(name, "latin1").toString("utf8");
-}
+const VideoUploadBodySchema = z.object({
+  farmId: z.string().min(1).optional(),
+});
 
 @Controller("videos")
 export class VideosController {
@@ -48,16 +47,21 @@ export class VideosController {
     @UploadedFile() file: Express.Multer.File | undefined,
     @Body() body: unknown,
   ) {
+    const { farmId } = parseOrThrow(VideoUploadBodySchema, body ?? {});
     if (file) {
-      return this.videosService.createFromUpload(user.id, {
-        originalName: decodeOriginalName(file.originalname),
-        mimeType: file.mimetype,
-        sizeBytes: file.size,
-        absolutePath: file.path,
-      });
+      return this.videosService.createFromUpload(
+        user.id,
+        {
+          originalName: decodeOriginalName(file.originalname),
+          mimeType: file.mimetype,
+          sizeBytes: file.size,
+          absolutePath: file.path,
+        },
+        farmId,
+      );
     }
     const input = parseOrThrow(MetadataOnlyUploadSchema, body);
-    return this.videosService.createMetadata(user.id, input);
+    return this.videosService.createMetadata(user.id, input, farmId);
   }
 
   @Get()

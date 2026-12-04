@@ -6,9 +6,11 @@ import { AuthModule } from "./auth/auth.module.js";
 import { JwtAuthGuard } from "./auth/jwt-auth.guard.js";
 import { RolesGuard } from "./auth/roles.guard.js";
 import { DatabaseModule } from "./database/database.module.js";
+import { FarmsModule } from "./farms/farms.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { ModelVersionsModule } from "./model-versions/model-versions.module.js";
 import { ReportsModule } from "./reports/reports.module.js";
+import { UsersModule } from "./users/users.module.js";
 import { VideosModule } from "./videos/videos.module.js";
 import { WorkerModule } from "./worker/worker.module.js";
 
@@ -16,6 +18,8 @@ import { WorkerModule } from "./worker/worker.module.js";
   imports: [
     DatabaseModule,
     AuthModule,
+    UsersModule,
+    FarmsModule,
     VideosModule,
     AnalysisJobsModule,
     ReportsModule,

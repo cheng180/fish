@@ -56,6 +56,14 @@ export class StorageService {
     return ["results", jobId, attemptId].join("/");
   }
 
+  /** 养殖场照片：farm-photos/<farmId>/<photoId>.<ext>，按养殖场分目录便于清理/迁移。 */
+  buildFarmPhotoKey(farmId: string, photoId: string, originalName: string): string {
+    const extension = originalName.includes(".")
+      ? originalName.slice(originalName.lastIndexOf(".")).toLowerCase()
+      : "";
+    return ["farm-photos", farmId, `${photoId}${extension}`].join("/");
+  }
+
   async sha256OfFile(absolutePath: string): Promise<string> {
     const hash = createHash("sha256");
     await new Promise<void>((resolvePromise, reject) => {

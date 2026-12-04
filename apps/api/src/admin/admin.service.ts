@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { DataSource, Repository } from "typeorm";
 import { z } from "zod";
-import { UserPageSchema, type UserPage } from "@fish/contracts";
+import { UserPageSchema, type AdminSystemSummary, type UserPage } from "@fish/contracts";
 import { conflict, notFound, parseOrThrow } from "../common/api-error.js";
 import { UserEntity } from "../users/user.entity.js";
 import { StorageService } from "../videos/storage.service.js";
@@ -81,18 +81,29 @@ export class AdminService {
     return this.jobsService.cancelByAdmin(id);
   }
 
-  /** 系统状态摘要：任务队列、worker 心跳和存储占用。 */
-  async systemSummary() {
+  /**
+   * 系统状态摘要：V2 契约形状（users/farms/reports/jobs 分状态计数），
+   * 同时保留旧字段（jobsByStatus、租约、worker 心跳、存储占用）兼容旧前端/脚本。
+   */
+  async systemSummary(): Promise<AdminSystemSummary & LegacySummaryFields> {
     const rows: { status: string; count: string | number }[] = await this.dataSource.query(
       `SELECT status, COUNT(*) AS count FROM analysis_jobs GROUP BY status`,
     );
     const jobsByStatus = Object.fromEntries(rows.map((row) => [row.status, Number(row.count)]));
+    const jobsTotal = Object.values(jobsByStatus).reduce((total, count) => total + count, 0);
 
-    const userRows: { count: string | number }[] = await this.dataSource.query(
-      `SELECT COUNT(*) AS count FROM users`,
+    const userRows: { total: string | number; active: string | number | null }[] =
+      await this.dataSource.query(
+        `SELECT COUNT(*) AS total, SUM(status = 'ACTIVE') AS active FROM users`,
+      );
+    const farmRows: { count: string | number }[] = await this.dataSource.query(
+      `SELECT COUNT(*) AS count FROM farms`,
     );
     const videoRows: { count: string | number }[] = await this.dataSource.query(
       `SELECT COUNT(*) AS count FROM videos WHERE deleted_at IS NULL`,
+    );
+    const reportRows: { count: string | number }[] = await this.dataSource.query(
+      `SELECT COUNT(*) AS count FROM reports`,
     );
     const staleRows: { count: string | number }[] = await this.dataSource.query(
       `SELECT COUNT(*) AS count FROM analysis_jobs WHERE status = 'RUNNING' AND lease_expires_at < NOW(3)`,
@@ -104,8 +115,21 @@ export class AdminService {
     const storage = await this.storage.usage();
 
     return {
-      users: Number(userRows[0]?.count ?? 0),
+      users: {
+        total: Number(userRows[0]?.total ?? 0),
+        active: Number(userRows[0]?.active ?? 0),
+      },
+      farms: Number(farmRows[0]?.count ?? 0),
       videos: Number(videoRows[0]?.count ?? 0),
+      reports: Number(reportRows[0]?.count ?? 0),
+      jobs: {
+        total: jobsTotal,
+        queued: jobsByStatus.QUEUED ?? 0,
+        running: jobsByStatus.RUNNING ?? 0,
+        succeeded: jobsByStatus.SUCCEEDED ?? 0,
+        failed: jobsByStatus.FAILED ?? 0,
+      },
+      // 旧字段：兼容现有管理台脚本，暂不删除。
       jobsByStatus,
       runningWithExpiredLease: Number(staleRows[0]?.count ?? 0),
       lastWorkerHeartbeatAt: heartbeatRows[0]?.last_heartbeat
@@ -115,3 +139,10 @@ export class AdminService {
     };
   }
 }
+
+type LegacySummaryFields = {
+  jobsByStatus: Record<string, number>;
+  runningWithExpiredLease: number;
+  lastWorkerHeartbeatAt: string | null;
+  storage: { totalBytes: number; uploadsBytes: number; resultsBytes: number };
+};

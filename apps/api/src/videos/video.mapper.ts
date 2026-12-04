@@ -21,6 +21,7 @@ export function toVideoAsset(entity: VideoEntity): VideoAsset {
     updatedAt: entity.updatedAt.toISOString(),
     ...(entity.mimeType ? { mimeType: entity.mimeType } : {}),
     ...(entity.sha256 ? { sha256: entity.sha256 } : {}),
+    ...(entity.farmId ? { farmId: entity.farmId } : {}),
     ...(entity.durationMs !== null ? { durationMs: entity.durationMs } : {}),
     ...(Object.keys(metadata).length > 0 ? { metadata } : {}),
   };

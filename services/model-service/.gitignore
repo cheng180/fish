@@ -1,0 +1,11 @@
+# 本地运行环境与测试产物不进仓库
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 离线/端到端测试产物（overlay.mp4、report.json、截图、日志）
+test-output/

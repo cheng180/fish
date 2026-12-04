@@ -77,6 +77,8 @@ export const VideoAssetSchema = z.object({
   mimeType: z.string().optional(),
   sha256: z.string().optional(),
   metadata: VideoMetadataSchema.optional(),
+  /** 所属养殖场（V2，旧数据可为空） */
+  farmId: z.string().optional(),
   updatedAt: z.string().datetime().optional(),
 });
 export type VideoAsset = z.infer<typeof VideoAssetSchema>;
@@ -85,6 +87,7 @@ export const VideoListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
   status: VideoAssetStatusSchema.optional(),
+  farmId: z.string().min(1).optional(),
 });
 export type VideoListQuery = z.infer<typeof VideoListQuerySchema>;
 
@@ -386,3 +389,166 @@ export type VideoPage = z.infer<typeof VideoPageSchema>;
 
 export const AnalysisJobPageSchema = pageSchema(AnalysisJobSchema);
 export type AnalysisJobPage = z.infer<typeof AnalysisJobPageSchema>;
+
+// ---------------------------------------------------------------- 养殖场（V2：农场主饲养档案）
+//
+// 一个用户（农场主）可以管理多个养殖场；上传的视频、分析任务与报告都挂在养殖场下，
+// 用于“我的养殖场 → 视频/报告存档 → 汇总与建议”的页面划分。
+
+export const FarmSchema = z.object({
+  id: z.string().min(1),
+  ownerId: z.string().min(1),
+  name: z.string().trim().min(1).max(64),
+  location: z.string().trim().max(128).optional(),
+  areaMu: z.number().nonnegative().optional(),
+  waterType: z.string().trim().max(32).optional(),
+  species: z.string().trim().max(128).optional(),
+  stockingDensity: z.number().nonnegative().optional(),
+  description: z.string().trim().max(2000).optional(),
+  coverUrl: z.string().optional(),
+  photoCount: z.number().int().nonnegative().optional(),
+  videoCount: z.number().int().nonnegative().optional(),
+  reportCount: z.number().int().nonnegative().optional(),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime().optional(),
+});
+export type Farm = z.infer<typeof FarmSchema>;
+
+export const FarmCreateSchema = z.object({
+  name: z.string().trim().min(1).max(64),
+  location: z.string().trim().max(128).optional(),
+  areaMu: z.number().nonnegative().optional(),
+  waterType: z.string().trim().max(32).optional(),
+  species: z.string().trim().max(128).optional(),
+  stockingDensity: z.number().nonnegative().optional(),
+  description: z.string().trim().max(2000).optional(),
+});
+export type FarmCreateRequest = z.infer<typeof FarmCreateSchema>;
+
+export const FarmUpdateSchema = FarmCreateSchema.partial();
+export type FarmUpdateRequest = z.infer<typeof FarmUpdateSchema>;
+
+export const FarmListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  q: z.string().trim().max(64).optional(),
+});
+export type FarmListQuery = z.infer<typeof FarmListQuerySchema>;
+
+export const FarmPageSchema = pageSchema(FarmSchema);
+export type FarmPage = z.infer<typeof FarmPageSchema>;
+
+/** 养殖场照片：本地对象存储只暴露同源 URL，不透出服务器绝对路径。 */
+export const FarmPhotoSchema = z.object({
+  id: z.string().min(1),
+  farmId: z.string().min(1),
+  fileName: z.string().min(1),
+  caption: z.string().trim().max(200).optional(),
+  url: z.string().min(1),
+  sizeBytes: z.number().int().nonnegative().optional(),
+  createdAt: z.string().datetime(),
+});
+export type FarmPhoto = z.infer<typeof FarmPhotoSchema>;
+
+export const FarmPhotoPageSchema = pageSchema(FarmPhotoSchema);
+export type FarmPhotoPage = z.infer<typeof FarmPhotoPageSchema>;
+
+export const FarmSummarySchema = z.object({
+  farmId: z.string().min(1),
+  videoCount: z.number().int().nonnegative(),
+  jobCount: z.number().int().nonnegative(),
+  succeededCount: z.number().int().nonnegative(),
+  failedCount: z.number().int().nonnegative(),
+  reportCount: z.number().int().nonnegative(),
+  latestReportAt: z.string().datetime().optional(),
+  averageFishPerFrame: z.number().nonnegative().optional(),
+  trackCount: z.number().int().nonnegative().optional(),
+  topSpecies: z.array(SpeciesStatSchema).optional(),
+  health: HealthStatSchema.optional(),
+});
+export type FarmSummary = z.infer<typeof FarmSummarySchema>;
+
+export const FarmAdviceLevelSchema = z.enum(["info", "warning", "action"]);
+export type FarmAdviceLevel = z.infer<typeof FarmAdviceLevelSchema>;
+
+/**
+ * 养殖建议：基于已归档报告与养殖场档案的**规则化**建议，不是模型预测。
+ * 页面必须同时展示 `basis`，说明建议依据。
+ */
+export const FarmAdviceSchema = z.object({
+  farmId: z.string().min(1),
+  generatedAt: z.string().datetime(),
+  basis: z.string().optional(),
+  items: z.array(
+    z.object({
+      title: z.string().min(1),
+      detail: z.string().min(1),
+      level: FarmAdviceLevelSchema,
+    }),
+  ),
+});
+export type FarmAdvice = z.infer<typeof FarmAdviceSchema>;
+
+/** 报告归档列表项：/reports 与 /farms/:id/reports 共用。 */
+export const ReportListItemSchema = z.object({
+  jobId: z.string().min(1),
+  farmId: z.string().optional(),
+  farmName: z.string().optional(),
+  videoId: z.string().min(1),
+  fileName: z.string().min(1),
+  modelVersion: z.string().min(1),
+  status: AnalysisJobStatusSchema,
+  createdAt: z.string().datetime(),
+  finishedAt: z.string().datetime().optional(),
+  averageFishPerFrame: z.number().nonnegative().optional(),
+  trackCount: z.number().int().nonnegative().optional(),
+  topSpecies: z.array(SpeciesStatSchema).optional(),
+  health: HealthStatSchema.optional(),
+});
+export type ReportListItem = z.infer<typeof ReportListItemSchema>;
+
+export const ReportListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  q: z.string().trim().max(64).optional(),
+  farmId: z.string().min(1).optional(),
+  status: AnalysisJobStatusSchema.optional(),
+});
+export type ReportListQuery = z.infer<typeof ReportListQuerySchema>;
+
+export const ReportListPageSchema = pageSchema(ReportListItemSchema);
+export type ReportListPage = z.infer<typeof ReportListPageSchema>;
+
+// ---------------------------------------------------------------- 个人资料（V2）
+
+export const UserProfileSchema = PublicUserSchema.extend({
+  status: UserStatusSchema.optional(),
+  displayName: z.string().max(64).optional(),
+  phone: z.string().max(32).optional(),
+  farmCount: z.number().int().nonnegative().optional(),
+  createdAt: z.string().datetime().optional(),
+});
+export type UserProfile = z.infer<typeof UserProfileSchema>;
+
+export const UserProfileUpdateSchema = z.object({
+  displayName: z.string().trim().max(64).optional(),
+  phone: z.string().trim().max(32).optional(),
+});
+export type UserProfileUpdateRequest = z.infer<typeof UserProfileUpdateSchema>;
+
+// ---------------------------------------------------------------- 管理员总览（V2）
+
+export const AdminSystemSummarySchema = z.object({
+  users: z.object({ total: z.number().int().nonnegative(), active: z.number().int().nonnegative() }),
+  farms: z.number().int().nonnegative(),
+  videos: z.number().int().nonnegative(),
+  jobs: z.object({
+    total: z.number().int().nonnegative(),
+    queued: z.number().int().nonnegative(),
+    running: z.number().int().nonnegative(),
+    succeeded: z.number().int().nonnegative(),
+    failed: z.number().int().nonnegative(),
+  }),
+  reports: z.number().int().nonnegative(),
+});
+export type AdminSystemSummary = z.infer<typeof AdminSystemSummarySchema>;
