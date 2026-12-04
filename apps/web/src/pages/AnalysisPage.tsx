@@ -1,0 +1,266 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { AnalysisJob, Report } from "@fish/contracts";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ApiError, apiClient } from "../api/client.js";
+import { FishSwimCanvas } from "../components/FishSwimCanvas.js";
+import { formatDateTime, statusLabel } from "../lib/format.js";
+
+/** 分析流水线的阶段顺序（与 services/model-service 上报的 stage 对齐）。 */
+const STAGES = [
+  { key: "STARTING", label: "领取任务", hint: "模型服务已接单" },
+  { key: "PROBING", label: "探测视频", hint: "读取时长 / 分辨率 / 帧率" },
+  { key: "MODEL", label: "加载模型", hint: "载入十类鱼种检测权重" },
+  { key: "INFER", label: "逐帧检测", hint: "抽帧 + 目标检测 + 去重" },
+  { key: "RENDERING", label: "叠加渲染", hint: "画框、中文类别与置信度" },
+  { key: "REPORTING", label: "生成报告", hint: "结构化指标与风险片段" },
+] as const;
+
+const TERMINAL = new Set(["SUCCEEDED", "FAILED", "CANCELLED"]);
+
+function stageIndex(stage: string | undefined, progress: number): number {
+  if (!stage) {
+    if (progress >= 96) return 5;
+    if (progress >= 90) return 4;
+    if (progress >= 6) return 3;
+    return 0;
+  }
+  const index = STAGES.findIndex((item) => item.key === stage);
+  if (index >= 0) return index;
+  if (stage === "HEARTBEAT") return 3;
+  return 0;
+}
+
+function formatDuration(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+/**
+ * 视频分析等待页（/analysis/:jobId）：暗色全屏，3D 鱼群在雪山背景中游动，
+ * 下方是真实任务进度条与阶段列表；成功后直接给报告入口。
+ */
+export function AnalysisPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [job, setJob] = useState<AnalysisJob>();
+  const [report, setReport] = useState<Report>();
+  const [error, setError] = useState<string>();
+  const [now, setNow] = useState(() => Date.now());
+  const reportRequested = useRef(false);
+
+  const describe = (caught: unknown) =>
+    caught instanceof ApiError ? `${caught.code}: ${caught.message}` : "请求失败，请稍后重试";
+
+  useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+    let timer: number | undefined;
+    reportRequested.current = false;
+
+    const tick = async () => {
+      try {
+        const fresh = await apiClient.getAnalysisJob(id);
+        if (cancelled) return;
+        setJob(fresh);
+        setError(undefined);
+        if (fresh.status === "SUCCEEDED" && !reportRequested.current) {
+          reportRequested.current = true;
+          apiClient
+            .getReport(id)
+            .then((value) => !cancelled && setReport(value))
+            .catch(() => void 0);
+        }
+        if (TERMINAL.has(fresh.status)) {
+          window.clearInterval(timer);
+        }
+      } catch (caught) {
+        if (!cancelled) setError(describe(caught));
+      }
+    };
+
+    void tick();
+    timer = window.setInterval(() => void tick(), 2000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [id]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const activeStage = useMemo(
+    () => stageIndex(job?.progressDetail?.stage, job?.progress ?? 0),
+    [job?.progressDetail?.stage, job?.progress],
+  );
+  const finished = job ? TERMINAL.has(job.status) : false;
+  const succeeded = job?.status === "SUCCEEDED";
+  const percent = Math.round(job?.progress ?? 0);
+  const elapsedMs = useMemo(() => {
+    if (!job) return 0;
+    const startAt = Date.parse(job.startedAt ?? job.createdAt);
+    const endAt = job.finishedAt ? Date.parse(job.finishedAt) : now;
+    return Number.isNaN(startAt) ? 0 : Math.max(0, endAt - startAt);
+  }, [job, now]);
+
+  const topSpecies = useMemo(() => {
+    const species = report?.species ?? [];
+    return [...species].sort((a, b) => b.count - a.count).slice(0, 3);
+  }, [report]);
+
+  if (!id) {
+    return (
+      <div className="analysis-page">
+        <div className="analysis-card">
+          <p className="notice error">缺少任务编号</p>
+          <Link className="analysis-ghost-button" to="/tasks">
+            返回任务列表
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="analysis-page">
+      <div className="analysis-veil" aria-hidden="true" />
+      <FishSwimCanvas className="analysis-fish" />
+
+      <header className="analysis-top">
+        <Link className="analysis-brand" to="/">
+          <span className="analysis-brand-dot" />
+          Fish Vision
+        </Link>
+        <div className="analysis-top-right">
+          <span className="analysis-job-tag mono">JOB {id.slice(0, 8)}</span>
+          <Link className="analysis-ghost-button" to="/tasks">
+            返回任务列表
+          </Link>
+          <Link className="analysis-ghost-button" to="/">
+            返回首页
+          </Link>
+        </div>
+      </header>
+
+      <main className="analysis-main">
+        <section className="analysis-card" aria-labelledby="analysis-title">
+          <p className="analysis-eyebrow">AI VIDEO ANALYSIS · PIPELINE</p>
+          <h1 id="analysis-title" className="analysis-title">
+            {succeeded
+              ? "分析完成"
+              : job?.status === "FAILED"
+                ? "分析失败"
+                : job?.status === "CANCELLED"
+                  ? "分析已取消"
+                  : job?.status === "QUEUED"
+                    ? "任务排队中"
+                    : "正在分析养殖视频"}
+          </h1>
+          <p className="analysis-subtitle">
+            {succeeded
+              ? "检测结果、鱼种统计与风险片段已写入报告。"
+              : job?.status === "FAILED"
+                ? `${job.failureCode ?? "ANALYSIS_FAILED"}${job.failureMessage ? ` · ${job.failureMessage}` : ""}`
+                : job?.status === "CANCELLED"
+                  ? "任务已被取消，可以回到工作台重新上传。"
+                  : job?.status === "QUEUED"
+                    ? "模型服务尚未领取任务；启动 worker 后会立即开始。"
+                    : "模型服务正在逐帧处理视频，请保持此页面打开。"}
+          </p>
+
+          <div className={`analysis-meter ${succeeded ? "is-success" : ""} ${job?.status === "FAILED" ? "is-error" : ""}`}>
+            <div className="analysis-percent">
+              <span className="analysis-percent-value">{percent}</span>
+              <span className="analysis-percent-sign">%</span>
+            </div>
+            <div className={`analysis-bar ${job?.status === "QUEUED" ? "is-indeterminate" : ""}`}>
+              <span className="analysis-bar-fill" style={{ width: `${Math.min(100, Math.max(percent, 2))}%` }} />
+            </div>
+            <div className="analysis-meta">
+              <span>{job ? statusLabel(job.status) : "加载中…"}</span>
+              <span className="mono">
+                {job?.progressDetail?.processedFrames !== undefined
+                  ? `FRAMES ${job.progressDetail.processedFrames}${job.progressDetail.totalFrames ? ` / ${job.progressDetail.totalFrames}` : ""}`
+                  : "FRAMES —"}
+              </span>
+              <span className="mono">ELAPSED {formatDuration(elapsedMs)}</span>
+            </div>
+          </div>
+
+          <ol className="analysis-stages" aria-label="分析阶段">
+            {STAGES.map((stage, index) => {
+              const state = succeeded || index < activeStage ? "done" : index === activeStage ? "active" : "idle";
+              return (
+                <li key={stage.key} className={`analysis-stage is-${state}`}>
+                  <span className="analysis-stage-dot" aria-hidden="true" />
+                  <span className="analysis-stage-text">
+                    <strong>{stage.label}</strong>
+                    <small>{stage.hint}</small>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+
+          {error && <p className="analysis-note is-error">{error}</p>}
+
+          {succeeded && (
+            <div className="analysis-result">
+              <div className="analysis-result-grid">
+                <div>
+                  <span>平均单帧鱼数</span>
+                  <strong>{report?.counts.averageFishPerFrame !== undefined ? report.counts.averageFishPerFrame.toFixed(2) : "—"}</strong>
+                </div>
+                <div>
+                  <span>抽帧数</span>
+                  <strong>{job?.progressDetail?.totalFrames ?? "—"}</strong>
+                </div>
+                <div>
+                  <span>主要鱼种</span>
+                  <strong>{topSpecies.length > 0 ? topSpecies.map((item) => item.label).join(" / ") : "—"}</strong>
+                </div>
+                <div>
+                  <span>不确定检测</span>
+                  <strong>{report?.health ? report.health.uncertain : "—"}</strong>
+                </div>
+              </div>
+              <div className="analysis-actions">
+                <Link className="analysis-primary-button" to={`/tasks/${id}`}>
+                  查看完整报告
+                </Link>
+                <Link className="analysis-ghost-button" to="/records">
+                  打开记录脊柱
+                </Link>
+                <Link className="analysis-ghost-button" to="/upload">
+                  继续上传
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {!succeeded && finished && (
+            <div className="analysis-actions">
+              <Link className="analysis-primary-button" to="/upload">
+                重新上传视频
+              </Link>
+              <Link className="analysis-ghost-button" to={`/tasks/${id}`}>
+                查看任务详情
+              </Link>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer className="analysis-footer">
+        <span className="mono">任务创建于 {job ? formatDateTime(job.createdAt) : "—"}</span>
+        <span className="mono">
+          MODEL {job?.modelVersion ?? "fish-yolo26-detect"} · ATTEMPT {job?.attemptCount ?? 0}
+        </span>
+      </footer>
+    </div>
+  );
+}

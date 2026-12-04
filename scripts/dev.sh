@@ -8,10 +8,14 @@
 #   4. 安装依赖（--skip-install 跳过）
 #   5. 数据库迁移 + 种子（--skip-seed 跳过）
 #   6. 编译后端（tsc）
-#   7. 同时启动：后端 node dist/main.js + 前端 vite
+#   7. 同时启动：后端 node dist/main.js + 前端 vite + Python 模型 worker（自动检测，--no-worker 关闭）
+#
+# 模型 worker 需要 Python 3.11+ 且安装 services/model-service/requirements.txt；
+# 没有可用 Python 时只警告并跳过，任务会停在 QUEUED。
 #
 # 用法：
 #   ./scripts/dev.sh
+#   ./scripts/dev.sh --no-worker
 #   ./scripts/dev.sh --skip-install --skip-seed
 #   ./scripts/dev.sh --api-only
 #   ./scripts/dev.sh --web-only
@@ -27,6 +31,7 @@ MYSQL_DATABASE="${MYSQL_DATABASE:-fish}"
 
 API_ONLY=0
 WEB_ONLY=0
+NO_WORKER=0
 SKIP_INSTALL=0
 SKIP_SEED=0
 SKIP_BUILD=0
@@ -35,6 +40,7 @@ for arg in "$@"; do
   case "$arg" in
     --api-only) API_ONLY=1 ;;
     --web-only) WEB_ONLY=1 ;;
+    --no-worker) NO_WORKER=1 ;;
     --skip-install) SKIP_INSTALL=1 ;;
     --skip-seed) SKIP_SEED=1 ;;
     --skip-build) SKIP_BUILD=1 ;;
@@ -122,6 +128,44 @@ if [ "$SKIP_BUILD" -eq 0 ] && [ "$WEB_ONLY" -eq 0 ]; then
   pnpm --filter @fish/api build
 fi
 
+# ---------- 6.5 模型推理 worker（可选，自动检测）----------
+resolve_python() {
+  local candidates=()
+  [ -n "${MODEL_SERVICE_PYTHON:-}" ] && candidates+=("$MODEL_SERVICE_PYTHON")
+  candidates+=(python3 python)
+  local candidate
+  for candidate in "${candidates[@]}"; do
+    if command -v "$candidate" >/dev/null 2>&1 \
+      && "$candidate" -c 'import onnxruntime, imageio_ffmpeg, numpy, PIL' >/dev/null 2>&1; then
+      printf '%s' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+start_worker() {
+  [ "$NO_WORKER" -eq 1 ] && return 0
+  [ "$WEB_ONLY" -eq 1 ] && return 0
+  local PYTHON_BIN
+  if ! PYTHON_BIN="$(resolve_python)"; then
+    warn '未找到带 onnxruntime/imageio-ffmpeg 的 Python，跳过模型 worker（任务会停在 QUEUED）'
+    warn '安装：python -m pip install -i https://pypi.org/simple -r services/model-service/requirements.txt'
+    warn '或用 MODEL_SERVICE_PYTHON 指定解释器；不需要时加 --no-worker'
+    return 0
+  fi
+  info "启动模型 worker（$PYTHON_BIN）"
+  ( cd services/model-service && exec "$PYTHON_BIN" -m model_service.run_worker ) &
+  WORKER_PID=$!
+  sleep 1
+  if kill -0 "$WORKER_PID" 2>/dev/null; then
+    ok "模型 worker 已启动 (PID $WORKER_PID)"
+  else
+    warn '模型 worker 启动后退出，任务可能停在 QUEUED；查看上方日志'
+    WORKER_PID=""
+  fi
+}
+
 # ---------- 7. 启动 ----------
 start_api() {
   info '后端 http://127.0.0.1:3001/api/v1/health（首次启动约 60 秒，TypeORM 要连库重试）'
@@ -138,7 +182,13 @@ else
 
   ( cd apps/api && exec node dist/main.js ) &
   API_PID=$!
+  WORKER_PID=""
   cleanup() {
+    if [ -n "${WORKER_PID:-}" ] && kill -0 "$WORKER_PID" 2>/dev/null; then
+      info '停止模型 worker'
+      kill "$WORKER_PID" 2>/dev/null || true
+      wait "$WORKER_PID" 2>/dev/null || true
+    fi
     if kill -0 "$API_PID" 2>/dev/null; then
       info '停止后端进程'
       kill "$API_PID" 2>/dev/null || true
@@ -149,5 +199,6 @@ else
 
   sleep 1
   ok "后端进程已启动 (PID $API_PID)"
+  start_worker
   pnpm --filter @fish/web dev
 fi

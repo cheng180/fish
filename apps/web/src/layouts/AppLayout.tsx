@@ -20,6 +20,7 @@ export function AppLayout() {
           <NavLink to="/upload">工作台</NavLink>
           <NavLink to="/tasks">任务</NavLink>
           <NavLink to="/reports">报告</NavLink>
+          <NavLink to="/records">记录</NavLink>
           <NavLink to="/profile">个人中心</NavLink>
           {user?.role === "ADMIN" && <NavLink to="/admin">管理后台</NavLink>}
         </nav>

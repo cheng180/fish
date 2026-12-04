@@ -4,12 +4,14 @@ import { RequireRole } from "./auth/RequireRole.js";
 import { SceneBackground } from "./components/SceneBackground.js";
 import { AppLayout } from "./layouts/AppLayout.js";
 import { AdminPage } from "./pages/AdminPage.js";
+import { AnalysisPage } from "./pages/AnalysisPage.js";
 import { FarmDetailPage } from "./pages/FarmDetailPage.js";
 import { FarmsPage } from "./pages/FarmsPage.js";
 import { LandingPage } from "./pages/LandingPage.js";
 import { LoginPage } from "./pages/LoginPage.js";
 import { ProfilePage } from "./pages/ProfilePage.js";
 import { RegisterPage } from "./pages/RegisterPage.js";
+import { RecordsPage } from "./pages/RecordsPage.js";
 import { ReportsPage } from "./pages/ReportsPage.js";
 import { TaskDetailPage } from "./pages/TaskDetailPage.js";
 import { TasksPage } from "./pages/TasksPage.js";
@@ -37,6 +39,8 @@ export function App() {
           <Route path="/register" element={<RegisterPage />} />
 
           <Route element={<RequireAuth />}>
+            {/* 分析等待页是独立全屏暗色界面，不套 AppLayout */}
+            <Route path="/analysis/:id" element={<AnalysisPage />} />
             <Route element={<AppLayout />}>
               <Route path="/farms" element={<FarmsPage />} />
               <Route path="/farms/:id" element={<FarmDetailPage />} />
@@ -44,6 +48,7 @@ export function App() {
               <Route path="/tasks" element={<TasksPage />} />
               <Route path="/tasks/:id" element={<TaskDetailPage />} />
               <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/records" element={<RecordsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route element={<RequireRole role="ADMIN" />}>
                 <Route path="/admin" element={<AdminPage />} />
