@@ -1,22 +1,32 @@
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.js";
 
-/** 业务页面布局：顶部导航 + 用户信息，只在登录后出现。 */
+/**
+ * 业务页面布局：顶部导航 + 用户信息，只在登录后出现。
+ * 导航分层：首页（3D 站） → 养殖场 → 工作台 → 任务 → 报告 → 个人中心 → 管理后台（ADMIN）。
+ */
 export function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <Link className="brand" to="/upload">
+      <header className="topbar topbar-v2">
+        <Link className="brand" to="/farms">
           Fish Farm Intelligence
         </Link>
-        <nav aria-label="Primary navigation">
-          <Link to="/upload">Upload Video</Link>
-          <Link to="/tasks">Analysis Tasks</Link>
+        <nav className="topnav" aria-label="Primary navigation">
+          <NavLink to="/farms">养殖场</NavLink>
+          <NavLink to="/upload">工作台</NavLink>
+          <NavLink to="/tasks">任务</NavLink>
+          <NavLink to="/reports">报告</NavLink>
+          <NavLink to="/profile">个人中心</NavLink>
+          {user?.role === "ADMIN" && <NavLink to="/admin">管理后台</NavLink>}
         </nav>
         <div className="topbar-user">
+          <Link className="ghost-button compact" to="/">
+            返回首页
+          </Link>
           <span className="badge muted">{user ? `${user.username} · ${user.role}` : ""}</span>
           <button
             className="ghost-button compact"
@@ -26,12 +36,12 @@ export function AppLayout() {
               navigate("/login", { replace: true });
             }}
           >
-            Sign out
+            退出
           </button>
         </div>
       </header>
 
-      <main>
+      <main className="app-main">
         <Outlet />
       </main>
     </div>

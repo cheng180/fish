@@ -1,0 +1,498 @@
+/* ============================================================
+ * V2 页面：养殖场 / 报告中心 / 个人中心 / 管理后台
+ * 视觉延续 tokens.css 的雪原配色，卡片保持半透明白玻璃质感。
+ * ============================================================ */
+
+/* ---------- 通用布局 ---------- */
+.topbar-v2 {
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.topnav a:hover {
+  color: var(--text);
+}
+
+.topnav a.active {
+  color: var(--text);
+  border-bottom-color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.app-main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 12px 28px 90px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 28px 0 16px;
+}
+
+.section-heading h2 {
+  margin: 0;
+}
+
+/* 按钮紧凑尺寸（原按钮是全宽/大号，V2 表格和卡片里用小的） */
+.primary-button.compact,
+.ghost-button.compact {
+  width: auto;
+  padding: 9px 16px;
+  font-size: 0.82rem;
+  border-radius: 999px;
+}
+
+.ghost-button.tiny {
+  width: auto;
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  border-radius: 999px;
+}
+
+.primary-button.is-disabled,
+.ghost-button.is-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ---------- 表单 ---------- */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 18px;
+  padding: 26px 28px;
+  margin-bottom: 18px;
+}
+
+.form-grid .field-wide {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.field select,
+.field textarea {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-solid);
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid #9ed8c7;
+  outline-offset: 1px;
+}
+
+.empty-state {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 40px 32px;
+}
+
+/* ---------- 养殖场卡片 ---------- */
+.farm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.farm-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.farm-card-cover {
+  display: grid;
+  place-items: center;
+  height: 96px;
+  background:
+    radial-gradient(120% 160% at 20% 0%, rgba(255, 255, 255, 0.95), transparent 60%),
+    linear-gradient(135deg, #d7e1ec 0%, #b9c6d6 55%, #9fb0c4 100%);
+  color: rgba(60, 60, 84, 0.55);
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.farm-card-body {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px 20px;
+}
+
+.farm-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.farm-card-title h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+
+.farm-card-meta,
+.farm-card-date,
+.farm-card-species {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.farm-card-stats {
+  display: flex;
+  gap: 14px;
+  padding: 8px 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.farm-card-stats strong {
+  color: var(--text);
+  font-size: 1rem;
+  margin-right: 2px;
+}
+
+.farm-card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* ---------- 养殖场详情 ---------- */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.farm-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.stat-card {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 26px rgba(60, 60, 84, 0.06);
+}
+
+.stat-card span {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.stat-card strong {
+  font-size: 1.45rem;
+  letter-spacing: -0.04em;
+}
+
+.stat-card small {
+  color: var(--text-soft);
+  font-size: 0.74rem;
+}
+
+.advice-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.advice-item {
+  padding: 14px 16px;
+  border: 1px solid var(--border-soft);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.advice-item p {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.advice-item.level-warning {
+  border-left-color: #c98a2e;
+}
+
+.advice-item.level-action {
+  border-left-color: #4f8a72;
+}
+
+/* ---------- 照片 ---------- */
+.photo-uploader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.photo-uploader input[type="text"] {
+  width: 200px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-solid);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.photo-card {
+  margin: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+}
+
+.photo-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: #e8ecf4;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-card figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.photo-card figcaption strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* ---------- 查询 / 分页 ---------- */
+.query-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.query-bar input,
+.query-bar select {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-solid);
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.query-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 18px;
+  align-items: end;
+  padding: 22px 26px;
+  min-height: 0;
+}
+
+.query-panel .form-actions {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* ---------- 个人中心 ---------- */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.profile-grid > .panel-wide {
+  grid-column: 1 / -1;
+}
+
+.profile-form {
+  padding: 8px 0 0;
+  margin-bottom: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.simple-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.simple-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border-soft);
+  font-size: 0.9rem;
+}
+
+.simple-list li:last-child {
+  border-bottom: 0;
+}
+
+.muted-text {
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+/* ---------- 管理后台 ---------- */
+.tab-bar {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 18px;
+}
+
+.tab {
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.quick-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.auth-home-link {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 0 -6px;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .form-grid,
+  .query-panel,
+  .profile-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .farm-hero {
+    display: grid;
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid,
+  .query-panel,
+  .profile-form,
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+  .topnav {
+    gap: 6px 12px;
+    font-size: 0.82rem;
+  }
+  .photo-uploader input[type="text"] {
+    width: 100%;
+  }
+}

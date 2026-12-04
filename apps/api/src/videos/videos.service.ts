@@ -15,6 +15,7 @@ import {
 } from "@fish/contracts";
 import { badRequest, forbidden, notFound, parseOrThrow } from "../common/api-error.js";
 import { loadEnv } from "../config/env.js";
+import { FarmEntity } from "../farms/farm.entity.js";
 import { StorageService } from "./storage.service.js";
 import { toVideoAsset } from "./video.mapper.js";
 import { VideoEntity } from "./video.entity.js";
@@ -41,6 +42,7 @@ export class VideosService {
 
   constructor(
     @InjectRepository(VideoEntity) private readonly videos: Repository<VideoEntity>,
+    @InjectRepository(FarmEntity) private readonly farms: Repository<FarmEntity>,
     private readonly storage: StorageService,
   ) {}
 
@@ -64,11 +66,14 @@ export class VideosService {
   async createMetadata(
     ownerId: string,
     input: { fileName: string; sizeBytes: number; durationMs?: number },
+    farmId?: string,
   ): Promise<VideoAsset> {
     this.assertUploadAllowed(input.fileName, input.sizeBytes);
+    const resolvedFarmId = await this.resolveFarmId(ownerId, farmId);
     const video = this.videos.create({
       id: randomUUID(),
       ownerId,
+      farmId: resolvedFarmId,
       fileName: input.fileName,
       mimeType: null,
       sizeBytes: input.sizeBytes,
@@ -88,8 +93,13 @@ export class VideosService {
   }
 
   /** 上传落盘 + 入库。原始视频独立保存，结果产物写到 results/ 下，互不覆盖。 */
-  async createFromUpload(ownerId: string, file: UploadedFileInfo): Promise<VideoAsset> {
+  async createFromUpload(
+    ownerId: string,
+    file: UploadedFileInfo,
+    farmId?: string,
+  ): Promise<VideoAsset> {
     this.assertUploadAllowed(file.originalName, file.sizeBytes, file.mimeType);
+    const resolvedFarmId = await this.resolveFarmId(ownerId, farmId);
 
     const id = randomUUID();
     const storageKey = this.storage.buildVideoKey(id, file.originalName);
@@ -101,6 +111,7 @@ export class VideosService {
     const video = this.videos.create({
       id,
       ownerId,
+      farmId: resolvedFarmId,
       fileName: file.originalName,
       mimeType: file.mimeType ?? null,
       sizeBytes: file.sizeBytes,
@@ -119,6 +130,15 @@ export class VideosService {
     return VideoAssetSchema.parse(toVideoAsset(video));
   }
 
+  /** 视频归属养殖场校验：不存在 404，非本人 403；未指定时 farmId 为空。 */
+  private async resolveFarmId(ownerId: string, farmId?: string): Promise<string | null> {
+    if (!farmId) return null;
+    const farm = await this.farms.findOne({ where: { id: farmId } });
+    if (!farm) throw notFound("养殖场不存在");
+    if (farm.ownerId !== ownerId) throw forbidden("无权使用该养殖场");
+    return farm.id;
+  }
+
   async listForUser(user: AuthenticatedUser, query: unknown) {
     const parsed: VideoListQuery = parseOrThrow(VideoListQuerySchema, query);
     return this.list({ ownerId: user.role === "ADMIN" ? undefined : user.id, query: parsed });
@@ -133,6 +153,7 @@ export class VideosService {
     const where = {
       ...(input.ownerId ? { ownerId: input.ownerId } : {}),
       ...(input.query.status ? { status: input.query.status } : {}),
+      ...(input.query.farmId ? { farmId: input.query.farmId } : {}),
     };
     const [rows, total] = await this.videos.findAndCount({
       where,

@@ -6,6 +6,7 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { diskStorage } from "multer";
 import { loadEnv } from "../config/env.js";
+import { FarmEntity } from "../farms/farm.entity.js";
 import { StorageService } from "./storage.service.js";
 import { VideoEntity } from "./video.entity.js";
 import { VideosController } from "./videos.controller.js";
@@ -38,7 +39,7 @@ export function buildMulterOptions() {
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([VideoEntity]),
+    TypeOrmModule.forFeature([VideoEntity, FarmEntity]),
     MulterModule.register(buildMulterOptions()),
   ],
   controllers: [VideosController],

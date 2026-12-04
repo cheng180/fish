@@ -17,10 +17,10 @@
 
 - 业务应用：TypeScript monorepo；Web 前端和业务 API、任务编排、共享类型统一使用 TypeScript。
 - Agent（可选）：只有需要自然语言报告解读、问答或流程编排时，才增加独立 Java 21 + Spring Boot + Spring AI 服务。
-- 模型：独立 Python 推理服务，负责目标检测（矩形框）、跟踪、健康状态判定和带标注视频生成。
+- 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种检测、叠加渲染与结构化报告回填；活死分类、跟踪和 GPU 推理作为后续能力（报告里以 `uncertain` + `limitations` 如实标注）。
 - 训练：AutoDL + Conda + Python 3.10；深度学习训练和 GPU 推理保留 Python，不强行改成 TypeScript。
 
-当前仓库已经包含前后端可运行的基础框架；模型训练和 GPU 推理仍由独立 Python 服务负责，当前 TypeScript API 只创建视频资产元数据和排队任务，不伪造推理结果。
+当前仓库已经包含前后端可运行的基础框架 + 可本地联调的 Python 推理 worker：上传视频、创建分析任务后，worker 会领取任务并回填真实检测报告与带标注视频；没有部署 worker 时任务会停在 `QUEUED`，不会伪造推理结果。
 
 建议的后续目录：
 
@@ -28,7 +28,7 @@
 apps/web/                 # React + Vite + TypeScript
 apps/api/                 # NestJS/Fastify + TypeScript
 packages/contracts/       # 前后端/模型契约
-services/model-service/   # Python + PyTorch GPU 推理
+services/model-service/   # Python worker：onnxruntime 检测 + 叠加视频 + 报告（已实现）
 services/agent-service/   # 可选：Java + Spring AI
 training/                 # Python 训练工程
 ```
@@ -80,7 +80,50 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
   ```
 
   源模型在 `scripts/fish-volume-models/`（来源与许可见该目录 README），输出到 `apps/web/public/assets/images/volumes/`。
+- 首页左下角有一块「ABOUT / TEAM」打字机浮层，介绍系统和四位成员（程鹏炜 / 姜瀚镇 / 刘浩洋 / 潘宇恒）。
 - 3D 资源基于第三方站点 igloo.inc 的公开页面做**本地学习/参照**，详见文末「第三方参考素材说明」。
+
+### 业务页面（V2）
+
+登录后使用左侧导航（`AppLayout`）在以下页面间切换；所有页面共用首页同款动态 3D 雪山背景，右上角有「返回首页」。
+
+| 页面 | 路由 | 主要功能 | 主要接口 |
+|---|---|---|---|
+| 我的养殖场 | `/farms` | 养殖场卡片、创建、进入详情 | `GET/POST /farms` |
+| 养殖场详情 | `/farms/:id` | 档案编辑、照片、汇总指标、养殖建议、报告归档 | `/farms/:id/{summary,advice,reports,photos}` |
+| 视频工作台 | `/upload?farmId=` | 选养殖场 → 上传视频 → 建任务 → 轮询进度 | `/videos`、`/analysis-jobs` |
+| 任务 | `/tasks`、`/tasks/:id` | 任务列表、attempt、进度、结果视频与完整报告 | `/analysis-jobs/:id`、`/report` |
+| 报告中心 | `/reports` | 按关键词/养殖场/状态查询历史报告 | `GET /reports` |
+| 个人中心 | `/profile` | 显示名/电话、我的养殖场、最近报告 | `GET/PATCH /users/me` |
+| 管理后台 | `/admin`（仅 ADMIN） | 系统总览、用户启停、失败任务重试/取消 | `/admin/**` |
+
+- 视频可以挂到养殖场（`POST /videos` 可选 `farmId`），报告归档、汇总与建议都按养殖场维度聚合；
+- `/farms/:id/summary` 汇总视频/任务/报告数、最近报告的平均单帧鱼数、鱼种比例与健康分布；
+- `/farms/:id/advice` 是**规则化建议**（按最新报告指标 + 档案完整度生成，`basis` 明确写“非模型预测”），可用于饲料/密度/巡检方向；
+- 新增/修改的共享契约在 `packages/contracts/src/index.ts`，后端设计见 `docs/design/modules/backend-farms-v2.md`，页面设计见 `docs/design/modules/web-pages-v2.md`。
+
+### 本地跑通一次真实分析（Python worker）
+
+没有 worker 时任务会停在 `QUEUED`；要看到真实报告，需要本地装依赖并运行一次 worker。依赖：Python 3.11+、`numpy`、`Pillow`、`onnxruntime`、`imageio-ffmpeg`（pip 自带 ffmpeg，无需系统安装）。
+
+```powershell
+# 1) 安装依赖（本机测试用 DSH 自带 Python，也可用 venv）
+$py = "D:\tools\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe"
+& $py -m pip install -i https://pypi.org/simple -r services/model-service/requirements.txt
+
+# 2) 后端 + 前端已启动，浏览器登录后上传视频并提交分析任务；然后领一个任务处理
+Set-Location services/model-service
+& $py -m model_service.run_worker --once     # 领 1 个任务处理完退出；不带 --once 则常驻轮询
+
+# 3)（可选）不经过后端的离线单视频测试
+& $py -m model_service.run_once --video "D:\path\sample.mp4" --out-dir test-output/offline
+```
+
+- 模型权重：`training/modules/detection/weights/det-002-ten-class/det-002-ten-class.onnx`（十类、416×416 输入）；
+- 报告契约：`report-1.0`，`health` 目前全部 `uncertain`（二分类权重未部署）、无跟踪（`trackCount=0` 并在 `counts.note` 说明）、尺寸只有 pixel；
+- 详细说明：`services/model-service/README.md`、`services/model-service/EVIDENCE.md`、`docs/design/modules/model-service-runtime.md`；
+- 服务端单测：`cd services/model-service && python -m unittest discover -s tests -v`。
+
 
 ```powershell
 # Windows 用户可先把 pnpm 的依赖 store 和元数据缓存放到 D 盘；路径按本机磁盘调整。
