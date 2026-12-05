@@ -72,7 +72,7 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 首页 `/` 由 `apps/web/vite.config.ts` 的 `serve3dHome()` 直接返回 `apps/web/public/home.html`（不走 React）；`/login`、`/register`、`/tasks` 等仍走 React SPA。3D 资源在 `apps/web/public/assets/`，模型在 `apps/web/public/models/`。
 
 - 首页滚动到最后的展厅时，三个展品（SHARK / CRUCIAN CARP / CATFISH）由 15 万→25 万 GPGPU 粒子和 64³/128³ RGBA8 体积纹理渲染成鱼的散点雕塑；
-- 在展厅里**点击鱼模型 3 次**会把加载页的鱼模型采样成灰白粒子，颗粒缓慢散开并整体向右上角飘走，约 3.1s 后跳转 `/login`；两块可点击介绍石头旁使用下载的 Openclipart 灰白 Comic Arrow 贴图 + lusion.co 贴纸 + CLICK HERE；第一块石头放眼睛/钻石/骷髅，第二块放眼睛/棒棒糖/骷髅；点进石头后 CLICK HERE 隐藏，项目详情页隐藏顶部导航让 Close 按钮露出；箭头/贴纸/标签随石头投影动态换位并保持安全间距；
+- 在展厅里**点击鱼模型 3 次**会把加载页的鱼模型采样成灰白粒子，颗粒缓慢散开并整体向右上角飘走，约 3.1s 后跳转 `/login`；两块可点击介绍石头旁使用下载的 Openclipart 灰白 Comic Arrow 贴图 + lusion.co 贴纸 + CLICK HERE；第一块石头放眼睛/钻石/骷髅，第二块放眼睛/棒棒糖/骷髅；点进哪块石头就只隐藏哪块石头的引导，另一块保留并继续环绕/显示；项目详情页隐藏顶部导航让 Close 按钮露出；箭头/贴纸/标签随石头投影动态换位并保持安全间距；
 - 首页最底部最后一屏的鱼群已改为 **6 条灰白颗粒鱼**（复用分析等待页的 `/models/fish/fish.glb` 采样点云），从画面左侧/下方游向右上角「进入系统」按钮；点击鱼群颗粒散开后进入登录，不再使用原来的单条实色低模鱼；
 - `/login`、`/register`、`/upload`、`/tasks` 等非首页路由复用**同一套首页 3D 代码**做背景：`SceneBackground` 通过 iframe 加载 `home.html?bg=1`，在雪山机位之间缓慢往返、隐藏导航和最后那屏大鱼，并带首页背景音乐 `music-highq.ogg`（浏览器策略下首次点击/按键后开始播放，音量 0.18）；
 - 体积纹理语义：RGB=外法线（

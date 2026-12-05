@@ -406,8 +406,9 @@ if (!params.has("bg")) {
     window.__fishHints.visible = true;
   }
 
-  // 点击石头后：关闭 CLICK HERE/箭头/贴纸，并让出 close 按钮。
-  let hintsDismissed = false;
+  // 点击石头后：只关闭被点的那块石头的 CLICK HERE/箭头/贴纸；
+  // 另一块石头的引导继续保留。进入项目页时全部暂时隐藏，返回后按石头恢复。
+  const dismissedStones = new Set();
   let projectOpen = false;
 
   function isSceneCanvasClick(event) {
@@ -423,24 +424,24 @@ if (!params.has("bg")) {
     const inProject = location.pathname.startsWith("/portfolio/");
     projectOpen = inProject;
     document.documentElement.classList.toggle("fish-project-open", inProject);
-    if (inProject) hintsDismissed = true;
   }
 
   window.addEventListener(
     "pointerdown",
     (event) => {
-      if (hintsDismissed || !window.__fishHints || !isSceneCanvasClick(event)) return;
+      if (!window.__fishHints || !isSceneCanvasClick(event)) return;
       const cubes = window.__fishHints.cubes || [];
-      const hit = cubes.some(
+      const hitIndex = cubes.findIndex(
         (cube) =>
           cube &&
           cube.visible !== false &&
           Math.hypot(event.clientX - cube.sx, event.clientY - cube.sy) <
             Math.max(cube.radius || 160, 180),
       );
-      if (hit) {
-        hintsDismissed = true;
+      if (hitIndex >= 0) {
+        dismissedStones.add(hitIndex);
         window.__fishHintsDismissed = true;
+        window.__fishHintsDismissedStones = [...dismissedStones];
       }
     },
     true,
@@ -455,12 +456,15 @@ if (!params.has("bg")) {
     const cubeScene = window.__fishCubeScene;
     const cameraRef = cubeScene && cubeScene.camera;
     const sceneVisible = !!(cubeScene && cameraRef && cubeScene.isSceneVisible);
-    const hintsAllowed = sceneVisible && !hintsDismissed && !projectOpen;
+    const hintsAllowed = sceneVisible && !projectOpen;
 
     for (let index = 0; index < 2; index += 1) {
       const cluster = clusters[index];
       const cube = cubeScene && cubeScene.cubes ? cubeScene.cubes[index] : null;
-      const metrics = hintsAllowed && cube ? projectCubeMetrics(cube, cameraRef) : null;
+      const metrics =
+        hintsAllowed && !dismissedStones.has(index) && cube
+          ? projectCubeMetrics(cube, cameraRef)
+          : null;
       try {
         layoutCluster(cluster, metrics, time);
       } catch (error) {
