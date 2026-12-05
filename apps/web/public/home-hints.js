@@ -61,6 +61,9 @@ if (!params.has("bg")) {
     @media (max-width: 720px) {
       .fish-hint-label { font-size: 14px; padding: 7px 14px 6px; border-width: 2px; }
     }
+    /* 进入石头内部（/portfolio/*）后，顶部进入系统按钮会盖住 WebGL 绘制的 close；
+       先隐藏整组 HTML 导航，close 就能完整露出。 */
+    html.fish-project-open #fish-entry-nav { display: none !important; }
   `;
   (document.head || document.documentElement).appendChild(style);
 
@@ -403,17 +406,61 @@ if (!params.has("bg")) {
     window.__fishHints.visible = true;
   }
 
+  // 点击石头后：关闭 CLICK HERE/箭头/贴纸，并让出 close 按钮。
+  let hintsDismissed = false;
+  let projectOpen = false;
+
+  function isSceneCanvasClick(event) {
+    let node = event.target;
+    while (node && node !== document) {
+      if (node.tagName === "CANVAS" || node.id === "webgl") return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function syncProjectState() {
+    const inProject = location.pathname.startsWith("/portfolio/");
+    projectOpen = inProject;
+    document.documentElement.classList.toggle("fish-project-open", inProject);
+    if (inProject) hintsDismissed = true;
+  }
+
+  window.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (hintsDismissed || !window.__fishHints || !isSceneCanvasClick(event)) return;
+      const cubes = window.__fishHints.cubes || [];
+      const hit = cubes.some(
+        (cube) =>
+          cube &&
+          cube.visible !== false &&
+          Math.hypot(event.clientX - cube.sx, event.clientY - cube.sy) <
+            Math.max(cube.radius || 160, 180),
+      );
+      if (hit) {
+        hintsDismissed = true;
+        window.__fishHintsDismissed = true;
+      }
+    },
+    true,
+  );
+
+  setInterval(syncProjectState, 250);
+  syncProjectState();
+
   function animate(now) {
     requestAnimationFrame(animate);
     const time = now / 1000;
     const cubeScene = window.__fishCubeScene;
     const cameraRef = cubeScene && cubeScene.camera;
     const sceneVisible = !!(cubeScene && cameraRef && cubeScene.isSceneVisible);
+    const hintsAllowed = sceneVisible && !hintsDismissed && !projectOpen;
 
     for (let index = 0; index < 2; index += 1) {
       const cluster = clusters[index];
       const cube = cubeScene && cubeScene.cubes ? cubeScene.cubes[index] : null;
-      const metrics = sceneVisible && cube ? projectCubeMetrics(cube, cameraRef) : null;
+      const metrics = hintsAllowed && cube ? projectCubeMetrics(cube, cameraRef) : null;
       try {
         layoutCluster(cluster, metrics, time);
       } catch (error) {
