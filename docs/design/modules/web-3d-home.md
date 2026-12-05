@@ -11,7 +11,7 @@
 
 1. `/` 返回 `apps/web/public/home.html`，加载 `assets/index-fish40.js` → `App3D-fish40.js`，与 React 路由（`/login`、`/register`、`/tasks` 等）共存。
 2. entry 场景（滚动到最后的展厅）三个展品（SHARK / CRUCIAN CARP / CATFISH）渲染成 15 万→25 万粒子的鱼形体积散点雕塑，而不是散点柱。
-3. 展厅内点击鱼模型 3 次跳转 `/login`；右上角 Register / Sign in 使用独立字体与更大字号。
+3. 展厅内点击鱼模型 3 次后，把加载页鱼模型采样成灰白粒子，颗粒缓慢散开并向右上角漂走，约 3.1s 后跳转 `/login`；右上角 Register / Sign in 使用独立字体与更大字号。
 4. 提供可复现的体积纹理烘焙脚本与源模型。
 5. 非首页路由（`/login`、`/register`、`/upload`、`/tasks`）复用首页同一套 3D 代码作动态雪山背景（`SceneBackground` iframe `home.html?bg=1`），并播放首页背景音乐。
 6. 本地启动脚本 `scripts/dev.ps1` / `scripts/dev.sh` 与 README 启动规范保持可用。
@@ -32,7 +32,7 @@
 - 烘焙参数：鱼长轴 → 纹理 X、背鳍 → +Y、侧面 → ±Z；厚度方向放大 1.25~1.35，SDF 外扩 0.004（让散点更饱满）。
 - 展品交互代理：`wF.soundControl.mesh`（半径 0.27 的圆柱，位于雕塑中心）已有 `Er` 交互；在其 `onClick` 中累计 3 次后 `window.location.href = "/login"`，只在 entry 场景可见且 `progress>0.6` 时计数。
 - 自转：entry `progress` 在 0.64~0.93 时缓慢旋转（`uRotation -= dt*3e-5`），否则复位 0，保证鱼以侧面进入视野。
-- 石头引导层：pps/web/public/home-hints.js 根据 cube 的投影 bbox 用下载的 Openclipart Comic Arrow 灰白贴图做动态箭头；贴纸素材来自 lusion.co atlas（pps/web/public/assets/hints/），每块石头 4 张，围绕石头做缓慢角度/半径摆动，位置做了屏幕边距与安全半径约束；CLICK HERE 单行标签随箭头/石头移动。
+- 石头引导层：`apps/web/public/home-hints.js` 根据 cube 的投影 bbox 用下载的 Openclipart Comic Arrow 灰白贴图做动态箭头；贴纸素材来自 lusion.co atlas（`apps/web/public/assets/hints/`）：第一块石头眼睛/钻石/骷髅，第二块眼睛/棒棒糖/骷髅，围绕石头做缓慢角度/半径摆动，并避开箭头和 CLICK HERE；CLICK HERE 使用 Luckiest Guy 卡通字体放大显示；点击石头后整组引导消失；进入 `/portfolio/*` 项目页时隐藏顶部 HTML 导航，让 WebGL 绘制的 Close 完整露出。
 
 ## 输入 / 输出
 

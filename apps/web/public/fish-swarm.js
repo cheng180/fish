@@ -1,13 +1,20 @@
 /**
- * 首页点击鱼三下后的转场：一大群低模 3D 鱼从场景里向右上角飞过，然后跳登录。
+ * 点击鱼三下后的转场：
+ * 把加载页复用过的鱼模型采样成一团灰白颗粒；点击后颗粒从鱼形缓慢散开，
+ * 整体向右上角飘走，约 3.1s 后跳登录。不再出现一群实体 3D 鱼模型。
  *
- * 由 App3D-fish40.js 的三击逻辑 dispatch `fish-swarm` 触发（不再直接 location.href）。
- * 仅在首页（非 ?bg=1 背景模式）加载。
+ * 鱼模型来自 /models/fish/fish.glb（与上传/分析等待页背景同一模型）。
+ * 仅在首页（非 ?bg=1）加载；由 App3D-fish40.js 的三击逻辑 dispatch `fish-swarm` 触发。
  */
 import * as THREE from "/assets/lib/three.module.js";
 
 const params = new URLSearchParams(location.search);
 if (!params.has("bg")) {
+  const MODEL_URL = "/models/fish/koi.glb";
+  const PARTICLE_COUNT = 30000;
+  const DURATION_MS = 3150;
+  const REVEAL_HOLD_MS = 520;
+
   const canvas = document.createElement("canvas");
   canvas.id = "fish-swarm-layer";
   Object.assign(canvas.style, {
@@ -18,7 +25,7 @@ if (!params.has("bg")) {
     zIndex: "12",
     pointerEvents: "none",
     opacity: "0",
-    transition: "opacity 180ms ease",
+    transition: "opacity 220ms ease",
     background: "transparent",
   });
   document.body.appendChild(canvas);
@@ -29,172 +36,356 @@ if (!params.has("bg")) {
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x041018, 0.05);
   const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 80);
-  camera.position.set(0, 0, 6.2);
+  camera.position.set(0, 0, 7.2);
 
-  scene.add(new THREE.HemisphereLight(0xa8f0ff, 0x04131c, 1.4));
-  const key = new THREE.DirectionalLight(0xd8fbff, 2.4);
-  key.position.set(4, 5, 6);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0x3fb6d8, 1.5);
-  rim.position.set(-5, -2, -4);
-  scene.add(rim);
+  function createParticleTexture() {
+    const size = 64;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(0.35, "rgba(255,255,255,0.9)");
+    gradient.addColorStop(0.75, "rgba(255,255,255,0.25)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+    const texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
 
-  /** 合并两个 BufferGeometry（只处理 position/normal/index，够用）。 */
-  function mergeGeometries(geometries) {
-    let positionCount = 0;
-    let indexCount = 0;
-    for (const geo of geometries) {
-      positionCount += geo.attributes.position.count;
-      indexCount += geo.index ? geo.index.count : geo.attributes.position.count;
+  // ---------- 最小 GLB 解析（与 fish-entry / 加载页模型一致的采样方式）----------
+  const COMPONENT = {
+    5120: Int8Array, 5121: Uint8Array, 5122: Int16Array,
+    5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array,
+  };
+  const NUM_COMPONENTS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+
+  function parseGLB(arrayBuffer) {
+    const buf = new DataView(arrayBuffer);
+    if (buf.getUint32(0, true) !== 0x46546c67) throw new Error("not glb");
+    let offset = 12, json = null, bin = null;
+    while (offset + 8 <= arrayBuffer.byteLength) {
+      const len = buf.getUint32(offset, true);
+      const type = buf.getUint32(offset + 4, true);
+      const data = new Uint8Array(arrayBuffer, offset + 8, len);
+      if (type === 0x4e4f534a) json = JSON.parse(new TextDecoder().decode(data));
+      else if (type === 0x004e4942) bin = data;
+      offset += 8 + len;
     }
-    const positions = new Float32Array(positionCount * 3);
-    const normals = new Float32Array(positionCount * 3);
-    const indices = new Uint32Array(indexCount);
-    let vertexOffset = 0;
-    let indexOffset = 0;
-    for (const geo of geometries) {
-      const pos = geo.attributes.position;
-      const nor = geo.attributes.normal;
-      positions.set(pos.array, vertexOffset * 3);
-      if (nor) normals.set(nor.array, vertexOffset * 3);
-      if (geo.index) {
-        for (let i = 0; i < geo.index.count; i += 1) indices[indexOffset + i] = geo.index.array[i] + vertexOffset;
-        indexOffset += geo.index.count;
-      } else {
-        for (let i = 0; i < pos.count; i += 1) indices[indexOffset + i] = vertexOffset + i;
-        indexOffset += pos.count;
+    return { json, bin };
+  }
+
+  function readAccessor(json, bin, index) {
+    const acc = json.accessors[index];
+    const TypedArray = COMPONENT[acc.componentType];
+    const numComp = NUM_COMPONENTS[acc.type];
+    const count = acc.count;
+    if (acc.bufferView === undefined) return new TypedArray(count * numComp);
+    const bv = json.bufferViews[acc.bufferView];
+    const base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+    const elemSize = TypedArray.BYTES_PER_ELEMENT;
+    const packed = numComp * elemSize;
+    const stride = bv.byteStride || 0;
+    if (!stride || stride === packed) {
+      return new TypedArray(bin.buffer, bin.byteOffset + base, count * numComp);
+    }
+    const out = new TypedArray(count * numComp);
+    const dv = new DataView(bin.buffer, bin.byteOffset);
+    for (let i = 0; i < count; i += 1) {
+      const row = base + i * stride;
+      for (let c = 0; c < numComp; c += 1) {
+        const o = row + c * elemSize;
+        let v;
+        if (TypedArray === Float32Array) v = dv.getFloat32(o, true);
+        else if (TypedArray === Uint16Array) v = dv.getUint16(o, true);
+        else if (TypedArray === Uint32Array) v = dv.getUint32(o, true);
+        else if (TypedArray === Int16Array) v = dv.getInt16(o, true);
+        else if (TypedArray === Int8Array) v = dv.getInt8(o);
+        else v = dv.getUint8(o);
+        out[i * numComp + c] = v;
       }
-      vertexOffset += pos.count;
     }
-    const merged = new THREE.BufferGeometry();
-    merged.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    merged.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
-    merged.setIndex(new THREE.BufferAttribute(indices, 1));
-    return merged;
+    return out;
   }
 
-  function makeFishGeometry() {
-    const body = new THREE.SphereGeometry(0.26, 10, 7);
-    body.scale(2.1, 0.78, 0.62);
-    body.translate(0.12, 0, 0);
-    const tail = new THREE.ConeGeometry(0.16, 0.34, 5);
-    tail.rotateZ(Math.PI / 2);
-    tail.translate(-0.62, 0, 0);
-    return mergeGeometries([body, tail]);
+  function nodeMatrix(node) {
+    if (node.matrix) return node.matrix;
+    const t = node.translation || [0, 0, 0];
+    const r = node.rotation || [0, 0, 0, 1];
+    const s = node.scale || [1, 1, 1];
+    const [x, y, z, w] = r;
+    const x2 = x + x, y2 = y + y, z2 = z + z;
+    const xx = x * x2, xy = x * y2, xz = x * z2;
+    const yy = y * y2, yz = y * z2, zz = z * z2;
+    const wx = w * x2, wy = w * y2, wz = w * z2;
+    return [
+      (1 - (yy + zz)) * s[0], (xy + wz) * s[0], (xz - wy) * s[0], 0,
+      (xy - wz) * s[1], (1 - (xx + zz)) * s[1], (yz + wx) * s[1], 0,
+      (xz + wy) * s[2], (yz - wx) * s[2], (1 - (xx + yy)) * s[2], 0,
+      t[0], t[1], t[2], 1,
+    ];
   }
 
-  const COUNT = 72;
-  const geometry = makeFishGeometry();
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x62d7ea,
-    emissive: new THREE.Color(0x0c4050),
-    emissiveIntensity: 0.8,
-    roughness: 0.42,
-    metalness: 0.25,
+  function mul(a, b) {
+    const o = new Array(16).fill(0);
+    for (let c = 0; c < 4; c += 1) {
+      for (let r = 0; r < 4; r += 1) {
+        let s = 0;
+        for (let k = 0; k < 4; k += 1) s += a[k * 4 + r] * b[c * 4 + k];
+        o[c * 4 + r] = s;
+      }
+    }
+    return o;
+  }
+
+  function transform(m, x, y, z) {
+    return [
+      m[0] * x + m[4] * y + m[8] * z + m[12],
+      m[1] * x + m[5] * y + m[9] * z + m[13],
+      m[2] * x + m[6] * y + m[10] * z + m[14],
+    ];
+  }
+
+  function buildGeometry(json, bin) {
+    const worldOf = new Map();
+    const sceneData = (json.scenes || [{ nodes: [] }])[json.scene ?? 0] || json.scenes?.[0] || { nodes: [] };
+    const walk = (idx, parent) => {
+      const node = json.nodes[idx];
+      const world = parent ? mul(parent, nodeMatrix(node)) : nodeMatrix(node);
+      worldOf.set(idx, world);
+      (node.children || []).forEach((child) => walk(child, world));
+    };
+    (sceneData.nodes || []).forEach((root) => walk(root, null));
+
+    const positions = [];
+    const indices = [];
+    let vertexOffset = 0;
+    json.nodes.forEach((node, nodeIdx) => {
+      if (node.mesh === undefined) return;
+      const world = worldOf.get(nodeIdx);
+      json.meshes[node.mesh].primitives.forEach((prim) => {
+        if (prim.attributes.POSITION === undefined) return;
+        const pos = readAccessor(json, bin, prim.attributes.POSITION);
+        const idx = prim.indices !== undefined ? readAccessor(json, bin, prim.indices) : null;
+        const count = pos.length / 3;
+        for (let i = 0; i < count; i += 1) {
+          const p = world
+            ? transform(world, pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])
+            : [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+          positions.push(p[0], p[1], p[2]);
+        }
+        if (idx) for (let i = 0; i < idx.length; i += 1) indices.push(vertexOffset + idx[i]);
+        else for (let i = 0; i < count; i += 1) indices.push(vertexOffset + i);
+        vertexOffset += count;
+      });
+    });
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geo.setIndex(indices);
+    geo.computeBoundingBox();
+    const box = geo.boundingBox;
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const center = box.getCenter(new THREE.Vector3());
+    const longest = Math.max(size.x, size.y, size.z) || 1;
+    geo.translate(-center.x, -center.y, -center.z);
+    geo.scale(1 / longest, 1 / longest, 1 / longest);
+    const normalized = size.clone().divideScalar(longest);
+    if (normalized.x > normalized.z * 1.15) geo.rotateY(-Math.PI / 2);
+    else if (normalized.y > normalized.z * 1.15) geo.rotateX(Math.PI / 2);
+    geo.computeBoundingSphere();
+    return geo;
+  }
+
+  function sampleSurface(geo, count) {
+    const position = geo.attributes.position;
+    const index = geo.index;
+    const triCount = index ? index.count / 3 : position.count / 3;
+    const areas = new Float32Array(triCount);
+    const faceNormals = new Float32Array(triCount * 3);
+    let totalArea = 0;
+    for (let t = 0; t < triCount; t += 1) {
+      const ia = index ? index.getX(t * 3) : t * 3;
+      const ib = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+      const ic = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+      const ax = position.getX(ia), ay = position.getY(ia), az = position.getZ(ia);
+      const bx = position.getX(ib), by = position.getY(ib), bz = position.getZ(ib);
+      const cx = position.getX(ic), cy = position.getY(ic), cz = position.getZ(ic);
+      const abx = bx - ax, aby = by - ay, abz = bz - az;
+      const acx = cx - ax, acy = cy - ay, acz = cz - az;
+      const nx = aby * acz - abz * acy;
+      const ny = abz * acx - abx * acz;
+      const nz = abx * acy - aby * acx;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      faceNormals[t * 3] = nx / len;
+      faceNormals[t * 3 + 1] = ny / len;
+      faceNormals[t * 3 + 2] = nz / len;
+      const area = len * 0.5;
+      areas[t] = area;
+      totalArea += area;
+    }
+    const cumulative = new Float32Array(triCount);
+    let acc = 0;
+    for (let t = 0; t < triCount; t += 1) {
+      acc += areas[t];
+      cumulative[t] = acc / (totalArea || 1);
+    }
+    const positions = new Float32Array(count * 3);
+    const normals = new Float32Array(count * 3);
+    for (let i = 0; i < count; i += 1) {
+      const r = Math.random();
+      let lo = 0, hi = triCount - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (cumulative[mid] < r) lo = mid + 1;
+        else hi = mid;
+      }
+      const ia = index ? index.getX(lo * 3) : lo * 3;
+      const ib = index ? index.getX(lo * 3 + 1) : lo * 3 + 1;
+      const ic = index ? index.getX(lo * 3 + 2) : lo * 3 + 2;
+      const ax = position.getX(ia), ay = position.getY(ia), az = position.getZ(ia);
+      const bx = position.getX(ib), by = position.getY(ib), bz = position.getZ(ib);
+      const cx = position.getX(ic), cy = position.getY(ic), cz = position.getZ(ic);
+      let u = Math.random(), v = Math.random();
+      if (u + v > 1) { u = 1 - u; v = 1 - v; }
+      positions[i * 3] = ax + (bx - ax) * u + (cx - ax) * v;
+      positions[i * 3 + 1] = ay + (by - ay) * u + (cy - ay) * v;
+      positions[i * 3 + 2] = az + (bz - az) * u + (cz - az) * v;
+      normals[i * 3] = faceNormals[lo * 3];
+      normals[i * 3 + 1] = faceNormals[lo * 3 + 1];
+      normals[i * 3 + 2] = faceNormals[lo * 3 + 2];
+    }
+    return { positions, normals };
+  }
+
+  const particleTexture = createParticleTexture();
+  const material = new THREE.PointsMaterial({
+    color: 0xffffff,
+    vertexColors: true,
+    size: 0.016,
+    map: particleTexture,
+    transparent: true,
+    opacity: 0,
+    alphaTest: 0.02,
+    depthWrite: false,
+    sizeAttenuation: true,
+    fog: false,
   });
-  const mesh = new THREE.InstancedMesh(geometry, material, COUNT);
-  mesh.frustumCulled = false;
-  scene.add(mesh);
 
-  const dummy = new THREE.Object3D();
-  const FISH_COLORS = [0x7dd3fc, 0x5eead4, 0x38bdf8, 0x34d399, 0xbae6fd];
-  if (!mesh.instanceColor) mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(COUNT * 3), 3);
-  const color = new THREE.Color();
-  for (let i = 0; i < COUNT; i += 1) {
-    color.set(FISH_COLORS[i % FISH_COLORS.length]);
-    mesh.setColorAt(i, color);
-  }
-
-  const fish = [];
+  let points = null;
+  let basePositions = null;
+  let scatterDirs = null;
+  let driftSpeeds = null;
   let startedAt = 0;
   let running = false;
   let done = false;
+  let modelReady = false;
 
-  function spawn() {
-    for (let i = 0; i < COUNT; i += 1) {
-      const sx = (Math.random() - 0.5) * 5.6;
-      const sy = -0.6 - Math.random() * 2.2;
-      const sz = (Math.random() - 0.5) * 3.6;
-      fish[i] = {
-        sx,
-        sy,
-        sz,
-        tx: 3.0 + Math.random() * 2.2,
-        ty: 2.2 + Math.random() * 1.8,
-        tz: sz * 0.3,
-        delay: Math.random() * 0.35,
-        speed: 0.75 + Math.random() * 0.6,
-        scale: 0.5 + Math.random() * 0.85,
-        rotate: Math.random() * Math.PI * 2,
-      };
+  function buildFishParticles(geo) {
+    const sampled = sampleSurface(geo, PARTICLE_COUNT);
+    basePositions = sampled.positions;
+    const normals = sampled.normals;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(basePositions), 3));
+
+    const lightDir = new THREE.Vector3(0.35, 0.72, 0.6).normalize();
+    const colors = new Float32Array(PARTICLE_COUNT * 3);
+    scatterDirs = new Float32Array(PARTICLE_COUNT * 3);
+    driftSpeeds = new Float32Array(PARTICLE_COUNT);
+    for (let i = 0; i < PARTICLE_COUNT; i += 1) {
+      const nx = normals[i * 3], ny = normals[i * 3 + 1], nz = normals[i * 3 + 2];
+      const diffuse = Math.abs(nx * lightDir.x + ny * lightDir.y + nz * lightDir.z);
+      // 灰白颗粒；贴图本身是白色，顶点色给明暗和一点随机灰度。
+      const shade = 0.56 + diffuse * 0.35 + Math.random() * 0.12;
+      colors[i * 3] = shade;
+      colors[i * 3 + 1] = shade;
+      colors[i * 3 + 2] = shade;
+      const len = Math.hypot(basePositions[i * 3], basePositions[i * 3 + 1], basePositions[i * 3 + 2]) || 1;
+      const spread = 0.06 + Math.random() * 0.18;
+      scatterDirs[i * 3] = (basePositions[i * 3] / len + (Math.random() - 0.5) * 0.7) * spread;
+      scatterDirs[i * 3 + 1] = (basePositions[i * 3 + 1] / len + (Math.random() - 0.5) * 0.7) * spread;
+      scatterDirs[i * 3 + 2] = (basePositions[i * 3 + 2] / len + (Math.random() - 0.5) * 0.7) * spread;
+      driftSpeeds[i] = 0.65 + Math.random() * 0.55;
     }
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    points = new THREE.Points(geometry, material);
+    points.scale.setScalar(3.2);
+    // koi 模型长轴归一化到 Z；相机正对 Z 会看成圆团，转 90° 展示侧面鱼形。
+    points.rotation.y = Math.PI / 2;
+    points.frustumCulled = false;
+    scene.add(points);
+    modelReady = true;
   }
 
+  async function loadModel() {
+    try {
+      const response = await fetch(MODEL_URL);
+      if (!response.ok) throw new Error(`model ${response.status}`);
+      const { json, bin } = parseGLB(await response.arrayBuffer());
+      buildFishParticles(buildGeometry(json, bin));
+    } catch (error) {
+      console.warn("[fish-swarm] 鱼模型加载失败，转场降级为纯粒子漂移：", error);
+      // 模型失败时不画另一条自绘鱼；直接让粒子从屏幕中心散开。
+      const geo = new THREE.SphereGeometry(0.22, 18, 12);
+      geo.scale(0.7, 0.6, 2.1);
+      buildFishParticles(geo);
+    }
+  }
+  void loadModel();
+
   function start(detail) {
-    if (running) return;
+    if (running || done) return;
     running = true;
-    done = false;
-    spawn();
     startedAt = performance.now();
     canvas.style.opacity = "1";
+    material.opacity = 0.92;
     const url = detail && detail.url ? detail.url : "/login";
     window.setTimeout(() => {
       if (done) return;
       done = true;
       const nav = window.top && window.top !== window ? window.top : window;
       nav.location.href = url;
-    }, 1450);
-  }
-
-  function easeOutCubic(x) {
-    return 1 - Math.pow(1 - x, 3);
-  }
-
-  function animate() {
-    requestAnimationFrame(animate);
-    const now = performance.now();
-    const elapsed = running ? (now - startedAt) / 1000 : 0;
-    // 未触发时 fish 数组为空，跳过实例更新，避免初始帧读取 undefined。
-    if (!running && fish.length === 0) {
-      renderer.render(scene, camera);
-      return;
-    }
-    for (let i = 0; i < COUNT; i += 1) {
-      const f = fish[i];
-      const local = Math.min(1, Math.max(0, (elapsed - f.delay) * f.speed * 1.4));
-      const p = easeOutCubic(local);
-      const x = f.sx + (f.tx - f.sx) * p;
-      const y = f.sy + (f.ty - f.sy) * p + Math.sin(p * Math.PI * 2 + f.rotate) * 0.18 * (1 - p);
-      const z = f.sz + (f.tz - f.sz) * p;
-      dummy.position.set(x, y, z);
-      dummy.rotation.set(0, Math.PI * 0.15, Math.atan2(f.ty - f.sy, f.tx - f.sx) * 0.55);
-      dummy.rotation.y += f.rotate * 0.15;
-      const scale = f.scale * (0.6 + p * 0.9);
-      dummy.scale.set(scale, scale, scale);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    const fade = running ? Math.min(1, Math.max(0, 1 - (elapsed - 0.9) / 0.7)) : 1;
-    material.opacity = fade;
-    material.transparent = fade < 1;
-    renderer.render(scene, camera);
-    if (running && elapsed > 1.6) {
-      running = false;
-      canvas.style.opacity = "0";
-      material.opacity = 1;
-      material.transparent = false;
-    }
+    }, DURATION_MS);
   }
 
   window.addEventListener("fish-swarm", (event) => start(event.detail));
   window.__fishSwarm = start;
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    if (!points || !running) {
+      renderer.render(scene, camera);
+      return;
+    }
+    const elapsed = Math.max(0, (now - startedAt - REVEAL_HOLD_MS) / 1000);
+    const scatter = Math.min(1, elapsed / 0.7);
+    const scatterEase = scatter * scatter * (3 - 2 * scatter);
+    const drift = Math.max(0, elapsed - 0.05);
+    const positions = points.geometry.attributes.position.array;
+    for (let i = 0; i < PARTICLE_COUNT; i += 1) {
+      const p = i * 3;
+      const speed = driftSpeeds[i];
+      // 所有粒子同一主方向：右上；x 比 y 快一点，形成缓慢的斜向流。
+      positions[p] = basePositions[p] + scatterDirs[p] * scatterEase + speed * drift * 1.15;
+      positions[p + 1] = basePositions[p + 1] + scatterDirs[p + 1] * scatterEase + speed * drift * 0.62;
+      positions[p + 2] = basePositions[p + 2] + scatterDirs[p + 2] * scatterEase + speed * drift * 0.2;
+    }
+    points.geometry.attributes.position.needsUpdate = true;
+    // 先保持鱼形，再缓慢淡出；速度比原来慢，给用户看到“颗粒飘走”的过程。
+    const fade = Math.min(1, Math.max(0, (elapsed - 1.7) / 1.1));
+    material.opacity = 0.92 * (1 - fade);
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+
   window.addEventListener("resize", () => {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
   });
-  animate();
 }
