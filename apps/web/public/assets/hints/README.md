@@ -24,3 +24,11 @@
   - `openclipart-comic-arrow-original.svg`：下载原文件；
   - `comic-arrow-grey.svg` / `comic-arrow-grey.png`：只把原来的蓝色/灰色填充改为灰白/冷灰（`#e9f0f6` / `#8595a5`），轮廓和形状不变，再光栅化为透明 PNG。
 - 页面中由 `home-hints.js` 作为贴图使用，不是本项目自己画的箭头；箭头根据石头投影动态翻转/定位。
+
+## 石头贴纸分配
+
+- 第一块石头：眼睛 + 钻石糖 + 骷髅（不显示棒棒糖）
+- 第二块石头：眼睛 + 棒棒糖 + 骷髅（不显示钻石糖）
+- 贴纸位置由 `home-hints.js` 根据 cube 投影动态计算，并避开箭头与 CLICK HERE 区域。
+
+CLICK HERE 使用的 Luckiest Guy 卡通字体见 `assets/fonts/README.md`。
