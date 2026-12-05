@@ -156,6 +156,11 @@ if (!params.has("bg")) {
     requestAnimationFrame(animate);
     const now = performance.now();
     const elapsed = running ? (now - startedAt) / 1000 : 0;
+    // 未触发时 fish 数组为空，跳过实例更新，避免初始帧读取 undefined。
+    if (!running && fish.length === 0) {
+      renderer.render(scene, camera);
+      return;
+    }
     for (let i = 0; i < COUNT; i += 1) {
       const f = fish[i];
       const local = Math.min(1, Math.max(0, (elapsed - f.delay) * f.speed * 1.4));

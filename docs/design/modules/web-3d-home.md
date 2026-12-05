@@ -1,15 +1,16 @@
 # Web 3D 首页（igloo 参考）· 模块详细设计
 
 - 模块：Web 前端（`apps/web`）
-- 对应需求：首页 3D 站点换皮为 Fish Vision，最后三个展品为鱼的体积散点雕塑；点击鱼 3 次进入登录；顶部 Register / Sign in 导航。
+- 对应需求：首页 3D 站点换皮为 Fish Vision，最后三个展品为鱼的体积散点雕塑（SHARK / CRUCIAN CARP / CATFISH）；点击鱼 3 次进入登录；顶部 Register / Sign in 导航；最后一屏改为 6 条灰白颗粒鱼游向右上角按钮。
 - 初始主责：程鹏炜（前端）
 - 协作者：AI Agent（Reasonix / Codex / DSH）
 - 本迭代范围：仅首页 3D 体验与相关静态资源/烘焙脚本；不改动业务 API、数据库与模型推理。
+- 最后一屏鱼群（`apps/web/public/fish-entry.js`）：复用分析等待页的 `/models/fish/fish.glb`，按三角形面积采样成点云，6 条鱼用冷灰白顶点色 + 法线明暗，沿曲线游向「进入系统」按钮；点击后全屏颗粒散开再跳 `/login`。
 
 ## 工作目标
 
 1. `/` 返回 `apps/web/public/home.html`，加载 `assets/index-fish40.js` → `App3D-fish40.js`，与 React 路由（`/login`、`/register`、`/tasks` 等）共存。
-2. entry 场景（滚动到最后的展厅）三个展品（GRASS CARP / CRUCIAN CARP / MANDARIN FISH）渲染成 15 万→25 万粒子的鱼形体积散点雕塑，而不是散点柱。
+2. entry 场景（滚动到最后的展厅）三个展品（SHARK / CRUCIAN CARP / CATFISH）渲染成 15 万→25 万粒子的鱼形体积散点雕塑，而不是散点柱。
 3. 展厅内点击鱼模型 3 次跳转 `/login`；右上角 Register / Sign in 使用独立字体与更大字号。
 4. 提供可复现的体积纹理烘焙脚本与源模型。
 5. 非首页路由（`/login`、`/register`、`/upload`、`/tasks`）复用首页同一套 3D 代码作动态雪山背景（`SceneBackground` iframe `home.html?bg=1`），并播放首页背景音乐。
