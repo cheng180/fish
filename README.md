@@ -73,6 +73,7 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 
 - 首页滚动到最后的展厅时，三个展品（SHARK / CRUCIAN CARP / CATFISH）由 15 万→25 万 GPGPU 粒子和 64³/128³ RGBA8 体积纹理渲染成鱼的散点雕塑；
 - 在展厅里**点击鱼模型 3 次**会先出现大量 3D 鱼向右上角飞过，然后跳转 `/login`；两块可点击介绍石头旁有 3D 卡通箭头 + CLICK HERE；
+- 首页最底部最后一屏的鱼群已改为 **6 条灰白颗粒鱼**（复用分析等待页的 `/models/fish/fish.glb` 采样点云），从画面左侧/下方游向右上角「进入系统」按钮；点击鱼群颗粒散开后进入登录，不再使用原来的单条实色低模鱼；
 - `/login`、`/register`、`/upload`、`/tasks` 等非首页路由复用**同一套首页 3D 代码**做背景：`SceneBackground` 通过 iframe 加载 `home.html?bg=1`，在雪山机位之间缓慢往返、隐藏导航和最后那屏大鱼，并带首页背景音乐 `music-highq.ogg`（浏览器策略下首次点击/按键后开始播放，音量 0.18）；
 - 体积纹理语义：RGB=外法线（
 *0.5+0.5`），A=有符号距离（`dist/4+0.5`，表面=0.5），由 `scripts/bake-fish-volumes.py` 从鱼网格烘焙；
