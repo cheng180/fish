@@ -6,6 +6,11 @@
 .fish-home {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  margin: 0;
+  padding: 0;
   overflow: hidden;
   background: #eef3f9;
 }
