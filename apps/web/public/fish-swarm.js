@@ -12,8 +12,8 @@ const params = new URLSearchParams(location.search);
 if (!params.has("bg")) {
   const MODEL_URL = "/models/fish/koi.glb";
   const PARTICLE_COUNT = 30000;
-  const DURATION_MS = 3150;
-  const REVEAL_HOLD_MS = 520;
+  const DURATION_MS = 3400;
+  const REVEAL_HOLD_MS = 600;
 
   const canvas = document.createElement("canvas");
   canvas.id = "fish-swarm-layer";
@@ -26,7 +26,7 @@ if (!params.has("bg")) {
     pointerEvents: "none",
     opacity: "0",
     transition: "opacity 220ms ease",
-    background: "radial-gradient(circle at 32% 18%, #f4f8fb 0%, #e4ebf2 38%, #c6d4e1 100%)",
+    background: "radial-gradient(circle at 30% 18%, #e0ebf5 0%, #b3c6d8 40%, #718ba2 100%)",
   });
   document.body.appendChild(canvas);
 
@@ -267,7 +267,7 @@ if (!params.has("bg")) {
   const material = new THREE.PointsMaterial({
     color: 0xffffff,
     vertexColors: true,
-    size: 0.016,
+    size: 0.022,
     map: particleTexture,
     transparent: true,
     opacity: 0,
@@ -301,20 +301,22 @@ if (!params.has("bg")) {
       const nx = normals[i * 3], ny = normals[i * 3 + 1], nz = normals[i * 3 + 2];
       const diffuse = Math.abs(nx * lightDir.x + ny * lightDir.y + nz * lightDir.z);
       // 灰白颗粒；贴图本身是白色，顶点色给明暗和一点随机灰度。
-      const shade = 0.42 + diffuse * 0.42 + Math.random() * 0.12;
-      colors[i * 3] = shade;
-      colors[i * 3 + 1] = shade;
-      colors[i * 3 + 2] = shade;
+      const shade = 0.16 + diffuse * 0.36 + Math.random() * 0.1;
+      // 冷灰蓝：比原来暗很多，在浅雪背景上形成明显对比。
+      colors[i * 3] = shade * 0.86;
+      colors[i * 3 + 1] = shade * 0.94;
+      colors[i * 3 + 2] = Math.min(1, shade * 1.05);
       const len = Math.hypot(basePositions[i * 3], basePositions[i * 3 + 1], basePositions[i * 3 + 2]) || 1;
-      const spread = 0.06 + Math.random() * 0.18;
-      scatterDirs[i * 3] = (basePositions[i * 3] / len + (Math.random() - 0.5) * 0.7) * spread;
-      scatterDirs[i * 3 + 1] = (basePositions[i * 3 + 1] / len + (Math.random() - 0.5) * 0.7) * spread;
-      scatterDirs[i * 3 + 2] = (basePositions[i * 3 + 2] / len + (Math.random() - 0.5) * 0.7) * spread;
-      driftSpeeds[i] = 0.65 + Math.random() * 0.55;
+      const spread = 0.13 + Math.random() * 0.26;
+      scatterDirs[i * 3] = (basePositions[i * 3] / len + (Math.random() - 0.5) * 0.55) * spread;
+      scatterDirs[i * 3 + 1] = (basePositions[i * 3 + 1] / len + (Math.random() - 0.5) * 0.55) * spread;
+      scatterDirs[i * 3 + 2] = (basePositions[i * 3 + 2] / len + (Math.random() - 0.5) * 0.55) * spread;
+      driftSpeeds[i] = 0.82 + Math.random() * 0.5;
     }
     geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     points = new THREE.Points(geometry, material);
-    points.scale.setScalar(3.2);
+    points.scale.setScalar(2.8);
+    points.position.set(-0.55, -0.2, 0);
     // koi 模型长轴归一化到 Z；相机正对 Z 会看成圆团，转 90° 展示侧面鱼形。
     points.rotation.y = Math.PI / 2;
     points.frustumCulled = false;
@@ -377,14 +379,15 @@ if (!params.has("bg")) {
       const p = i * 3;
       const speed = driftSpeeds[i];
       // 所有粒子同一主方向：右上；x 比 y 快一点，形成缓慢的斜向流。
-      positions[p] = basePositions[p] + scatterDirs[p] * scatterEase + speed * drift * 1.15;
-      positions[p + 1] = basePositions[p + 1] + scatterDirs[p + 1] * scatterEase + speed * drift * 0.62;
+      // 明显的右上漂移：水平更快，并带一点加速，避免只看成原地变淡。
+      positions[p] = basePositions[p] + scatterDirs[p] * scatterEase + speed * drift * 2.0 + drift * drift * 0.22;
+      positions[p + 1] = basePositions[p + 1] + scatterDirs[p + 1] * scatterEase + speed * drift * 1.15 + drift * drift * 0.2;
       positions[p + 2] = basePositions[p + 2] + scatterDirs[p + 2] * scatterEase + speed * drift * 0.2;
     }
     points.geometry.attributes.position.needsUpdate = true;
     // 先保持鱼形，再缓慢淡出；速度比原来慢，给用户看到“颗粒飘走”的过程。
-    const fade = Math.min(1, Math.max(0, (elapsed - 1.7) / 1.1));
-    material.opacity = 0.92 * (1 - fade);
+    const fade = Math.min(1, Math.max(0, (elapsed - 2.35) / 1.0));
+    material.opacity = 0.96 * (1 - fade);
     renderer.render(scene, camera);
   }
   requestAnimationFrame(animate);
