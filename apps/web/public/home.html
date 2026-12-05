@@ -31,28 +31,29 @@
    * 样式跟首页原本的 3D 文字保持一致：等宽字体、全大写、右对齐、白色微光，无边框/背景。
    */
   #fish-about {
-    position: fixed; right: 32px; top: clamp(152px, 21.5vh, 214px); z-index: 99998;
-    width: min(340px, calc(100vw - 64px));
+    position: fixed; right: 32px; top: clamp(240px, 31vh, 330px); z-index: 99998;
+    width: min(400px, calc(100vw - 64px));
     margin: 0; padding: 0; text-align: right;
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px; line-height: 1.8; letter-spacing: .07em; text-transform: uppercase;
-    color: rgba(255, 255, 255, .94);
-    text-shadow: 0 1px 10px rgba(60, 60, 84, .45), 0 0 2px rgba(60, 60, 84, .25);
+    font-size: 13px; line-height: 1.75; letter-spacing: .06em; text-transform: uppercase;
+    font-weight: 600;
+    color: rgba(38, 52, 74, .94);
+    text-shadow: 0 1px 14px rgba(255, 255, 255, .72), 0 0 2px rgba(255, 255, 255, .5);
     pointer-events: none;
   }
   #fish-about-type {
     display: inline-block; min-height: 2.8em; white-space: normal;
   }
   #fish-about-type::after {
-    content: ""; display: inline-block; width: 6px; height: 11px;
+    content: ""; display: inline-block; width: 7px; height: 13px;
     margin-left: 4px; vertical-align: -1px;
-    background: rgba(255, 255, 255, .9);
-    box-shadow: 0 0 8px rgba(60, 60, 84, .35);
+    background: rgba(38, 52, 74, .92);
+    box-shadow: 0 0 10px rgba(255, 255, 255, .6);
     animation: fi-blink 1s steps(1) infinite;
   }
   @keyframes fi-blink { 50% { opacity: 0; } }
   @media (max-width: 720px) {
-    #fish-about { right: 14px; top: 140px; width: calc(100vw - 28px); font-size: 10px; }
+    #fish-about { right: 14px; top: 190px; width: calc(100vw - 28px); font-size: 11px; }
   }
 </style>
 <nav id="fish-entry-nav">
