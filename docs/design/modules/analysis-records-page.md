@@ -50,7 +50,7 @@
 - `window.fetch` 拦截：`/cms/*.json` 返回我们生成的数据、`/assets/video|music/**` 返回空媒体占位，避免 404；
 - 跳过加载屏/首页：读 `.FXScroll` 各页高度，自动定位“第 2 块屏居中”（7 条记录时 workProgress≈0.288，1600×900 scrollTop≈6806，390×844≈3334），并把滚动夹在 0.03–0.972；`Router/state` 兜底到 `work`；
 - 视觉：注入雪山色系覆盖层（冷蓝白 `#c3d3e2~#f4f9fd`、暗角、噪点、`#Stage canvas` 轻微提亮），用 radial mask 让中央脊柱/屏幕保留原材质色彩（脊柱本体不动）；
-- DOM：左上 `FISH VISION · RECORD SPINE / 记录脊柱 / 返回工作台|首页`，右上胶囊遮挡原站 WORK/CONTACT，左下 `ANALYSIS ARCHIVE · N 条` 遮挡原站 AI 菜单，移动端顶部胶囊；
+- DOM：左上 `FISH VISION · RECORD SPINE / 记录脊柱 / 返回工作台|首页`，左下 `ANALYSIS ARCHIVE · N 条` 遮挡原站 AI 菜单；**右上角不再注入自定义胶囊**，保留原站自己的 `WORK — CONTACT` 导航；页面右侧露出原站 `.FXScroll` 原生滚动条（即它的滚动进度条），移动端也不加顶部胶囊；
 - 点击屏幕：原站点击逻辑已补丁为 `postMessage({type:'fish-spine-open-task',jobId})`，由 React 父页面 `RecordsPage` 路由到 `/tasks/:jobId`。
 
 ### React 外层（`apps/web/src/pages/RecordsPage.tsx`）

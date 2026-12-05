@@ -250,9 +250,8 @@ function injectUi(): void {
     "<p>滚动穿行分析记录脊柱 · 每一块屏幕都是已分析视频<br/>点击屏幕可打开对应任务详情</p>" +
     '<div id="fv-actions"><a href="/tasks" target="_top" rel="noopener">返回工作台</a><a href="/" target="_top" rel="noopener">返回首页</a></div>' +
     "</header>" +
-    '<div id="fv-nav"><b>FISH VISION</b><span>SPINE</span><a href="/records" target="_top" rel="noopener">全屏</a></div>' +
-    '<aside id="fv-info"><div class="fv-tag">Analysis Archive</div><div class="fv-count" id="fv-count">…</div><div class="fv-hint">滚动脊柱查看全部记录<br/>点击屏幕进入任务详情</div></aside>' +
-    '<div id="fv-cover" aria-hidden="true"><b>FISH VISION</b><span>SPINE</span></div>';
+    '<aside id="fv-info"><div class="fv-tag">Analysis Archive</div><div class="fv-count" id="fv-count">…</div><div class="fv-hint">滚动脊柱查看全部记录<br/>点击屏幕进入任务详情</div></aside>';
+
   document.body.appendChild(ui);
 
   const status = document.createElement("div");
