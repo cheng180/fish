@@ -54,6 +54,13 @@ export const VideoAssetStatusSchema = z.enum([
 ]);
 export type VideoAssetStatus = z.infer<typeof VideoAssetStatusSchema>;
 
+/** 分析资产媒体类型：视频沿用原链路，照片是本次新增的批量图片分析。 */
+export const MediaTypeSchema = z.enum(["VIDEO", "PHOTO"]);
+export type MediaType = z.infer<typeof MediaTypeSchema>;
+
+/** 照片批次资产在 videos 表里用这个 MIME 标记，不新增表即可复用任务/报告链路。 */
+export const PHOTO_BATCH_MIME = "application/x-fish-photo-batch";
+
 /** 由 worker 用 FFprobe 探测后回填，后端不猜测视频参数。 */
 export const VideoMetadataSchema = z.object({
   durationMs: z.number().int().nonnegative().optional(),
@@ -79,6 +86,10 @@ export const VideoAssetSchema = z.object({
   metadata: VideoMetadataSchema.optional(),
   /** 所属养殖场（V2，旧数据可为空） */
   farmId: z.string().optional(),
+  /** 媒体类型；旧视频数据没有该字段，按 VIDEO 处理。 */
+  mediaType: MediaTypeSchema.optional(),
+  /** 照片批次的照片数量（仅 PHOTO 资产）。 */
+  fileCount: z.number().int().nonnegative().optional(),
   updatedAt: z.string().datetime().optional(),
 });
 export type VideoAsset = z.infer<typeof VideoAssetSchema>;
@@ -132,6 +143,8 @@ export const AnalysisJobSchema = z.object({
   progress: z.number().min(0).max(100),
   createdAt: z.string().datetime(),
   parameters: AnalysisJobParametersSchema.optional(),
+  /** 由 parameters.extra.mediaType 派生，方便前端按媒体类型切换文案。 */
+  mediaType: MediaTypeSchema.optional(),
   progressDetail: AnalysisJobProgressSchema.optional(),
   currentAttemptId: z.string().optional(),
   attemptCount: z.number().int().nonnegative().optional(),
@@ -158,6 +171,13 @@ export const AnalysisJobListQuerySchema = z.object({
   videoId: z.string().min(1).optional(),
 });
 export type AnalysisJobListQuery = z.infer<typeof AnalysisJobListQuerySchema>;
+
+/** 照片上传 + 建任务接口的返回：前端只需要任务 id，asset 用于预览/追溯。 */
+export const PhotoAnalysisResponseSchema = z.object({
+  asset: VideoAssetSchema,
+  job: AnalysisJobSchema,
+});
+export type PhotoAnalysisResponse = z.infer<typeof PhotoAnalysisResponseSchema>;
 
 export const JobAttemptSchema = z.object({
   id: z.string().min(1),
@@ -202,6 +222,20 @@ export const HealthStatSchema = z.object({
 });
 export type HealthStat = z.infer<typeof HealthStatSchema>;
 
+/** 单张照片的检测结果；报告照片批次时逐张返回。 */
+export const PhotoFindingSchema = z.object({
+  index: z.number().int().nonnegative(),
+  fileName: z.string().min(1),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  fishCount: z.number().int().nonnegative(),
+  averageConfidence: z.number().min(0).max(1).optional(),
+  species: z.array(SpeciesStatSchema),
+  annotatedImageKey: z.string().optional(),
+  note: z.string().optional(),
+});
+export type PhotoFinding = z.infer<typeof PhotoFindingSchema>;
+
 export const RiskSegmentSchema = z.object({
   type: z.string().min(1),
   startMs: z.number().int().nonnegative(),
@@ -222,6 +256,8 @@ export const ReportSchema = z.object({
   jobId: z.string().min(1),
   videoId: z.string().min(1),
   generatedAt: z.string().datetime(),
+  /** 旧报告没有该字段，按 VIDEO 处理。 */
+  mediaType: MediaTypeSchema.optional(),
   video: z.object({
     fileName: z.string().min(1),
     durationMs: z.number().int().nonnegative().optional(),
@@ -241,6 +277,8 @@ export const ReportSchema = z.object({
     note: z.string().optional(),
   }),
   species: z.array(SpeciesStatSchema),
+  /** 照片批次逐张结果；视频报告没有该字段。 */
+  photos: z.array(PhotoFindingSchema).optional(),
   size: SizeStatSchema,
   health: HealthStatSchema,
   risks: z.array(RiskSegmentSchema),
@@ -249,6 +287,8 @@ export const ReportSchema = z.object({
       overlayVideoKey: z.string().optional(),
       framesKey: z.string().optional(),
       resultJsonKey: z.string().optional(),
+      /** 照片批次的标注图目录（相对 results/<jobId>/<attemptId>/）。 */
+      annotatedPhotosKey: z.string().optional(),
     })
     .optional(),
   limitations: z.array(z.string()).optional(),
@@ -300,12 +340,24 @@ export const WorkerClaimRequestSchema = z.object({
 });
 export type WorkerClaimRequest = z.infer<typeof WorkerClaimRequestSchema>;
 
+/** 照片批次里的一张待处理图片（ZIP 压缩包也先以文件形式交给 worker 解压）。 */
+export const WorkerPhotoFileSchema = z.object({
+  fileName: z.string().min(1),
+  storageKey: z.string().min(1),
+  mimeType: z.string().optional(),
+  sizeBytes: z.number().int().nonnegative().optional(),
+});
+export type WorkerPhotoFile = z.infer<typeof WorkerPhotoFileSchema>;
+
 export const WorkerJobPayloadSchema = z.object({
   jobId: z.string().min(1),
   attemptId: z.string().min(1),
   attemptNo: z.number().int().positive(),
   modelVersion: z.string().min(1),
+  mediaType: MediaTypeSchema.optional(),
   parameters: AnalysisJobParametersSchema.optional(),
+  /** 照片任务专用：待处理图片 / ZIP 列表；视频任务没有该字段。 */
+  photos: z.array(WorkerPhotoFileSchema).optional(),
   video: z.object({
     videoId: z.string().min(1),
     fileName: z.string().min(1),
@@ -492,6 +544,8 @@ export type FarmAdvice = z.infer<typeof FarmAdviceSchema>;
 /** 报告归档列表项：/reports 与 /farms/:id/reports 共用。 */
 export const ReportListItemSchema = z.object({
   jobId: z.string().min(1),
+  mediaType: MediaTypeSchema.optional(),
+  photoCount: z.number().int().nonnegative().optional(),
   farmId: z.string().optional(),
   farmName: z.string().optional(),
   videoId: z.string().min(1),

@@ -1,12 +1,13 @@
 # Fish Farm Video Intelligence
 
-养殖鱼类视频识别与分析系统。当前阶段以“用户上传养殖场视频，后台异步分析，播放带标注的视频并查看汇总报告”为交付目标；硬件摄像头实时接入作为后续适配能力。
+养殖鱼类视频/照片识别与分析系统。当前阶段以“用户上传养殖场视频或照片批次（单图/多图/ZIP），后台异步分析，播放带标注视频或查看逐张标注图与报告”为交付目标；硬件摄像头实时接入作为后续适配能力。
 
 ## 文档入口
 
 - [产品需求文档](docs/requirements/product-requirements.md)
 - [详细设计文档](docs/design/technical-design.md)
 - [模型模块详细设计](docs/design/modules/model-image-understanding.md)
+- [照片批量分析设计](docs/design/photo-analysis.md)
 - [团队协作与仓库规范](docs/team/project-governance.md)
 - [模型实验记录模板](docs/model/experiment-record-template.md)
 - [死鱼数据集选择与维护规范](docs/datasets/dead-fish-dataset-selection.md)
@@ -17,10 +18,10 @@
 
 - 业务应用：TypeScript monorepo；Web 前端和业务 API、任务编排、共享类型统一使用 TypeScript。
 - Agent（可选）：只有需要自然语言报告解读、问答或流程编排时，才增加独立 Java 21 + Spring Boot + Spring AI 服务。
-- 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种检测、叠加渲染与结构化报告回填；活死分类、跟踪和 GPU 推理作为后续能力（报告里以 `uncertain` + `limitations` 如实标注）。
+- 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种检测、照片批次逐张检测、叠加渲染/标注图与结构化报告回填；活死分类、跟踪和 GPU 推理作为后续能力（报告里以 `uncertain` + `limitations` 如实标注）。
 - 训练：AutoDL + Conda + Python 3.10；深度学习训练和 GPU 推理保留 Python，不强行改成 TypeScript。
 
-当前仓库已经包含前后端可运行的基础框架 + 可本地联调的 Python 推理 worker：上传视频、创建分析任务后，worker 会领取任务并回填真实检测报告与带标注视频；没有部署 worker 时任务会停在 `QUEUED`，不会伪造推理结果。
+当前仓库已经包含前后端可运行的基础框架 + 可本地联调的 Python 推理 worker：上传视频或照片批次、创建分析任务后，worker 会领取任务并回填真实检测报告与带标注视频/逐张标注图；没有部署 worker 时任务会停在 `QUEUED`，不会伪造推理结果。
 
 建议的后续目录：
 
@@ -70,10 +71,11 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 
 首页 `/` 由 `apps/web/vite.config.ts` 的 `serve3dHome()` 直接返回 `apps/web/public/home.html`（不走 React）；`/login`、`/register`、`/tasks` 等仍走 React SPA。3D 资源在 `apps/web/public/assets/`，模型在 `apps/web/public/models/`。
 
-- 首页滚动到最后的展厅时，三个展品（GRASS CARP / CRUCIAN CARP / MANDARIN FISH）由 15 万→25 万 GPGPU 粒子和 64³/128³ RGBA8 体积纹理渲染成鱼的散点雕塑；
-- 在展厅里**点击鱼模型 3 次**会跳转 `/login`；
+- 首页滚动到最后的展厅时，三个展品（SHARK / CRUCIAN CARP / CATFISH）由 15 万→25 万 GPGPU 粒子和 64³/128³ RGBA8 体积纹理渲染成鱼的散点雕塑；
+- 在展厅里**点击鱼模型 3 次**会先出现大量 3D 鱼向右上角飞过，然后跳转 `/login`；两块可点击介绍石头旁有 3D 卡通箭头 + CLICK HERE；
 - `/login`、`/register`、`/upload`、`/tasks` 等非首页路由复用**同一套首页 3D 代码**做背景：`SceneBackground` 通过 iframe 加载 `home.html?bg=1`，在雪山机位之间缓慢往返、隐藏导航和最后那屏大鱼，并带首页背景音乐 `music-highq.ogg`（浏览器策略下首次点击/按键后开始播放，音量 0.18）；
-- 体积纹理语义：RGB=外法线（`n*0.5+0.5`），A=有符号距离（`dist/4+0.5`，表面=0.5），由 `scripts/bake-fish-volumes.py` 从鱼网格烘焙；
+- 体积纹理语义：RGB=外法线（
+*0.5+0.5`），A=有符号距离（`dist/4+0.5`，表面=0.5），由 `scripts/bake-fish-volumes.py` 从鱼网格烘焙；
 - 重新烘焙（需要 Python 3.11+、numpy、pillow，PATH 里有 `zstd`）：
 
   ```powershell
@@ -94,8 +96,9 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 | 我的养殖场 | `/farms` | 养殖场卡片、创建、进入详情 | `GET/POST /farms` |
 | 养殖场详情 | `/farms/:id` | 档案编辑、照片、汇总指标、养殖建议、报告归档 | `/farms/:id/{summary,advice,reports,photos}` |
 | 视频工作台 | `/upload?farmId=` | 选养殖场 → 上传视频 → 建任务，随后跳转分析等待页 | `/videos`、`/analysis-jobs` |
-| 分析等待页 | `/analysis/:jobId` | 暗色全屏：3D 鱼群 + 雪山背景、真实进度条/阶段、完成后的统计与报告入口 | `GET /analysis-jobs/:id`、`/report` |
-| 任务 | `/tasks`、`/tasks/:id` | 任务列表（排队/运行中点击直接进等待页）、attempt、结果视频与完整报告 | `/analysis-jobs/:id`、`/report` |
+| 照片工作台 | `/photos?farmId=` | 选养殖场 → 单图/多图/ZIP → 建照片分析任务，随后跳转分析等待页 | `/photo-analysis`、`/analysis-jobs` |
+| 分析等待页 | `/analysis/:jobId` | 视频/照片共用：暗色全屏 3D 鱼群 + 雪山背景、真实进度条/阶段、完成后的统计与报告入口 | `GET /analysis-jobs/:id`、`/report` |
+| 任务 | `/tasks`、`/tasks/:id` | 任务列表（排队/运行中点击直接进等待页）、attempt、视频结果视频或照片逐张标注图、完整报告 | `/analysis-jobs/:id`、`/report`、`/result-photo/:name` |
 | 记录脊柱 | `/records` | 直接改造 activetheory.net 镜像的脊柱界面：每块屏幕播放我们一条分析 overlay 视频，点击进报告 | `GET /reports`、`/analysis-jobs/:id/result-video` |
 | 报告中心 | `/reports` | 按关键词/养殖场/状态查询历史报告 | `GET /reports` |
 | 个人中心 | `/profile` | 显示名/电话、我的养殖场、最近报告 | `GET/PATCH /users/me` |
@@ -112,11 +115,32 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 - **记录脊柱 `/records`**：按 web-craft-skill 流程把 activetheory.net 的 Work/脊柱界面**镜像到本地后直接改造**（`apps/web/public/spine/`，iframe 加载；不复制原站 preview/reel/music 视频）：`records-bridge.js` 读取我们的 `/api/v1/reports` 与 result-video blob，替换屏内文案（视频/养殖场/指标），保留原站螺旋、相机、脊柱和滚动逻辑；点击屏幕打开对应任务报告；整体叠加雪山冷蓝白色系，脊柱/屏幕保留原材质颜色；右上角保留原站自己的导航，右侧原生滚动条即进度条，不再有自定义胶囊。镜像/第三方素材仅本地学习对照，详见文末「第三方参考素材说明」。注入脚本 `records-bridge.js` 的源码是 `apps/web/src/spine/**` 的 TypeScript，用 `pnpm --filter @fish/web build:spine` 生成单文件 IIFE 产物；镜像自带的 `app.*.js`/shader 是第三方压缩产物，保持原 JS 不动。
 - 设计说明：`docs/design/modules/analysis-records-page.md`；分析页鱼模型在 `apps/web/public/models/fish/*.glb`，用 `glb.ts` 直接解析、`FishSwimCanvas` 渲染。
 
+### 照片批量分析（V2.2）
+
+照片和视频共用同一套异步任务/attempt/报告链路，不新增数据库表：一次照片批次登记为一条 `videos` 资产（`mimeType=application/x-fish-photo-batch`，`storageKey` 指向 batch 目录下的 `manifest.json`），任务继续用 `analysis_jobs.video_id` 关联。
+
+```text
+/photos（照片工作台）
+  → POST /api/v1/photo-analysis（files[]：jpg/jpeg/png/webp/zip；可选 farmId）
+  → 落盘 uploads/photo-batches/<batchId>/ + manifest.json
+  → 创建 assets + analysis_jobs（parameters.extra.mediaType=PHOTO）
+  → worker claim（mediaType=PHOTO + photos[]）
+  → 图片逐张检测 / ZIP 解压后逐张检测
+  → results/<jobId>/<attemptId>/photos/<index>.jpg + report.json（photos[]）
+  → /analysis/:jobId 等待页复用视频进度页 → /tasks/:jobId 展示逐张标注图与报告
+```
+
+- 前端：`apps/web/src/pages/PhotoUploadPage.tsx`、`PhotoGallery.tsx`；单图/多图/ZIP 都支持，单文件 ≤25MB、一次 ≤50 个文件；
+- 后端：`apps/api/src/photo-analysis/`；返回 `{ asset, job }`，报告里的逐张标注图通过 `GET /api/v1/analysis-jobs/:id/result-photo/:name` 鉴权下发；
+- 模型服务：`services/model-service/model_service/photo_pipeline.py`；报告保持 `report-1.0` 并新增可选 `mediaType=PHOTO` / `photos[]`，`counts.averageFishPerFrame` 表示平均每张照片鱼数，`trackCount` 固定 0（照片没有轨迹语义），`health` 仍全部计 `uncertain`；
+- 设计文档：`docs/design/photo-analysis.md`。
+
 ### 本地跑通一次真实分析（Python worker）
 
 `dev.ps1` / `dev.sh` 会**自动检测并启动**模型 worker：浏览器里上传视频后，任务会从 `QUEUED` 自动变成 `RUNNING → SUCCEEDED`，分析等待页的进度条随之推进。如果上传后一直停在 0% 且任务状态是“排队中”，说明 worker 没在跑，检查启动日志里的 Python 依赖警告。
 
-依赖：Python 3.11+、`numpy`、`Pillow`、`onnxruntime`、`imageio-ffmpeg`（pip 自带 ffmpeg，无需系统安装）。
+依赖：Python 3.11+、
+umpy`、`Pillow`、`onnxruntime`、`imageio-ffmpeg`（pip 自带 ffmpeg，无需系统安装）。
 
 ```powershell
 # 1) 安装依赖（本机测试用 DSH 自带 Python，也可用 venv）
@@ -175,7 +199,8 @@ pnpm --filter @fish/api db:seed      # 创建管理员账号（默认 admin / Ch
 pnpm dev                             # 启动 web + api
 ```
 
-- `apps/api` 的开发脚本是 `tsc --watch` + `node --watch`，不用 `tsx`：esbuild 不支持 `emitDecoratorMetadata`，Nest 依赖注入会拿不到构造函数类型。
+- `apps/api` 的开发脚本是 `tsc --watch` + 
+ode --watch`，不用 `tsx`：esbuild 不支持 `emitDecoratorMetadata`，Nest 依赖注入会拿不到构造函数类型。
 - `packages/contracts` 的 `exports` 指向 `dist`，所以 `pnpm build`/`pnpm dev` 前需要先构建 contracts；`pnpm typecheck` 和 `pnpm dev` 已按顺序处理。
 - 上传的原始视频写到 `STORAGE_DIR/uploads/`，worker 产物写到 `STORAGE_DIR/results/<jobId>/<attemptId>/`，两者都在 `.gitignore` 内。
 

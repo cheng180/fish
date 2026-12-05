@@ -19,7 +19,7 @@ import math
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from .ffmpeg import VideoInfo
 from .inference import Detection
@@ -317,6 +317,30 @@ def _check_number(value: Any, *, minimum: float | None = None, maximum: float | 
     return True
 
 
+def _validate_species_items(
+    items: list[Any],
+    prefix: str,
+    error: Callable[[str], None],
+) -> None:
+    """校验 ``SpeciesStat[]``（视频报告的 species 与照片报告的 photos[].species 共用）。"""
+    for index, item in enumerate(items):
+        if not isinstance(item, Mapping):
+            error(f"{prefix}[{index}] 必须是对象")
+            continue
+        if not isinstance(item.get("label"), str) or not item.get("label"):
+            error(f"{prefix}[{index}].label 必须是非空字符串")
+        if isinstance(item.get("count"), bool) or not isinstance(item.get("count"), int) or item["count"] < 0:
+            error(f"{prefix}[{index}].count 必须是非负整数")
+        if not _check_number(item.get("ratio"), minimum=0, maximum=1):
+            error(f"{prefix}[{index}].ratio 必须在 [0,1]")
+        if "averageConfidence" in item and not _check_number(
+            item["averageConfidence"],
+            minimum=0,
+            maximum=1,
+        ):
+            error(f"{prefix}[{index}].averageConfidence 必须在 [0,1]")
+
+
 def validate_report(report: Mapping[str, Any]) -> None:
     """按 ReportSchema 做最小自检；不通过抛 ReportValidationError（附全部错误）。"""
     errors: list[str] = []
@@ -331,6 +355,9 @@ def validate_report(report: Mapping[str, Any]) -> None:
             error(f"缺少必填字段 {key}")
     if report.get("schemaVersion") != REPORT_SCHEMA_VERSION:
         error(f"schemaVersion 必须是 {REPORT_SCHEMA_VERSION!r}")
+    media_type = report.get("mediaType")
+    if media_type is not None and media_type not in {"VIDEO", "PHOTO"}:
+        error("mediaType 只能是 VIDEO/PHOTO")
     for key in ("jobId", "videoId"):
         value = report.get(key)
         if not isinstance(value, str) or not value:
@@ -411,6 +438,52 @@ def validate_report(report: Mapping[str, Any]) -> None:
             ):
                 error(f"species[{index}].averageConfidence 必须在 [0,1]")
 
+    photos = report.get("photos")
+    if photos is not None:
+        if not isinstance(photos, list):
+            error("photos 必须是数组")
+        else:
+            for index, item in enumerate(photos):
+                prefix = f"photos[{index}]"
+                if not isinstance(item, Mapping):
+                    error(f"{prefix} 必须是对象")
+                    continue
+                if (
+                    isinstance(item.get("index"), bool)
+                    or not isinstance(item.get("index"), int)
+                    or item["index"] < 0
+                ):
+                    error(f"{prefix}.index 必须是非负整数")
+                if not isinstance(item.get("fileName"), str) or not item.get("fileName"):
+                    error(f"{prefix}.fileName 必须是非空字符串")
+                for key in ("width", "height"):
+                    value = item.get(key)
+                    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                        error(f"{prefix}.{key} 必须是正整数")
+                if (
+                    isinstance(item.get("fishCount"), bool)
+                    or not isinstance(item.get("fishCount"), int)
+                    or item["fishCount"] < 0
+                ):
+                    error(f"{prefix}.fishCount 必须是非负整数")
+                if "averageConfidence" in item and not _check_number(
+                    item["averageConfidence"],
+                    minimum=0,
+                    maximum=1,
+                ):
+                    error(f"{prefix}.averageConfidence 必须在 [0,1]")
+                photo_species = item.get("species")
+                if not isinstance(photo_species, list):
+                    error(f"{prefix}.species 必须是数组")
+                else:
+                    _validate_species_items(photo_species, f"{prefix}.species", error)
+                if "annotatedImageKey" in item and (
+                    not isinstance(item["annotatedImageKey"], str) or not item["annotatedImageKey"]
+                ):
+                    error(f"{prefix}.annotatedImageKey 必须是非空字符串")
+                if "note" in item and not isinstance(item["note"], str):
+                    error(f"{prefix}.note 必须是字符串")
+
     size = report.get("size")
     if not isinstance(size, Mapping):
         error("size 必须是对象")
@@ -485,7 +558,7 @@ def validate_report(report: Mapping[str, Any]) -> None:
             error("artifacts 必须是对象")
         else:
             for key, value in artifacts.items():
-                if key not in {"overlayVideoKey", "framesKey", "resultJsonKey"}:
+                if key not in {"overlayVideoKey", "framesKey", "resultJsonKey", "annotatedPhotosKey"}:
                     error(f"artifacts.{key} 不是 ReportSchema 字段")
                 if not isinstance(value, str) or not value:
                     error(f"artifacts.{key} 必须是非空字符串")

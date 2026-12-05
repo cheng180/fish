@@ -1,12 +1,21 @@
 import { useEffect, useState } from "react";
 import type { AnalysisJob, JobAttempt, Report } from "@fish/contracts";
 import { apiClient } from "../api/client.js";
+import { PhotoGallery } from "./PhotoGallery.js";
 import { ReportView } from "./ReportView.js";
 import { StatusPill } from "./TaskList.js";
 
+/** 照片任务兼容 job.mediaType、parameters.extra.mediaType 与报告的 mediaType/photos。 */
+function isPhotoJob(job: AnalysisJob, report: Report | undefined): boolean {
+  if (job.mediaType === "PHOTO" || report?.mediaType === "PHOTO") return true;
+  if (job.parameters?.extra?.mediaType === "PHOTO") return true;
+  return (report?.photos?.length ?? 0) > 0;
+}
+
 /**
- * 任务详情：状态、进度、attempt 列表、结果视频、报告。
- * 结果视频缺产物时明确提示“尚未生成”，不拿原始视频冒充。
+ * 任务详情：状态、进度、attempt 列表、结果产物、报告。
+ * 视频任务加载带标注结果视频；照片任务改为逐张标注图（PhotoGallery），不拉结果视频。
+ * 结果产物缺产物时明确提示“尚未生成”，不拿原始素材冒充。
  */
 export function TaskDetail({ jobId, onBack }: { jobId: string; onBack: () => void }) {
   const [job, setJob] = useState<AnalysisJob>();
@@ -33,10 +42,14 @@ export function TaskDetail({ jobId, onBack }: { jobId: string; onBack: () => voi
 
         if (fresh.status === "SUCCEEDED") {
           const fetchedReport = await apiClient.getReport(jobId).catch(() => undefined);
-          if (!cancelled) setReport(fetchedReport);
+          if (cancelled) return;
+          setReport(fetchedReport);
 
-          objectUrl = await apiClient.fetchResultVideo(jobId).catch(() => undefined);
-          if (!cancelled) setVideoUrl(objectUrl);
+          // 照片任务的产物是逐张标注图，由 PhotoGallery 另行鉴权加载，不请求结果视频。
+          if (!isPhotoJob(fresh, fetchedReport)) {
+            objectUrl = await apiClient.fetchResultVideo(jobId).catch(() => undefined);
+            if (!cancelled) setVideoUrl(objectUrl);
+          }
         }
       } catch (caught) {
         if (!cancelled) setError(caught instanceof Error ? caught.message : "加载失败");
@@ -51,6 +64,8 @@ export function TaskDetail({ jobId, onBack }: { jobId: string; onBack: () => voi
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [jobId]);
+
+  const isPhoto = job ? isPhotoJob(job, report) : false;
 
   return (
     <section className="panel panel-wide">
@@ -76,10 +91,16 @@ export function TaskDetail({ jobId, onBack }: { jobId: string; onBack: () => voi
           <div className="metric-list">
             <div><span>阶段</span><strong>{job.progressDetail?.stage ?? "—"}</strong></div>
             <div><span>进度</span><strong>{job.progress}%</strong></div>
-            <div><span>帧数</span><strong>{job.progressDetail?.processedFrames ?? "—"} / {job.progressDetail?.totalFrames ?? "—"}</strong></div>
+            <div>
+              <span>{isPhoto ? "照片进度" : "帧数"}</span>
+              <strong>{job.progressDetail?.processedFrames ?? "—"} / {job.progressDetail?.totalFrames ?? "—"}</strong>
+            </div>
             <div><span>模型版本</span><strong>{job.modelVersion}</strong></div>
             <div><span>attempt 次数</span><strong>{job.attemptCount ?? 0}</strong></div>
-            <div><span>视频</span><strong className="mono">{job.videoId}</strong></div>
+            <div>
+              <span>{isPhoto ? "照片批次（资产）" : "视频"}</span>
+              <strong className="mono">{job.videoId}</strong>
+            </div>
             <div><span>创建时间</span><strong>{new Date(job.createdAt).toLocaleString()}</strong></div>
             {job.startedAt && <div><span>开始时间</span><strong>{new Date(job.startedAt).toLocaleString()}</strong></div>}
             {job.finishedAt && <div><span>结束时间</span><strong>{new Date(job.finishedAt).toLocaleString()}</strong></div>}
@@ -114,15 +135,24 @@ export function TaskDetail({ jobId, onBack }: { jobId: string; onBack: () => voi
             </table>
           )}
 
-          <h3 className="section-title">带标注结果视频</h3>
-          {videoUrl ? (
-            <video className="result-video" src={videoUrl} controls playsInline />
+          {isPhoto ? (
+            <>
+              <h3 className="section-title">逐张标注结果</h3>
+              <PhotoGallery jobId={jobId} photos={report?.photos ?? []} />
+            </>
           ) : (
-            <p className="panel-note">
-              {job.status === "SUCCEEDED"
-                ? "结果视频尚未生成：worker 需要产出 results/<jobId>/<attemptId>/overlay.mp4。"
-                : "任务完成后才会生成结果视频。"}
-            </p>
+            <>
+              <h3 className="section-title">带标注结果视频</h3>
+              {videoUrl ? (
+                <video className="result-video" src={videoUrl} controls playsInline />
+              ) : (
+                <p className="panel-note">
+                  {job.status === "SUCCEEDED"
+                    ? "结果视频尚未生成：worker 需要产出 results/<jobId>/<attemptId>/overlay.mp4。"
+                    : "任务完成后才会生成结果视频。"}
+                </p>
+              )}
+            </>
           )}
 
           <h3 className="section-title">报告</h3>

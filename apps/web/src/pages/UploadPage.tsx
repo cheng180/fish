@@ -154,6 +154,12 @@ export function UploadPage() {
               {notice.message}
             </p>
           )}
+          <div className="photo-entry">
+            <Link className="ghost-button compact" to="/photos">
+              照片工作台 →
+            </Link>
+            <span className="muted-text">单张 / 多张照片或 ZIP 可在照片工作台逐张检测。</span>
+          </div>
         </article>
 
         <article className="panel" id="current-task">

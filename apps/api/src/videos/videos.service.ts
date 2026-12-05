@@ -6,6 +6,7 @@ import { extname } from "node:path";
 import { Repository } from "typeorm";
 import type { AuthenticatedUser } from "../auth/auth.types.js";
 import {
+  PHOTO_BATCH_MIME,
   VideoAssetSchema,
   VideoListQuerySchema,
   type VideoAsset,
@@ -34,6 +35,18 @@ export type UploadedFileInfo = {
   mimeType?: string;
   sizeBytes: number;
   absolutePath: string;
+};
+
+/** 照片批次资产的入库信息：manifest 已由 photo-analysis 服务写好，这里只登记。 */
+export type PhotoBatchAssetInput = {
+  /** 批次 id，同时复用为 videos.id，storageKey 也在同一目录下。 */
+  batchId: string;
+  fileName: string;
+  sizeBytes: number;
+  /** 指向 uploads/photo-batches/<batchId>/manifest.json 的相对存储键。 */
+  manifestStorageKey: string;
+  /** 本批上传文件数（多选或 1 个 ZIP 都按文件数算）。 */
+  fileCount: number;
 };
 
 @Injectable()
@@ -128,6 +141,40 @@ export class VideosService {
     });
     await this.videos.insert(video);
     return VideoAssetSchema.parse(toVideoAsset(video));
+  }
+
+  /**
+   * 照片批次入库：文件已由 photo-analysis 模块移动到 batch 目录并写好 manifest，
+   * 这里只登记一条 videos 记录（mimeType 用 PHOTO_BATCH_MIME 标记，storageKey 指向 manifest）。
+   * 状态直接是 PROBED，不写视频时长/分辨率等参数。
+   */
+  async createPhotoBatchAsset(
+    ownerId: string,
+    input: PhotoBatchAssetInput,
+    farmId?: string,
+  ): Promise<VideoAsset> {
+    const resolvedFarmId = await this.resolveFarmId(ownerId, farmId);
+    const batch = this.videos.create({
+      id: input.batchId,
+      ownerId,
+      farmId: resolvedFarmId,
+      fileName: input.fileName,
+      mimeType: PHOTO_BATCH_MIME,
+      sizeBytes: input.sizeBytes,
+      sha256: null,
+      storageKey: input.manifestStorageKey,
+      status: "PROBED",
+      durationMs: null,
+      width: null,
+      height: null,
+      frameRate: null,
+      frameCount: null,
+      codec: null,
+      probedAt: null,
+    });
+    await this.videos.insert(batch);
+    // fileCount 没有单独列（不建新表）：列表接口不带该可选字段，上传响应里补上便于前端展示。
+    return { ...VideoAssetSchema.parse(toVideoAsset(batch)), fileCount: input.fileCount };
   }
 
   /** 视频归属养殖场校验：不存在 404，非本人 403；未指定时 farmId 为空。 */

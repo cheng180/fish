@@ -9,6 +9,7 @@ import { DatabaseModule } from "./database/database.module.js";
 import { FarmsModule } from "./farms/farms.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { ModelVersionsModule } from "./model-versions/model-versions.module.js";
+import { PhotoAnalysisModule } from "./photo-analysis/photo-analysis.module.js";
 import { ReportsModule } from "./reports/reports.module.js";
 import { UsersModule } from "./users/users.module.js";
 import { VideosModule } from "./videos/videos.module.js";
@@ -22,6 +23,7 @@ import { WorkerModule } from "./worker/worker.module.js";
     FarmsModule,
     VideosModule,
     AnalysisJobsModule,
+    PhotoAnalysisModule,
     ReportsModule,
     ModelVersionsModule,
     WorkerModule,
