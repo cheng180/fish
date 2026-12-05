@@ -1,0 +1,51 @@
+run:
+  name: det-005-fishdetm-finetune
+  output_dir: runs/det
+  seed: 0
+task: detect
+model:
+  weights: /root/fish/code/runs/det/det-004-fishdetm-pretrain/weights/best.pt
+  imgsz: 640
+data:
+  root: /root/fish/data/fish-ten-class
+  yaml: data.yaml
+  classes:
+  - tilapia
+  - crucian_carp
+  - common_carp
+  - catfish
+  - mullet
+  - rohu
+  - grass_carp
+  - silver_carp
+  - milkfish
+  - european_perch
+train:
+  epochs: 50
+  batch: 16
+  lr0: 0.01
+  optimizer: SGD
+  cos_lr: true
+  warmup_epochs: 1.0
+  weight_decay: 0.0005
+  amp: true
+  workers: 8
+  device: '0'
+  patience: 0
+  cache: false
+  close_mosaic: 0
+  deterministic: true
+eval:
+  conf: 0.001
+  iou: 0.6
+  split: val
+augment:
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  scale: 0.5
+  fliplr: 0.5
+  flipud: 0.0
+  mosaic: 0.0
+  mixup: 0.0
+  copy_paste: 0.0
