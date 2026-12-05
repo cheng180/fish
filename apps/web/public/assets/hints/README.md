@@ -1,0 +1,18 @@
+# 首页石头引导贴纸素材
+
+本目录的卡通贴纸裁自 [lusion.co](https://lusion.co/) 首页最后一屏的贴纸图集，仅用于本项目的本地学习/演示（非自有授权资产，不作为商业素材再分发）。
+
+- 页面：<https://lusion.co/>
+- 图集来源：<https://lusion.co/assets/textures/tunnels/stickers.png>（1465×1024，保留为 `lusion-stickers-atlas.png`）
+- 图集在页面 bundle 中的用途：`GoalWhiteTunnelStickers`，图集内各贴纸坐标同源可查。
+
+当前裁出的贴纸：
+
+| 文件 | 图集坐标（x,y,w,h） | 用途 |
+|---|---|---|
+| `lusion-eye.png` | 525,3,213,282 | 石头旁的眼睛贴纸 |
+| `lusion-diamond.png` | 945,3,181,249 | 石头旁的钻石贴纸 |
+| `lusion-candy.png` | 734,635,165,382 | 石头旁的糖果/棒棒糖贴纸 |
+| `lusion-skull.png` | 3,3,233,469 | 石头旁的骷髅贴纸 |
+
+裁剪时保留透明通道并裁掉透明边。页面中这些贴纸由 `home-hints.js` 动态围绕两块可点击石头排列；箭头和 CLICK HERE 均为本项目自绘，不属于上述贴纸图集。

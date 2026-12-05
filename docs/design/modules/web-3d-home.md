@@ -32,6 +32,7 @@
 - 烘焙参数：鱼长轴 → 纹理 X、背鳍 → +Y、侧面 → ±Z；厚度方向放大 1.25~1.35，SDF 外扩 0.004（让散点更饱满）。
 - 展品交互代理：`wF.soundControl.mesh`（半径 0.27 的圆柱，位于雕塑中心）已有 `Er` 交互；在其 `onClick` 中累计 3 次后 `window.location.href = "/login"`，只在 entry 场景可见且 `progress>0.6` 时计数。
 - 自转：entry `progress` 在 0.64~0.93 时缓慢旋转（`uRotation -= dt*3e-5`），否则复位 0，保证鱼以侧面进入视野。
+- 石头引导层：pps/web/public/home-hints.js 根据 cube 的投影 bbox 动态定位灰白卡通箭头；贴纸素材来自 lusion.co atlas（pps/web/public/assets/hints/），每块石头 4 张，围绕石头做缓慢角度/半径摆动，位置做了屏幕边距与安全半径约束；CLICK HERE 单行标签随箭头/石头移动。
 
 ## 输入 / 输出
 
