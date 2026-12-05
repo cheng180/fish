@@ -72,7 +72,7 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 首页 `/` 由 `apps/web/vite.config.ts` 的 `serve3dHome()` 直接返回 `apps/web/public/home.html`（不走 React）；`/login`、`/register`、`/tasks` 等仍走 React SPA。3D 资源在 `apps/web/public/assets/`，模型在 `apps/web/public/models/`。
 
 - 首页滚动到最后的展厅时，三个展品（SHARK / CRUCIAN CARP / CATFISH）由 15 万→25 万 GPGPU 粒子和 64³/128³ RGBA8 体积纹理渲染成鱼的散点雕塑；
-- 在展厅里**点击鱼模型 3 次**会先出现大量 3D 鱼向右上角飞过，然后跳转 `/login`；两块可点击介绍石头旁有灰白卡通的 3D 箭头、lusion.co 贴纸（眼睛/钻石/糖果/骷髅）和 CLICK HERE；贴纸与箭头随石头投影动态换位并保持安全间距；
+- 在展厅里**点击鱼模型 3 次**会先出现大量 3D 鱼向右上角飞过，然后跳转 `/login`；两块可点击介绍石头旁使用下载的 Openclipart 灰白 Comic Arrow 贴图 + lusion.co 贴纸（眼睛/钻石/糖果/骷髅） + CLICK HERE；贴纸与箭头随石头投影动态换位并保持安全间距；
 - 首页最底部最后一屏的鱼群已改为 **6 条灰白颗粒鱼**（复用分析等待页的 `/models/fish/fish.glb` 采样点云），从画面左侧/下方游向右上角「进入系统」按钮；点击鱼群颗粒散开后进入登录，不再使用原来的单条实色低模鱼；
 - `/login`、`/register`、`/upload`、`/tasks` 等非首页路由复用**同一套首页 3D 代码**做背景：`SceneBackground` 通过 iframe 加载 `home.html?bg=1`，在雪山机位之间缓慢往返、隐藏导航和最后那屏大鱼，并带首页背景音乐 `music-highq.ogg`（浏览器策略下首次点击/按键后开始播放，音量 0.18）；
 - 体积纹理语义：RGB=外法线（
@@ -219,7 +219,7 @@ pnpm build
 
 `apps/web/public/assets/` 里的 3D 场景、纹理、音频等素材来自第三方站点 igloo.inc 的公开页面，仅用于本项目学习与本地原型对照；这些素材的版权归原站点所有，不应被当作本仓库可再分发的资产，也不代表对原站点做任何授权声明。若要对外发布或商用，需要替换为自有素材。
 
-`apps/web/public/assets/hints/` 里的眼睛/钻石/糖果/骷髅贴纸裁自 [lusion.co](https://lusion.co/) 首页公开的贴纸图集（保留原始 atlas 与来源说明），同样仅用于本地学习/演示；版权归原站点，对外发布或商用需替换为自有或已授权素材。贴纸旁边的灰白箭头、CLICK HERE 标签与动态定位逻辑为本项目自绘/自写。
+`apps/web/public/assets/hints/` 里的眼睛/钻石/糖果/骷髅贴纸裁自 [lusion.co](https://lusion.co/) 首页公开的贴纸图集（保留原始 atlas 与来源说明），同样仅用于本地学习/演示；版权归原站点，对外发布或商用需替换为自有或已授权素材。箭头使用 Openclipart 的 Comic Arrow（CC0，已重新着色为灰白）贴图，不是本项目自绘；CLICK HERE 标签与动态定位逻辑为本项目自写。
 
 `apps/web/public/spine/`（约 30MB）是 `https://activetheory.net/` 公开页面的本地镜像 + Fish Vision 改造（`records-bridge.js`、改过的 `index.html`/shader 常量、补抓的场景贴图），按用户要求用于「记录脊柱」功能页的对照与本地原型。镜像中**不包含**原站 preview/reel/music 视频；原站字体、着色器、贴图同样仅本地学习对照，版权归原站点，不构成再分发授权，对外发布前需替换为自有素材。我们新增的是 bridge 数据注入逻辑、雪山色系覆盖层、页面文案与我们自己的 overlay 视频（来自本项目分析任务）。
 

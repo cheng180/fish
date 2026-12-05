@@ -1,7 +1,7 @@
 /**
  * 首页两块可点击介绍石头的引导层：
  *
- * - 箭头保持 3D 网格，但改成灰白卡通色（去掉原来的深绿/青色）；
+ * - 箭头使用从 Openclipart 下载的 Comic Arrow 素材（CC0），重新着色为灰白，不是本项目自绘；
  * - 从 lusion.co 的贴纸素材里裁出眼睛、钻石、糖果、骷髅等卡通图案，
  *   围绕石头缓慢换位/漂浮，始终留出安全间距，不碰石头；
  * - 箭头末端始终指向石头，CLICK HERE 标签跟着石头/箭头动态移动；
@@ -79,45 +79,44 @@ if (!params.has("bg")) {
   rim.position.set(-400, 220, 300);
   scene.add(rim);
 
-  /** 卡通箭头：圆角胶囊杆 + 厚三角头 + 深色描边，整体灰白（无绿色）。 */
-  function createArrow() {
-    const group = new THREE.Group();
-    // 纯色平涂 + 深色描边，更接近卡通贴纸箭头；不用绿色/青色。
-    const material = new THREE.MeshBasicMaterial({ color: 0xe9f0f6 });
-    const outline = new THREE.LineBasicMaterial({
-      color: 0x455463,
+  // 箭头资源来自 Openclipart「Arrow set (Comic)」的单个右向箭头（CC0），
+  // 已下载并重新着色为灰白；不是本项目自绘。来源见 assets/hints/README.md。
+  // PNG 的宽高比约 864:600，箭头尖端位于图片右侧约 95% 处。
+  const ARROW_URL = "/assets/hints/comic-arrow-grey.png";
+  const ARROW_ASPECT = 600 / 864;
+  const ARROW_TIP_FROM_CENTER = 0.45;
+  let arrowTextureReady = false;
+  const arrowTexture = new THREE.TextureLoader().load(
+    ARROW_URL,
+    (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.minFilter = THREE.LinearFilter;
+      arrowTextureReady = true;
+    },
+    undefined,
+    () => {
+      console.warn("[fish-hints] 卡通箭头加载失败：", ARROW_URL);
+    },
+  );
+
+  /** 用下载的卡通箭头贴图做屏幕空间 Plane；箭头默认指向 +X。 */
+  function createArrowPlane() {
+    const material = new THREE.MeshBasicMaterial({
+      map: arrowTexture,
       transparent: true,
-      opacity: 0.92,
+      depthTest: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
     });
-
-    const shaftGeometry = new THREE.CapsuleGeometry(13, 82, 6, 12);
-    shaftGeometry.rotateZ(-Math.PI / 2);
-    const shaft = new THREE.Mesh(shaftGeometry, material);
-    shaft.position.set(-16, 0, 0);
-    group.add(shaft);
-
-    const headGeometry = new THREE.ConeGeometry(29, 48, 4);
-    headGeometry.rotateZ(-Math.PI / 2);
-    const head = new THREE.Mesh(headGeometry, material);
-    head.position.set(96, 0, 0);
-    group.add(head);
-
-    const shaftOutline = new THREE.LineSegments(new THREE.EdgesGeometry(shaftGeometry), outline);
-    shaftOutline.position.copy(shaft.position);
-    group.add(shaftOutline);
-    const headOutline = new THREE.LineSegments(new THREE.EdgesGeometry(headGeometry), outline);
-    headOutline.position.copy(head.position);
-    group.add(headOutline);
-
-    // 局部顶点 x=120 是箭头尖端；旋转/定位时以它为准。
-    group.userData.tipLocalX = 120;
-    group.userData.length = 240;
-    return group;
+    const arrow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
+    arrow.visible = false;
+    arrow.position.z = -2;
+    return arrow;
   }
 
   const clusters = [0, 1].map((index) => {
-    const arrow = createArrow();
-    arrow.visible = false;
+    const arrow = createArrowPlane();
     scene.add(arrow);
 
     const label = document.createElement("div");
@@ -302,27 +301,27 @@ if (!params.has("bg")) {
     const spaceLeft = metrics.x - metrics.radius;
     const spaceRight = W - metrics.x - metrics.radius;
     const side = spaceLeft >= spaceRight ? -1 : 1;
-    const scale = clamp(radius / 170, 0.78, 1.35);
     const gap = 24;
-    const tipLocal = 120 * scale;
     // cube 的投影 bbox 比可见表面略大，箭头按可见半径的 0.7 倍靠近，尖端停在石头边缘外。
     const arrowAnchor = Math.min(radius * 0.7, Math.min(metrics.width, metrics.height) * 0.3);
+    const arrowWidth = clamp(radius * 1.05, 180, 340);
+    const arrowHeight = arrowWidth * ARROW_ASPECT;
+    const tipOffset = arrowWidth * ARROW_TIP_FROM_CENTER;
     const bob = Math.sin(time * 1.9 + cluster.phase) * 7;
+    const arrowY = clamp(metrics.y + Math.sin(time * 1.4 + cluster.phase) * 8, 80, H - 80);
+    const tipX = side < 0 ? metrics.x - arrowAnchor - gap : metrics.x + arrowAnchor + gap;
+    const arrowX = side < 0 ? tipX - tipOffset : tipX + tipOffset;
 
     const arrow = cluster.arrow;
-    arrow.visible = true;
-    arrow.scale.setScalar(scale);
-    arrow.rotation.set(0, 0, side < 0 ? 0 : Math.PI);
-    const arrowX =
-      side < 0
-        ? metrics.x - arrowAnchor - gap - tipLocal
-        : metrics.x + arrowAnchor + gap + tipLocal;
-    const arrowY = clamp(metrics.y + Math.sin(time * 1.4 + cluster.phase) * 8, 80, H - 80);
-    arrow.position.set(arrowX, arrowY, 0);
+    arrow.visible = arrowTextureReady;
+    arrow.scale.set(arrowWidth, arrowHeight, 1);
+    // 下载的贴图默认指向 +X；右侧箭头整体旋转 180°，让尖端仍指向石头。
+    arrow.rotation.z = side < 0 ? 0 : Math.PI;
+    arrow.position.set(arrowX, arrowY, -2);
 
     // CLICK HERE 一行，跟着箭头外侧移动；始终在屏幕内。
-    const labelX = clamp(arrowX + side * 38, 96, W - 96);
-    const labelY = clamp(arrowY - 66 + bob * 0.35, 30, H - 30);
+    const labelX = clamp(arrowX + side * arrowWidth * 0.34, 96, W - 96);
+    const labelY = clamp(arrowY - arrowHeight * 0.58 - 8, 30, H - 30);
     cluster.label.style.left = labelX + "px";
     cluster.label.style.top = labelY + "px";
     cluster.label.classList.add("is-visible");
@@ -337,7 +336,7 @@ if (!params.has("bg")) {
     ];
     const stickerSize = clamp(64 + radius * 0.04, 64, 84);
     const used = [];
-    const arrowRect = { x: arrowX, y: arrowY, halfW: 145 * scale, halfH: 48 * scale };
+    const arrowRect = { x: arrowX, y: arrowY, halfW: arrowWidth * 0.5, halfH: arrowHeight * 0.5 };
     for (let index = 0; index < cluster.sprites.length; index += 1) {
       const item = cluster.sprites[index];
       const halfW = stickerSize * 0.55;
