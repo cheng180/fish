@@ -26,7 +26,7 @@ if (!params.has("bg")) {
     pointerEvents: "none",
     opacity: "0",
     transition: "opacity 220ms ease",
-    background: "transparent",
+    background: "radial-gradient(circle at 32% 18%, #f4f8fb 0%, #e4ebf2 38%, #c6d4e1 100%)",
   });
   document.body.appendChild(canvas);
 
@@ -301,7 +301,7 @@ if (!params.has("bg")) {
       const nx = normals[i * 3], ny = normals[i * 3 + 1], nz = normals[i * 3 + 2];
       const diffuse = Math.abs(nx * lightDir.x + ny * lightDir.y + nz * lightDir.z);
       // 灰白颗粒；贴图本身是白色，顶点色给明暗和一点随机灰度。
-      const shade = 0.56 + diffuse * 0.35 + Math.random() * 0.12;
+      const shade = 0.42 + diffuse * 0.42 + Math.random() * 0.12;
       colors[i * 3] = shade;
       colors[i * 3 + 1] = shade;
       colors[i * 3 + 2] = shade;
@@ -342,8 +342,14 @@ if (!params.has("bg")) {
     if (running || done) return;
     running = true;
     startedAt = performance.now();
+    // 这个层是完整过渡画面：不透明雪山色背景 + 鱼形粒子。
+    // 不透明后不会和展厅本身的体积云混在一起，能看到清晰的颗粒鱼散开。
     canvas.style.opacity = "1";
-    material.opacity = 0.92;
+    const nav = document.getElementById("fish-entry-nav");
+    if (nav) nav.style.visibility = "hidden";
+    const about = document.getElementById("fish-about");
+    if (about) about.style.visibility = "hidden";
+    material.opacity = 0.94;
     const url = detail && detail.url ? detail.url : "/login";
     window.setTimeout(() => {
       if (done) return;
