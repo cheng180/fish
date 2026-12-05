@@ -176,13 +176,6 @@
     "#fv-actions{pointer-events:auto;display:flex;gap:10px;margin-top:16px;}",
     "#fv-actions a{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;font-size:12px;letter-spacing:.12em;color:#21405a;text-decoration:none;background:rgba(255,255,255,.72);border:1px solid rgba(120,152,180,.34);backdrop-filter:blur(10px);box-shadow:0 6px 22px rgba(96,124,150,.16);transition:background .2s ease,border-color .2s ease;}",
     "#fv-actions a:hover{background:rgba(255,255,255,.94);border-color:rgba(90,130,164,.5);}",
-    "#fv-nav{position:fixed;right:clamp(14px,2.4vw,40px);top:clamp(14px,3.4vh,38px);z-index:35;display:flex;align-items:center;gap:14px;padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.74);border:1px solid rgba(120,152,180,.34);box-shadow:0 10px 40px rgba(96,124,150,.2);backdrop-filter:blur(12px);font-size:12px;letter-spacing:.2em;color:#24445e;white-space:nowrap;}",
-    "#fv-nav b{font-weight:700;color:#163248;letter-spacing:.26em;font-size:11px;}",
-    "#fv-nav a{color:#2f5a78;text-decoration:none;pointer-events:auto;}",
-    "#fv-nav a:hover{color:#fff;}",
-    "#fv-cover{display:none;}",
-    "#fv-cover b{font-weight:700;letter-spacing:.26em;font-size:11px;color:#183347;}",
-    "#fv-cover span{letter-spacing:.22em;font-size:10px;color:rgba(40,74,100,.72);margin-left:10px;}",
     "#fv-info{position:fixed;left:clamp(18px,3vw,56px);bottom:clamp(18px,4vh,44px);z-index:32;width:min(252px,46vw);padding:16px 18px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(226,237,246,.78));border:1px solid rgba(120,152,180,.3);backdrop-filter:blur(12px);box-shadow:0 18px 50px rgba(96,124,150,.22);color:#1f3a4e;}",
     "#fv-info .fv-tag{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:rgba(46,76,100,.62);}",
     "#fv-info .fv-count{margin:8px 0 4px;font-size:22px;font-weight:600;letter-spacing:.08em;}",
@@ -197,7 +190,7 @@
     "#fv-status .fv-error{max-width:min(560px,80vw);text-align:center;line-height:1.8;color:#9c3a3a;letter-spacing:.04em;display:none;}",
     "#fv-status.is-error .fv-error{display:block;}",
     "#fv-status button{margin-top:6px;padding:9px 18px;border-radius:999px;border:1px solid rgba(90,130,164,.4);background:rgba(255,255,255,.7);color:#1e3a4f;font-size:12px;letter-spacing:.14em;cursor:pointer;}",
-    "@media (max-width:820px){#fv-head{left:16px;top:92px;max-width:calc(100vw - 32px);}#fv-head h1{font-size:22px;}#fv-head p{font-size:12px;}#fv-info{display:none;}#fv-nav{display:none;}#fv-cover{display:flex;align-items:center;justify-content:center;position:fixed;top:16px;right:12px;width:min(256px,74vw);height:54px;border-radius:999px;background:rgba(11,22,35,.82);border:1px solid rgba(190,216,240,.22);backdrop-filter:blur(10px);z-index:35;}#fv-actions a{padding:8px 12px;font-size:11px;}}"
+    "@media (max-width:820px){#fv-head{left:16px;top:92px;max-width:calc(100vw - 32px);}#fv-head h1{font-size:22px;}#fv-head p{font-size:12px;}#fv-info{display:none;}#fv-actions a{padding:8px 12px;font-size:11px;}}"
   ];
   const SPINE_THEME_CSS = THEME_RULES.join("\n");
   function injectTheme(doc = document) {
@@ -367,7 +360,7 @@
     document.body.appendChild(atmo);
     const ui = document.createElement("div");
     ui.id = "fv-ui";
-    ui.innerHTML = '<header id="fv-head"><div class="fv-eyebrow">Fish Vision · Record Spine</div><h1>记录脊柱</h1><p>滚动穿行分析记录脊柱 · 每一块屏幕都是已分析视频<br/>点击屏幕可打开对应任务详情</p><div id="fv-actions"><a href="/tasks" target="_top" rel="noopener">返回工作台</a><a href="/" target="_top" rel="noopener">返回首页</a></div></header><div id="fv-nav"><b>FISH VISION</b><span>SPINE</span><a href="/records" target="_top" rel="noopener">全屏</a></div><aside id="fv-info"><div class="fv-tag">Analysis Archive</div><div class="fv-count" id="fv-count">…</div><div class="fv-hint">滚动脊柱查看全部记录<br/>点击屏幕进入任务详情</div></aside><div id="fv-cover" aria-hidden="true"><b>FISH VISION</b><span>SPINE</span></div>';
+    ui.innerHTML = '<header id="fv-head"><div class="fv-eyebrow">Fish Vision · Record Spine</div><h1>记录脊柱</h1><p>滚动穿行分析记录脊柱 · 每一块屏幕都是已分析视频<br/>点击屏幕可打开对应任务详情</p><div id="fv-actions"><a href="/tasks" target="_top" rel="noopener">返回工作台</a><a href="/" target="_top" rel="noopener">返回首页</a></div></header><aside id="fv-info"><div class="fv-tag">Analysis Archive</div><div class="fv-count" id="fv-count">…</div><div class="fv-hint">滚动脊柱查看全部记录<br/>点击屏幕进入任务详情</div></aside>';
     document.body.appendChild(ui);
     const status = document.createElement("div");
     status.id = "fv-status";

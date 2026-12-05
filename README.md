@@ -109,7 +109,7 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 ### 分析等待页与记录脊柱（V2.1）
 
 - **分析等待页 `/analysis/:jobId`**：上传视频提交任务后自动跳转；暗色全屏界面里一群 3D 低模鱼在首页同款雪山背景前游动，深色进度条直接绑定任务真实 `progress` 与 `stage`（领取任务 → 探测视频 → 加载模型 → 逐帧检测 → 叠加渲染 → 生成报告），下方显示已处理帧数与耗时；完成后展示平均单帧鱼数、抽帧数、主要鱼种、不确定检测数，并给出「查看完整报告 / 打开记录脊柱 / 继续上传」；失败/取消也有对应状态与回退入口。
-- **记录脊柱 `/records`**：按 web-craft-skill 流程把 activetheory.net 的 Work/脊柱界面**镜像到本地后直接改造**（`apps/web/public/spine/`，iframe 加载；不复制原站 preview/reel/music 视频）：`records-bridge.js` 读取我们的 `/api/v1/reports` 与 result-video blob，替换屏内文案（视频/养殖场/指标），保留原站螺旋、相机、脊柱和滚动逻辑；点击屏幕打开对应任务报告；整体叠加雪山冷蓝白色系，脊柱/屏幕保留原材质颜色。镜像/第三方素材仅本地学习对照，详见文末「第三方参考素材说明」。注入脚本 `records-bridge.js` 的源码是 `apps/web/src/spine/**` 的 TypeScript，用 `pnpm --filter @fish/web build:spine` 生成单文件 IIFE 产物；镜像自带的 `app.*.js`/shader 是第三方压缩产物，保持原 JS 不动。
+- **记录脊柱 `/records`**：按 web-craft-skill 流程把 activetheory.net 的 Work/脊柱界面**镜像到本地后直接改造**（`apps/web/public/spine/`，iframe 加载；不复制原站 preview/reel/music 视频）：`records-bridge.js` 读取我们的 `/api/v1/reports` 与 result-video blob，替换屏内文案（视频/养殖场/指标），保留原站螺旋、相机、脊柱和滚动逻辑；点击屏幕打开对应任务报告；整体叠加雪山冷蓝白色系，脊柱/屏幕保留原材质颜色；右上角保留原站自己的导航，右侧原生滚动条即进度条，不再有自定义胶囊。镜像/第三方素材仅本地学习对照，详见文末「第三方参考素材说明」。注入脚本 `records-bridge.js` 的源码是 `apps/web/src/spine/**` 的 TypeScript，用 `pnpm --filter @fish/web build:spine` 生成单文件 IIFE 产物；镜像自带的 `app.*.js`/shader 是第三方压缩产物，保持原 JS 不动。
 - 设计说明：`docs/design/modules/analysis-records-page.md`；分析页鱼模型在 `apps/web/public/models/fish/*.glb`，用 `glb.ts` 直接解析、`FishSwimCanvas` 渲染。
 
 ### 本地跑通一次真实分析（Python worker）
