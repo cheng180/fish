@@ -469,6 +469,34 @@
   margin: 0 0 -6px;
 }
 
+/* ---------- 场景就绪：上传页卡片入场 + 微浮动 ----------
+ * 3D 背景就绪（html.scene-bg-ready）后卡片才入场，避免“背景还没出来、卡片先静止”的割裂感。
+ * 关键帧 scene-card-enter / scene-card-float 与登录卡片共用，定义在 auth.css；
+ * 两列卡片用 animation-delay 轻微错峰（入场 90/180ms）。
+ * 只动 transform / opacity，不影响表单布局与点击；reduced-motion 下整段跳过。
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.scene-bg-ready) .workspace-grid .panel {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+
+  html.scene-bg-ready .workspace-grid .panel {
+    animation:
+      scene-card-enter 760ms cubic-bezier(0.22, 0.92, 0.3, 1) both,
+      scene-card-float 7.5s ease-in-out 1s infinite;
+    will-change: transform;
+  }
+
+  html.scene-bg-ready .workspace-grid .panel:nth-child(2) {
+    animation-delay: 90ms, 1.15s;
+  }
+
+  html.scene-bg-ready .workspace-grid .panel:nth-child(3) {
+    animation-delay: 180ms, 1.3s;
+  }
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 900px) {
   .form-grid,
