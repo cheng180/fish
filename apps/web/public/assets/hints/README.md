@@ -16,3 +16,11 @@
 | `lusion-skull.png` | 3,3,233,469 | 石头旁的骷髅贴纸 |
 
 裁剪时保留透明通道并裁掉透明边。页面中这些贴纸由 `home-hints.js` 动态围绕两块可点击石头排列；箭头和 CLICK HERE 均为本项目自绘，不属于上述贴纸图集。
+## 箭头资源
+
+- 来源：Openclipart「Arrow set (Comic)」中的单个右向箭头，作者 mystica，CC0 / Public Domain。
+- 原文件：<https://openclipart.org/download/15195/mystica-Arrow-set-Comic.svg>
+- 本目录保留：
+  - `openclipart-comic-arrow-original.svg`：下载原文件；
+  - `comic-arrow-grey.svg` / `comic-arrow-grey.png`：只把原来的蓝色/灰色填充改为灰白/冷灰（`#e9f0f6` / `#8595a5`），轮廓和形状不变，再光栅化为透明 PNG。
+- 页面中由 `home-hints.js` 作为贴图使用，不是本项目自己画的箭头；箭头根据石头投影动态翻转/定位。
