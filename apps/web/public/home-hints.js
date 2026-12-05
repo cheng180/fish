@@ -20,33 +20,46 @@ if (!params.has("bg")) {
     { key: "candy", url: "/assets/hints/lusion-candy.png", aspect: 382 / 165 },
     { key: "skull", url: "/assets/hints/lusion-skull.png", aspect: 469 / 233 },
   ];
+  // 两块石头各自只取一种“糖”：第一块钻石糖，第二块棒棒糖。
+  const STICKER_SETS = [
+    new Set(["eye", "diamond", "skull"]),
+    new Set(["eye", "candy", "skull"]),
+  ];
 
   const style = document.createElement("style");
   style.textContent = `
+    @font-face {
+      font-family: "Luckiest Guy";
+      src: url("/assets/fonts/luckiest-guy-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
     .fish-hint-label {
       position: fixed;
       z-index: 11;
       pointer-events: none;
       transform: translate(-50%, -50%);
-      padding: 8px 18px;
-      border-radius: 999px;
-      border: 2px solid rgba(57, 70, 83, .72);
-      background: rgba(249, 252, 255, .94);
-      color: #334251;
-      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: .09em;
+      padding: 10px 24px 8px;
+      border-radius: 18px;
+      border: 3px solid rgba(57, 70, 83, .82);
+      background: rgba(249, 252, 255, .96);
+      color: #2f3d4b;
+      font-family: "Luckiest Guy", "Trebuchet MS", sans-serif;
+      font-size: clamp(22px, 2.2vw, 31px);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: .055em;
       text-transform: uppercase;
       white-space: nowrap;
       text-shadow: 0 1px 0 rgba(255, 255, 255, .9);
-      box-shadow: 0 7px 0 rgba(57, 70, 83, .16), 0 10px 24px rgba(36, 52, 68, .18);
+      box-shadow: 0 7px 0 rgba(57, 70, 83, .17), 0 12px 28px rgba(36, 52, 68, .2);
       opacity: 0;
       transition: opacity 220ms ease;
     }
     .fish-hint-label.is-visible { opacity: 1; }
     @media (max-width: 720px) {
-      .fish-hint-label { font-size: 13px; padding: 7px 12px; }
+      .fish-hint-label { font-size: 14px; padding: 7px 14px 6px; border-width: 2px; }
     }
   `;
   (document.head || document.documentElement).appendChild(style);
@@ -147,6 +160,8 @@ if (!params.has("bg")) {
     for (const cluster of clusters) {
       for (let slot = 0; slot < STICKER_DEFS.length; slot += 1) {
         const stickerDef = STICKER_DEFS[slot];
+        const allowed = STICKER_SETS[cluster.index];
+        if (allowed && !allowed.has(stickerDef.key)) continue;
         const map = stickerTextures.get(stickerDef.key);
         if (!map) continue;
         if (cluster.sprites.some((item) => item.key === stickerDef.key)) continue;
@@ -255,7 +270,7 @@ if (!params.has("bg")) {
    * 在石头周围找一个既在屏幕内、又保持安全间距的贴纸位置：
    * 先试基础角度，放不下就从近到远旋转搜索，避免因为石头靠近屏幕边缘就把贴纸全藏掉。
    */
-  function findStickerPosition(metrics, orbit, baseAngle, halfW, halfH, used, avoidRect) {
+  function findStickerPosition(metrics, orbit, baseAngle, halfW, halfH, used, avoidRects) {
     const candidates = [];
     for (let step = 0; step <= 18; step += 1) {
       if (step === 0) candidates.push(0);
@@ -267,12 +282,18 @@ if (!params.has("bg")) {
       const y = metrics.y + Math.sin(angle) * orbit;
       if (x - halfW <= 8 || x + halfW >= innerWidth - 8) continue;
       if (y - halfH <= 8 || y + halfH >= innerHeight - 8) continue;
-      // 贴纸不要压到箭头/CLICK HERE 区域，保持引导层干净。
-      if (
-        avoidRect &&
-        Math.abs(x - avoidRect.x) < avoidRect.halfW + halfW &&
-        Math.abs(y - avoidRect.y) < avoidRect.halfH + halfH
-      ) continue;
+      // 贴纸不要压到箭头 / CLICK HERE 区域，保持引导层干净。
+      let blockedByOverlay = false;
+      for (const avoidRect of avoidRects ?? []) {
+        if (
+          Math.abs(x - avoidRect.x) < avoidRect.halfW + halfW &&
+          Math.abs(y - avoidRect.y) < avoidRect.halfH + halfH
+        ) {
+          blockedByOverlay = true;
+          break;
+        }
+      }
+      if (blockedByOverlay) continue;
       let collides = false;
       for (const point of used) {
         if (Math.hypot(point.x - x, point.y - y) < Math.min(halfW, halfH) * 1.5) {
@@ -320,23 +341,23 @@ if (!params.has("bg")) {
     arrow.position.set(arrowX, arrowY, -2);
 
     // CLICK HERE 一行，跟着箭头外侧移动；始终在屏幕内。
-    const labelX = clamp(arrowX + side * arrowWidth * 0.34, 96, W - 96);
-    const labelY = clamp(arrowY - arrowHeight * 0.58 - 8, 30, H - 30);
+    const labelX = clamp(arrowX + side * arrowWidth * 0.34, 150, W - 150);
+    const labelY = clamp(arrowY - arrowHeight * 0.58 - 14, 36, H - 36);
     cluster.label.style.left = labelX + "px";
     cluster.label.style.top = labelY + "px";
     cluster.label.classList.add("is-visible");
 
     // 贴纸围绕石头慢慢换位置：角度有基础分布 + 轻微摆动，半径随石头投影尺寸变化。
     const arrowAngle = side < 0 ? Math.PI : 0;
-    const baseAngles = [
-      arrowAngle + 0.72,
-      arrowAngle + 1.92,
-      arrowAngle - 0.72,
-      arrowAngle - 1.92,
-    ];
+    const stickerCount = Math.max(1, cluster.sprites.length);
+    const baseAngles = Array.from(
+      { length: stickerCount },
+      (_, slot) => arrowAngle + (slot - (stickerCount - 1) / 2) * (Math.PI * 1.15),
+    );
     const stickerSize = clamp(64 + radius * 0.04, 64, 84);
     const used = [];
     const arrowRect = { x: arrowX, y: arrowY, halfW: arrowWidth * 0.5, halfH: arrowHeight * 0.5 };
+    const labelRect = { x: labelX, y: labelY, halfW: 170, halfH: 38 };
     for (let index = 0; index < cluster.sprites.length; index += 1) {
       const item = cluster.sprites[index];
       const halfW = stickerSize * 0.55;
@@ -347,9 +368,9 @@ if (!params.has("bg")) {
         22 +
         Math.sin(time * 0.55 + cluster.phase + item.slot * 0.7) * 6;
       const baseAngle =
-        baseAngles[item.slot % baseAngles.length] +
+        baseAngles[index % baseAngles.length] +
         Math.sin(time * 0.32 + cluster.phase + item.slot) * 0.12;
-      const position = findStickerPosition(metrics, orbit, baseAngle, halfW, halfH, used, arrowRect);
+      const position = findStickerPosition(metrics, orbit, baseAngle, halfW, halfH, used, [arrowRect, labelRect]);
       const sprite = item.sprite;
       sprite.visible = Boolean(position);
       if (!position) continue;
@@ -393,7 +414,12 @@ if (!params.has("bg")) {
       const cluster = clusters[index];
       const cube = cubeScene && cubeScene.cubes ? cubeScene.cubes[index] : null;
       const metrics = sceneVisible && cube ? projectCubeMetrics(cube, cameraRef) : null;
-      layoutCluster(cluster, metrics, time);
+      try {
+        layoutCluster(cluster, metrics, time);
+      } catch (error) {
+        window.__fishHintsError = String(error && error.stack ? error.stack : error);
+        console.error("[fish-hints] layout failed:", error);
+      }
     }
     if (!sceneVisible) {
       window.__fishHints = window.__fishHints || { cubes: [] };
