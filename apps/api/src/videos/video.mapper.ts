@@ -1,4 +1,4 @@
-import type { VideoAsset, VideoMetadata } from "@fish/contracts";
+import { PHOTO_BATCH_MIME, type VideoAsset, type VideoMetadata } from "@fish/contracts";
 import type { VideoEntity } from "./video.entity.js";
 
 export function toVideoAsset(entity: VideoEntity): VideoAsset {
@@ -11,6 +11,10 @@ export function toVideoAsset(entity: VideoEntity): VideoAsset {
   if (entity.codec !== null) metadata.codec = entity.codec;
   if (entity.probedAt !== null) metadata.probedAt = entity.probedAt.toISOString();
 
+  // 照片批次复用 videos 表，用 MIME 区分媒体类型；旧视频数据没有该字段，按 VIDEO 处理。
+  const mediaType: VideoAsset["mediaType"] =
+    entity.mimeType === PHOTO_BATCH_MIME ? "PHOTO" : "VIDEO";
+
   return {
     id: entity.id,
     ownerId: entity.ownerId,
@@ -19,6 +23,7 @@ export function toVideoAsset(entity: VideoEntity): VideoAsset {
     status: entity.status,
     createdAt: entity.createdAt.toISOString(),
     updatedAt: entity.updatedAt.toISOString(),
+    mediaType,
     ...(entity.mimeType ? { mimeType: entity.mimeType } : {}),
     ...(entity.sha256 ? { sha256: entity.sha256 } : {}),
     ...(entity.farmId ? { farmId: entity.farmId } : {}),

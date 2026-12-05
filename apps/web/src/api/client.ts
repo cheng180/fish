@@ -14,6 +14,7 @@ import type {
   FarmSummary,
   FarmUpdateRequest,
   JobAttempt,
+  PhotoAnalysisResponse,
   Report,
   ReportListPage,
   UserPage,
@@ -160,6 +161,18 @@ export const apiClient = {
   listVideos: (page = 1, pageSize = 20, status?: string, farmId?: string) =>
     request<VideoPage>(`/videos${queryString({ page, pageSize, status, farmId })}`),
   getVideo: (id: string) => request<VideoAsset>(`/videos/${id}`),
+
+  // ---------------------------------------------------------------- 照片分析
+  /** 多选图片或 ZIP 一次提交，后端返回照片批次资产与排队中的分析任务。 */
+  uploadPhotoAnalysis: (files: File[], farmId?: string) => {
+    const formData = new FormData();
+    for (const file of files) formData.append("files", file);
+    if (farmId) formData.append("farmId", farmId);
+    return request<PhotoAnalysisResponse>("/photo-analysis", { method: "POST", body: formData });
+  },
+  /** 照片任务的标注图要带 Bearer，先换 blob URL 再交给 <img>；name 为纯文件名。 */
+  fetchResultPhoto: (jobId: string, name: string) =>
+    fetchBlobUrl(`/analysis-jobs/${jobId}/result-photo/${encodeURIComponent(name)}`),
 
   // ---------------------------------------------------------------- 分析任务
   createAnalysisJob: (input: AnalysisJobCreateRequest) =>

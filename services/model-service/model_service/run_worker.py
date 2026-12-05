@@ -35,7 +35,16 @@ from .ffmpeg import (
 )
 from .inference import InferenceError, ModelLoadError, YoloOnnxDetector
 from .labels import CLASSES
-from .pipeline import JobSpec, process_job
+from .photo_pipeline import (
+    ImageDecodeError,
+    PhotoFile,
+    PhotoInputError,
+    PhotoJobSpec,
+    PhotoPipelineError,
+    PhotoPipelineOutput,
+    process_photo_job,
+)
+from .pipeline import JobSpec, PipelineOutput, process_job
 from .report import ReportValidationError
 
 LOGGER = logging.getLogger("model_service.worker")
@@ -145,6 +154,12 @@ def classify_error(exc: BaseException) -> str:
         return "VIDEO_MISSING"
     if isinstance(exc, (VideoProbeError, FrameDecodeError)):
         return "DECODE_FAILED"
+    if isinstance(exc, PhotoInputError):
+        return "PHOTO_INPUT_FAILED"
+    if isinstance(exc, ImageDecodeError):
+        return "IMAGE_DECODE_FAILED"
+    if isinstance(exc, PhotoPipelineError):
+        return "PHOTO_INPUT_FAILED"
     if isinstance(exc, ModelLoadError):
         return "MODEL_LOAD_FAILED"
     if isinstance(exc, InferenceError):
@@ -168,22 +183,188 @@ def _job_local_path(settings: Settings, job: dict[str, Any]) -> Path:
     return settings.storage_path(str(storage_key))
 
 
+PHOTO_MEDIA_TYPE = "PHOTO"
+
+
+def resolve_media_type(job: dict[str, Any], parameters: dict[str, Any] | None = None) -> str:
+    """判断任务媒体类型：payload 顶层 ``mediaType`` 优先，其次 ``parameters.extra.mediaType``。"""
+    raw = job.get("mediaType")
+    if not raw and isinstance(parameters, dict):
+        extra = parameters.get("extra")
+        if isinstance(extra, dict):
+            raw = extra.get("mediaType")
+    if isinstance(raw, str) and raw.strip().upper() == PHOTO_MEDIA_TYPE:
+        return PHOTO_MEDIA_TYPE
+    return "VIDEO"
+
+
+def _photo_files_from_payload(settings: Settings, job: dict[str, Any]) -> list[PhotoFile]:
+    """把 payload ``photos[]`` 的 storageKey 映射为本地路径（照片任务专用）。"""
+    raw_photos = job.get("photos")
+    if not isinstance(raw_photos, list) or not raw_photos:
+        raise PhotoInputError("照片任务 payload 缺少 photos 列表（至少需要 1 个图片或 ZIP）")
+    photos: list[PhotoFile] = []
+    for index, item in enumerate(raw_photos):
+        if not isinstance(item, dict):
+            raise PhotoInputError(f"photos[{index}] 必须是对象")
+        storage_key = item.get("storageKey")
+        if not isinstance(storage_key, str) or not storage_key:
+            raise PhotoInputError(f"photos[{index}] 缺少 storageKey")
+        try:
+            path = settings.storage_path(storage_key)
+        except ConfigError as exc:
+            raise PhotoInputError(f"photos[{index}] storageKey 非法：{exc}") from exc
+        file_name = item.get("fileName")
+        size_bytes = item.get("sizeBytes")
+        photos.append(
+            PhotoFile(
+                file_name=str(file_name) if file_name else path.name,
+                path=path,
+                storage_key=storage_key,
+                mime_type=str(item["mimeType"]) if item.get("mimeType") else None,
+                size_bytes=int(size_bytes) if isinstance(size_bytes, (int, float)) else None,
+            ),
+        )
+    return photos
+
+
+def _run_video_task(
+    client: WorkerClient,
+    settings: Settings,
+    detector: YoloOnnxDetector,
+    job: dict[str, Any],
+    *,
+    reporter: ProgressReporter,
+    job_id: str,
+    attempt_id: str,
+    model_version: str,
+    parameters: dict[str, Any],
+    extra_limitations: list[str],
+) -> tuple[PipelineOutput, JobSpec]:
+    """视频任务分支（行为与照片功能加入前保持一致）。"""
+    video = job.get("video") or {}
+    # 本地路径映射也在 try 内：storageKey 非法/文件缺失同样要提交 FAILED。
+    local_path = _job_local_path(settings, job)
+    result_dir = settings.results_dir / job_id / attempt_id
+    artifact_prefix = f"results/{job_id}/{attempt_id}"
+    spec = JobSpec(
+        job_id=job_id,
+        video_id=str(video.get("videoId") or ""),
+        attempt_id=attempt_id,
+        file_name=str(video.get("fileName") or local_path.name),
+        video_path=local_path,
+        model_version=model_version,
+        parameters=parameters,
+        storage_key=str(video.get("storageKey") or ""),
+        extra_limitations=extra_limitations,
+    )
+    LOGGER.info(
+        "开始处理任务 job=%s attempt=%s video=%s(%s) modelVersion=%s",
+        job_id,
+        attempt_id,
+        spec.file_name,
+        local_path,
+        model_version,
+    )
+    output = process_job(
+        spec,
+        settings,
+        result_dir=result_dir,
+        artifact_prefix=artifact_prefix,
+        detector=detector,
+        on_probe=lambda metadata: client.probe(attempt_id, metadata),
+        on_progress=lambda stage, percent, processed, total: reporter.update(
+            stage,
+            percent,
+            processed,
+            total,
+        ),
+    )
+    return output, spec
+
+
+def _run_photo_task(
+    settings: Settings,
+    detector: YoloOnnxDetector,
+    job: dict[str, Any],
+    *,
+    reporter: ProgressReporter,
+    job_id: str,
+    attempt_id: str,
+    model_version: str,
+    parameters: dict[str, Any],
+    extra_limitations: list[str],
+) -> tuple[PhotoPipelineOutput, PhotoJobSpec]:
+    """照片任务分支：不 probe 视频，按 payload.photos 逐张检测。"""
+    video = job.get("video") or {}
+    photos = _photo_files_from_payload(settings, job)
+    extra = parameters.get("extra")
+    extra = extra if isinstance(extra, dict) else {}
+    video_id = str(video.get("videoId") or "") or job_id
+    batch_name = str(
+        video.get("fileName")
+        or extra.get("batchName")
+        or (photos[0].file_name if len(photos) == 1 else f"照片批次（{len(photos)} 个文件）"),
+    )
+    result_dir = settings.results_dir / job_id / attempt_id
+    artifact_prefix = f"results/{job_id}/{attempt_id}"
+    spec = PhotoJobSpec(
+        job_id=job_id,
+        video_id=video_id,
+        attempt_id=attempt_id,
+        batch_name=batch_name,
+        model_version=model_version,
+        photos=photos,
+        parameters=parameters,
+        extra_limitations=extra_limitations,
+    )
+    LOGGER.info(
+        "开始处理照片任务 job=%s attempt=%s batch=%s files=%d modelVersion=%s",
+        job_id,
+        attempt_id,
+        batch_name,
+        len(photos),
+        model_version,
+    )
+    output = process_photo_job(
+        spec,
+        settings,
+        result_dir=result_dir,
+        artifact_prefix=artifact_prefix,
+        detector=detector,
+        on_progress=lambda stage, percent, processed, total: reporter.update(
+            stage,
+            percent,
+            processed,
+            total,
+        ),
+    )
+    return output, spec
+
+
 def process_one_job(
     client: WorkerClient,
     settings: Settings,
     detector: YoloOnnxDetector,
     job: dict[str, Any],
 ) -> dict[str, Any]:
-    """处理一个已领取的任务；失败时先提交 FAILED 再向上抛。"""
+    """处理一个已领取的任务；失败时先提交 FAILED 再向上抛。
+
+    视频任务与照片任务共用 claim/progress/result 协议：
+
+    - ``mediaType == "PHOTO"``（或 ``parameters.extra.mediaType == "PHOTO"``）时走
+      ``photo_pipeline.process_photo_job``，不调用 ``probe``；
+    - 其余保持原视频流水线行为不变。
+    """
     job_id = str(job["jobId"])
     attempt_id = str(job["attemptId"])
-    video = job.get("video") or {}
     model_version = str(job.get("modelVersion") or settings.model_version)
     if model_version == "default":
         model_version = settings.model_version
     parameters = job.get("parameters")
     if not isinstance(parameters, dict):
         parameters = {}
+    media_type = resolve_media_type(job, parameters)
 
     extra_limitations: list[str] = []
     if model_version and model_version != settings.model_version:
@@ -201,43 +382,32 @@ def process_one_job(
     reporter.start()
     started_at = time.monotonic()
     try:
-        # 本地路径映射也在 try 内：storageKey 非法/文件缺失同样要提交 FAILED。
-        local_path = _job_local_path(settings, job)
-        result_dir = settings.results_dir / job_id / attempt_id
-        artifact_prefix = f"results/{job_id}/{attempt_id}"
-        spec = JobSpec(
-            job_id=job_id,
-            video_id=str(video.get("videoId") or ""),
-            attempt_id=attempt_id,
-            file_name=str(video.get("fileName") or local_path.name),
-            video_path=local_path,
-            model_version=model_version,
-            parameters=parameters,
-            storage_key=str(video.get("storageKey") or ""),
-            extra_limitations=extra_limitations,
-        )
-        LOGGER.info(
-            "开始处理任务 job=%s attempt=%s video=%s(%s) modelVersion=%s",
-            job_id,
-            attempt_id,
-            spec.file_name,
-            local_path,
-            model_version,
-        )
-        output = process_job(
-            spec,
-            settings,
-            result_dir=result_dir,
-            artifact_prefix=artifact_prefix,
-            detector=detector,
-            on_probe=lambda metadata: client.probe(attempt_id, metadata),
-            on_progress=lambda stage, percent, processed, total: reporter.update(
-                stage,
-                percent,
-                processed,
-                total,
-            ),
-        )
+        if media_type == PHOTO_MEDIA_TYPE:
+            photo_output, photo_spec = _run_photo_task(
+                settings,
+                detector,
+                job,
+                reporter=reporter,
+                job_id=job_id,
+                attempt_id=attempt_id,
+                model_version=model_version,
+                parameters=parameters,
+                extra_limitations=extra_limitations,
+            )
+            output = None
+        else:
+            output, spec = _run_video_task(
+                client,
+                settings,
+                detector,
+                job,
+                reporter=reporter,
+                job_id=job_id,
+                attempt_id=attempt_id,
+                model_version=model_version,
+                parameters=parameters,
+                extra_limitations=extra_limitations,
+            )
     except BaseException as exc:  # noqa: BLE001 - 任何异常都要转 FAILED，不能静默退出
         reporter.stop()
         error_code = classify_error(exc)
@@ -264,6 +434,29 @@ def process_one_job(
 
     reporter.stop()
     elapsed_ms = int(round((time.monotonic() - started_at) * 1000))
+    if media_type == PHOTO_MEDIA_TYPE:
+        LOGGER.info(
+            "提报成功照片结果 job=%s photos=%d detections=%d avg=%.3f elapsed=%dms",
+            job_id,
+            photo_output.photo_count,
+            photo_output.total_detections,
+            photo_output.average_fish_per_photo,
+            elapsed_ms,
+        )
+        client.result(job_id, attempt_id, status="SUCCEEDED", report=photo_output.report)
+        return {
+            "jobId": job_id,
+            "attemptId": attempt_id,
+            "videoId": photo_spec.video_id,
+            "mediaType": PHOTO_MEDIA_TYPE,
+            "photosProcessed": photo_output.photo_count,
+            "totalDetections": photo_output.total_detections,
+            "averageFishPerPhoto": round(photo_output.average_fish_per_photo, 3),
+            "elapsedMs": elapsed_ms,
+            "annotatedPhotosDir": str(photo_output.annotated_photos_dir),
+            "report": str(photo_output.report_path),
+        }
+
     LOGGER.info(
         "提报成功结果 job=%s frames=%d detections=%d avg=%.3f elapsed=%dms",
         job_id,

@@ -6,28 +6,47 @@ import { FishSwimCanvas } from "../components/FishSwimCanvas.js";
 import { formatDateTime, statusLabel } from "../lib/format.js";
 
 /** 分析流水线的阶段顺序（与 services/model-service 上报的 stage 对齐）。 */
-const STAGES = [
+type StageDefinition = { key: string; label: string; hint: string };
+
+const VIDEO_STAGES: StageDefinition[] = [
   { key: "STARTING", label: "领取任务", hint: "模型服务已接单" },
   { key: "PROBING", label: "探测视频", hint: "读取时长 / 分辨率 / 帧率" },
   { key: "MODEL", label: "加载模型", hint: "载入十类鱼种检测权重" },
   { key: "INFER", label: "逐帧检测", hint: "抽帧 + 目标检测 + 去重" },
   { key: "RENDERING", label: "叠加渲染", hint: "画框、中文类别与置信度" },
   { key: "REPORTING", label: "生成报告", hint: "结构化指标与风险片段" },
-] as const;
+];
+
+/** 照片批次没有抽帧/跟踪环节，阶段文案换成“读取照片 → 逐张检测 → 生成标注图”。 */
+const PHOTO_STAGES: StageDefinition[] = [
+  { key: "STARTING", label: "领取任务", hint: "模型服务已接单" },
+  { key: "PROBING", label: "读取照片", hint: "读取图片尺寸 / 解压 ZIP" },
+  { key: "MODEL", label: "加载模型", hint: "载入十类鱼种检测权重" },
+  { key: "INFER", label: "逐张检测", hint: "逐张目标检测并标注鱼种" },
+  { key: "RENDERING", label: "生成标注图", hint: "画框、中文类别与置信度" },
+  { key: "REPORTING", label: "生成报告", hint: "汇总鱼种、健康与逐张备注" },
+];
 
 const TERMINAL = new Set(["SUCCEEDED", "FAILED", "CANCELLED"]);
 
-function stageIndex(stage: string | undefined, progress: number): number {
+function stageIndex(stages: readonly StageDefinition[], stage: string | undefined, progress: number): number {
   if (!stage) {
     if (progress >= 96) return 5;
     if (progress >= 90) return 4;
     if (progress >= 6) return 3;
     return 0;
   }
-  const index = STAGES.findIndex((item) => item.key === stage);
+  const index = stages.findIndex((item) => item.key === stage);
   if (index >= 0) return index;
   if (stage === "HEARTBEAT") return 3;
   return 0;
+}
+
+/** 照片任务兼容新字段 job.mediaType 与旧链路 parameters.extra.mediaType。 */
+function isPhotoJob(job: AnalysisJob | undefined, report: Report | undefined): boolean {
+  if (job?.mediaType === "PHOTO" || report?.mediaType === "PHOTO") return true;
+  if (job?.parameters?.extra?.mediaType === "PHOTO") return true;
+  return (report?.photos?.length ?? 0) > 0;
 }
 
 function formatDuration(ms: number): string {
@@ -38,8 +57,9 @@ function formatDuration(ms: number): string {
 }
 
 /**
- * 视频分析等待页（/analysis/:jobId）：暗色全屏，3D 鱼群在雪山背景中游动，
- * 下方是真实任务进度条与阶段列表；成功后直接给报告入口。
+ * 分析等待页（/analysis/:jobId）：暗色全屏，3D 鱼群在雪山背景中游动，
+ * 下方是真实任务进度条与阶段列表；视频/照片任务共用，按 mediaType 切换文案与计数。
+ * 成功后直接给报告入口。
  */
 export function AnalysisPage() {
   const { id } = useParams<{ id: string }>();
@@ -93,9 +113,11 @@ export function AnalysisPage() {
     return () => window.clearInterval(timer);
   }, []);
 
+  const isPhoto = useMemo(() => isPhotoJob(job, report), [job, report]);
+  const stages = isPhoto ? PHOTO_STAGES : VIDEO_STAGES;
   const activeStage = useMemo(
-    () => stageIndex(job?.progressDetail?.stage, job?.progress ?? 0),
-    [job?.progressDetail?.stage, job?.progress],
+    () => stageIndex(stages, job?.progressDetail?.stage, job?.progress ?? 0),
+    [stages, job?.progressDetail?.stage, job?.progress],
   );
   const finished = job ? TERMINAL.has(job.status) : false;
   const succeeded = job?.status === "SUCCEEDED";
@@ -106,6 +128,15 @@ export function AnalysisPage() {
     const endAt = job.finishedAt ? Date.parse(job.finishedAt) : now;
     return Number.isNaN(startAt) ? 0 : Math.max(0, endAt - startAt);
   }, [job, now]);
+
+  /** 视频显示抽帧计数，照片任务显示已处理/总照片数。 */
+  const processedFrames = job?.progressDetail?.processedFrames;
+  const totalFrames = job?.progressDetail?.totalFrames;
+  const counterText = isPhoto
+    ? `PHOTOS ${processedFrames ?? "—"}${totalFrames ? ` / ${totalFrames}` : ""}`
+    : processedFrames !== undefined
+      ? `FRAMES ${processedFrames}${totalFrames ? ` / ${totalFrames}` : ""}`
+      : "FRAMES —";
 
   const topSpecies = useMemo(() => {
     const species = report?.species ?? [];
@@ -148,28 +179,46 @@ export function AnalysisPage() {
 
       <main className="analysis-main">
         <section className="analysis-card" aria-labelledby="analysis-title">
-          <p className="analysis-eyebrow">AI VIDEO ANALYSIS · PIPELINE</p>
+          <p className="analysis-eyebrow">
+            {isPhoto ? "AI PHOTO ANALYSIS · PIPELINE" : "AI VIDEO ANALYSIS · PIPELINE"}
+          </p>
           <h1 id="analysis-title" className="analysis-title">
             {succeeded
-              ? "分析完成"
+              ? isPhoto
+                ? "照片分析完成"
+                : "分析完成"
               : job?.status === "FAILED"
-                ? "分析失败"
+                ? isPhoto
+                  ? "照片分析失败"
+                  : "分析失败"
                 : job?.status === "CANCELLED"
-                  ? "分析已取消"
+                  ? isPhoto
+                    ? "照片分析已取消"
+                    : "分析已取消"
                   : job?.status === "QUEUED"
-                    ? "任务排队中"
-                    : "正在分析养殖视频"}
+                    ? isPhoto
+                      ? "照片任务排队中"
+                      : "任务排队中"
+                    : isPhoto
+                      ? "正在逐张分析照片"
+                      : "正在分析养殖视频"}
           </h1>
           <p className="analysis-subtitle">
             {succeeded
-              ? "检测结果、鱼种统计与风险片段已写入报告。"
+              ? isPhoto
+                ? "逐张检测结果、鱼种统计与标注图已写入报告。"
+                : "检测结果、鱼种统计与风险片段已写入报告。"
               : job?.status === "FAILED"
                 ? `${job.failureCode ?? "ANALYSIS_FAILED"}${job.failureMessage ? ` · ${job.failureMessage}` : ""}`
                 : job?.status === "CANCELLED"
-                  ? "任务已被取消，可以回到工作台重新上传。"
+                  ? isPhoto
+                    ? "任务已被取消，可以回到照片工作台重新上传。"
+                    : "任务已被取消，可以回到工作台重新上传。"
                   : job?.status === "QUEUED"
                     ? "模型服务尚未领取任务；启动 worker 后会立即开始。"
-                    : "模型服务正在逐帧处理视频，请保持此页面打开。"}
+                    : isPhoto
+                      ? "模型服务正在逐张处理照片，请保持此页面打开。"
+                      : "模型服务正在逐帧处理视频，请保持此页面打开。"}
           </p>
 
           <div className={`analysis-meter ${succeeded ? "is-success" : ""} ${job?.status === "FAILED" ? "is-error" : ""}`}>
@@ -182,17 +231,13 @@ export function AnalysisPage() {
             </div>
             <div className="analysis-meta">
               <span>{job ? statusLabel(job.status) : "加载中…"}</span>
-              <span className="mono">
-                {job?.progressDetail?.processedFrames !== undefined
-                  ? `FRAMES ${job.progressDetail.processedFrames}${job.progressDetail.totalFrames ? ` / ${job.progressDetail.totalFrames}` : ""}`
-                  : "FRAMES —"}
-              </span>
+              <span className="mono">{counterText}</span>
               <span className="mono">ELAPSED {formatDuration(elapsedMs)}</span>
             </div>
           </div>
 
           <ol className="analysis-stages" aria-label="分析阶段">
-            {STAGES.map((stage, index) => {
+            {stages.map((stage, index) => {
               const state = succeeded || index < activeStage ? "done" : index === activeStage ? "active" : "idle";
               return (
                 <li key={stage.key} className={`analysis-stage is-${state}`}>
@@ -212,12 +257,16 @@ export function AnalysisPage() {
             <div className="analysis-result">
               <div className="analysis-result-grid">
                 <div>
-                  <span>平均单帧鱼数</span>
+                  <span>{isPhoto ? "平均每张鱼数" : "平均单帧鱼数"}</span>
                   <strong>{report?.counts.averageFishPerFrame !== undefined ? report.counts.averageFishPerFrame.toFixed(2) : "—"}</strong>
                 </div>
                 <div>
-                  <span>抽帧数</span>
-                  <strong>{job?.progressDetail?.totalFrames ?? "—"}</strong>
+                  <span>{isPhoto ? "照片数" : "抽帧数"}</span>
+                  <strong>
+                    {isPhoto
+                      ? report?.photos?.length ?? job?.progressDetail?.totalFrames ?? "—"
+                      : job?.progressDetail?.totalFrames ?? "—"}
+                  </strong>
                 </div>
                 <div>
                   <span>主要鱼种</span>
@@ -235,8 +284,8 @@ export function AnalysisPage() {
                 <Link className="analysis-ghost-button" to="/records">
                   打开记录脊柱
                 </Link>
-                <Link className="analysis-ghost-button" to="/upload">
-                  继续上传
+                <Link className="analysis-ghost-button" to={isPhoto ? "/photos" : "/upload"}>
+                  {isPhoto ? "继续上传照片" : "继续上传"}
                 </Link>
               </div>
             </div>
@@ -244,8 +293,8 @@ export function AnalysisPage() {
 
           {!succeeded && finished && (
             <div className="analysis-actions">
-              <Link className="analysis-primary-button" to="/upload">
-                重新上传视频
+              <Link className="analysis-primary-button" to={isPhoto ? "/photos" : "/upload"}>
+                {isPhoto ? "重新上传照片" : "重新上传视频"}
               </Link>
               <Link className="analysis-ghost-button" to={`/tasks/${id}`}>
                 查看任务详情

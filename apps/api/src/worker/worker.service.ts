@@ -1,16 +1,22 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, Optional } from "@nestjs/common";
 import { DataSource } from "typeorm";
 import { randomUUID } from "node:crypto";
-import type {
-  WorkerJobPayload,
-  WorkerProgressRequest,
-  WorkerResultRequest,
-  WorkerProbeRequest,
+import { readFile } from "node:fs/promises";
+import {
+  PHOTO_BATCH_MIME,
+  WorkerJobPayloadSchema,
+  WorkerPhotoFileSchema,
+  type WorkerJobPayload,
+  type WorkerPhotoFile,
+  type WorkerProgressRequest,
+  type WorkerResultRequest,
+  type WorkerProbeRequest,
 } from "@fish/contracts";
 import { conflict } from "../common/api-error.js";
 import { loadEnv } from "../config/env.js";
 import { AnalysisJobsService } from "../analysis-jobs/analysis-jobs.service.js";
 import { ReportsService } from "../reports/reports.service.js";
+import { StorageService } from "../videos/storage.service.js";
 import { VideosService } from "../videos/videos.service.js";
 
 type QueuedJobRow = {
@@ -26,6 +32,7 @@ type VideoRow = {
   file_name: string;
   size_bytes: string | number;
   storage_key: string;
+  mime_type: string | null;
 };
 
 /**
@@ -44,6 +51,8 @@ export class WorkerService {
     private readonly jobsService: AnalysisJobsService,
     private readonly videosService: VideosService,
     private readonly reportsService: ReportsService,
+    // 照片批次要读 manifest；可选注入是为了兼容既有单测的 4 参构造（正常由 VideosModule 提供）。
+    @Optional() private readonly storage?: StorageService,
   ) {}
 
   async claim(workerId: string, limit: number): Promise<WorkerJobPayload[]> {
@@ -82,7 +91,7 @@ export class WorkerService {
         );
 
         const videoRows: VideoRow[] = await manager.query(
-          `SELECT id, file_name, size_bytes, storage_key FROM videos WHERE id = ?`,
+          `SELECT id, file_name, size_bytes, storage_key, mime_type FROM videos WHERE id = ?`,
           [row.video_id],
         );
         const video = videoRows[0];
@@ -96,7 +105,7 @@ export class WorkerService {
         }
         await manager.query(`UPDATE videos SET status = 'PROCESSING' WHERE id = ?`, [video.id]);
 
-        payloads.push({
+        const payload: WorkerJobPayload = {
           jobId: row.id,
           attemptId,
           attemptNo,
@@ -115,10 +124,88 @@ export class WorkerService {
             storageKey: video.storage_key,
           },
           leaseExpiresAt: leaseExpiresAt.toISOString(),
-        });
+        };
+
+        // 照片批次：videos.storage_key 指向 manifest.json，按清单展开 photos；视频任务保持原协议。
+        if (video.mime_type === PHOTO_BATCH_MIME) {
+          const photos = await this.readPhotoBatchManifest(video.storage_key);
+          if (!photos) {
+            await this.failPhotoBatchClaim(manager, {
+              jobId: row.id,
+              attemptId,
+              videoId: video.id,
+              now,
+            });
+            continue;
+          }
+          payloads.push(
+            WorkerJobPayloadSchema.parse({ ...payload, mediaType: "PHOTO", photos }),
+          );
+          continue;
+        }
+
+        payloads.push(payload);
       }
       return payloads;
     });
+  }
+
+  /**
+   * 读取照片批次 manifest：约定是文件数组，每项 fileName/storageKey/mimeType/sizeBytes。
+   * 兼容外层包了 `{ files: [...] }` 的写法；为空或格式非法返回 null，由调用方把任务置为失败。
+   */
+  private async readPhotoBatchManifest(storageKey: string): Promise<WorkerPhotoFile[] | null> {
+    if (!this.storage) return null;
+    try {
+      const raw = await readFile(this.storage.resolveKey(storageKey), "utf8");
+      const parsed: unknown = JSON.parse(raw);
+      let entries: unknown[] | null = null;
+      if (Array.isArray(parsed)) {
+        entries = parsed;
+      } else if (
+        parsed !== null &&
+        typeof parsed === "object" &&
+        Array.isArray((parsed as { files?: unknown }).files)
+      ) {
+        entries = (parsed as { files: unknown[] }).files;
+      }
+      if (!entries || entries.length === 0) return null;
+
+      const photos: WorkerPhotoFile[] = [];
+      for (const entry of entries) {
+        const result = WorkerPhotoFileSchema.safeParse(entry);
+        if (!result.success) return null;
+        photos.push(result.data);
+      }
+      return photos;
+    } catch (error) {
+      this.logger.warn(`照片批次 manifest 读取失败 ${storageKey}: ${String(error)}`);
+      return null;
+    }
+  }
+
+  /** manifest 缺失/损坏：领取阶段就把任务置失败，避免 worker 拿到空 payload 空跑。 */
+  private async failPhotoBatchClaim(
+    manager: { query: (sql: string, params?: unknown[]) => Promise<unknown> },
+    input: { jobId: string; attemptId: string; videoId: string; now: Date },
+  ) {
+    const { jobId, attemptId, videoId, now } = input;
+    await manager.query(
+      `UPDATE job_attempts
+          SET status = 'FAILED', error_code = 'PHOTO_MANIFEST_INVALID',
+              error_message = '照片批次清单缺失或损坏', finished_at = ?
+        WHERE id = ?`,
+      [now, attemptId],
+    );
+    await manager.query(
+      `UPDATE analysis_jobs
+          SET status = 'FAILED', progress_stage = 'FAILED',
+              failure_code = 'PHOTO_MANIFEST_INVALID', failure_message = '照片批次清单缺失或损坏',
+              finished_at = ?, lease_expires_at = NULL
+        WHERE id = ?`,
+      [now, jobId],
+    );
+    await manager.query(`UPDATE videos SET status = 'FAILED' WHERE id = ?`, [videoId]);
   }
 
   /** 租约过期的任务回收：标记失败，允许管理员重试产生新任务。 */

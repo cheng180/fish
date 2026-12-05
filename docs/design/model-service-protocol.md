@@ -75,6 +75,8 @@ Content-Type: application/json
 - 领取时同时回收租约过期的 `RUNNING` 任务：attempt 置 `FAILED`(`LEASE_EXPIRED`)，任务置 `FAILED`，交给管理员重试。
 - 只返回**相对** `storageKey`，worker 按自己的挂载点映射本地路径。
 
+照片批次任务的 payload 额外带 `mediaType: "PHOTO"` 与 `photos[]`（每项 `fileName/storageKey/mimeType/sizeBytes`），`video.storageKey` 指向批次的 `manifest.json`；照片任务不调用 `/videos/probe`（没有视频时长/帧率），进度口径为“已处理照片数/照片总数”。
+
 ### 4.2 回填视频探测元信息
 
 ```http
@@ -119,7 +121,8 @@ POST /jobs/{jobId}/result
 
 ```text
 <STORAGE_DIR>/results/<jobId>/<attemptId>/overlay.mp4   # 带标注结果视频
-<STORAGE_DIR>/results/<jobId>/<attemptId>/result.json   # 可选：逐帧结构化结果
+<STORAGE_DIR>/results/<jobId>/<attemptId>/result.json   # 可选：逐帧/逐张结构化结果
+<STORAGE_DIR>/results/<jobId>/<attemptId>/photos/0001.jpg  # 照片批次的逐张标注图
 ```
 
 API 侧读取产物：`GET /jobs/{jobId}/artifacts/{name}`（worker token）。用户侧通过 `GET /api/v1/analysis-jobs/{id}/report` 取报告，结果视频下发接口在前端改造 PR 中接入。原始视频永远写在 `uploads/`，结果产物单独目录，重试不会覆盖原始视频。
@@ -130,6 +133,7 @@ API 侧读取产物：`GET /jobs/{jobId}/artifacts/{name}`（worker token）。�
 - `size.unit` 只有 `pixel` / `relative`；没有相机标定时不允许输出厘米等物理单位。
 - `health` 区分 `normal` / `suspectedDead` / `uncertain`，低置信度进 `uncertain`，不直接计入确定死亡。
 - `risks` 记录低清晰度、反光、遮挡、低置信度时间段，便于人工复核。
+- 照片批次报告：`mediaType="PHOTO"`，`photos[]` 逐张给出 `index`（0-based）/文件名/尺寸/鱼数/鱼种/标注图 basename；`counts.averageFishPerFrame` 表示平均每张照片鱼数，`trackCount=0`，`risks` 可为空，单图复核提示写在 `photos[].note`。
 - smoke 数据只能证明链路跑通，报告 `limitations` 里必须写明未使用真实训练权重的部分。
 
 ## 6. 错误码

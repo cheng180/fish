@@ -1,7 +1,10 @@
 import type { Report } from "@fish/contracts";
 
-/** 报告视图：只展示后端返回的结构化字段，不重新计算任何指标。 */
+/** 报告视图：只展示后端返回的结构化字段，不重新计算任何指标；照片批次按单张口径改文案。 */
 export function ReportView({ report }: { report: Report }) {
+  const isPhoto = report.mediaType === "PHOTO" || (report.photos?.length ?? 0) > 0;
+  const photoCount = report.photos?.length;
+
   return (
     <div className="report-view">
       <div className="report-header">
@@ -14,15 +17,30 @@ export function ReportView({ report }: { report: Report }) {
 
       <div className="report-metrics">
         <div className="metric-card">
-          <span>平均单帧鱼数</span>
+          <span>{isPhoto ? "平均每张鱼数" : "平均单帧鱼数"}</span>
           <strong>{report.counts.averageFishPerFrame.toFixed(2)}</strong>
-          <small>单帧检测均值</small>
+          <small>{isPhoto ? "单张照片检测均值" : "单帧检测均值"}</small>
         </div>
-        <div className="metric-card">
-          <span>视频内鱼数（轨迹）</span>
-          <strong>{report.counts.trackCount}</strong>
-          <small>跟踪去重后</small>
-        </div>
+        {isPhoto ? (
+          <div className="metric-card">
+            <span>照片数</span>
+            <strong>{photoCount ?? "—"}</strong>
+            <small>逐张检测结果</small>
+          </div>
+        ) : (
+          <div className="metric-card">
+            <span>视频内鱼数（轨迹）</span>
+            <strong>{report.counts.trackCount}</strong>
+            <small>跟踪去重后</small>
+          </div>
+        )}
+        {isPhoto && (
+          <div className="metric-card">
+            <span>照片批次说明</span>
+            <strong>单帧检测</strong>
+            <small>不做轨迹跟踪，无“视频内鱼数”指标</small>
+          </div>
+        )}
         <div className="metric-card">
           <span>正常 / 疑似死亡 / 不确定</span>
           <strong>
@@ -65,9 +83,11 @@ export function ReportView({ report }: { report: Report }) {
         <div><span>生成时间</span><strong>{new Date(report.generatedAt).toLocaleString()}</strong></div>
       </div>
 
-      <h3 className="section-title">需要人工关注的时间段</h3>
+      <h3 className="section-title">{isPhoto ? "逐张复核提示" : "需要人工关注的时间段"}</h3>
       {report.risks.length === 0 ? (
-        <p className="panel-note">没有记录风险时间段。</p>
+        <p className="panel-note">
+          {isPhoto ? "本批次没有自动风险提示，请对照照片卡片逐张复核。" : "没有记录风险时间段。"}
+        </p>
       ) : (
         <table className="data-table">
           <thead><tr><th>类型</th><th>时间</th><th>说明</th></tr></thead>

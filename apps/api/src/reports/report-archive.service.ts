@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 import {
+  PHOTO_BATCH_MIME,
   ReportListPageSchema,
   ReportListQuerySchema,
   ReportSchema,
@@ -20,6 +21,7 @@ type ReportArchiveRow = {
   finishedAt: Date | string | null;
   videoId: string;
   fileName: string;
+  mimeType: string | null;
   farmId: string | null;
   farmName: string | null;
   payload: unknown;
@@ -91,6 +93,7 @@ export class ReportArchiveService {
          j.finished_at AS finishedAt,
          v.id AS videoId,
          v.file_name AS fileName,
+         v.mime_type AS mimeType,
          f.id AS farmId,
          f.name AS farmName,
          r.payload AS payload
@@ -109,6 +112,10 @@ export class ReportArchiveService {
   }
 
   private toListItem(row: ReportArchiveRow): ReportListItem {
+    const report = this.parsePayload(row.payload);
+    // 照片批次资产用 MIME 标记；报告里也带 mediaType（旧报告没有）。两者任一即可识别。
+    const mediaType =
+      report?.mediaType ?? (row.mimeType === PHOTO_BATCH_MIME ? ("PHOTO" as const) : undefined);
     const item: ReportListItem = {
       jobId: row.jobId,
       videoId: row.videoId,
@@ -116,11 +123,12 @@ export class ReportArchiveService {
       modelVersion: row.modelVersion,
       status: row.status as ReportListItem["status"],
       createdAt: this.toIso(row.createdAt),
+      ...(mediaType ? { mediaType } : {}),
+      ...(report?.photos && report.photos.length > 0 ? { photoCount: report.photos.length } : {}),
       ...(row.farmId ? { farmId: row.farmId } : {}),
       ...(row.farmName ? { farmName: row.farmName } : {}),
       ...(row.finishedAt ? { finishedAt: this.toIso(row.finishedAt) } : {}),
     };
-    const report = this.parsePayload(row.payload);
     if (!report) return item;
     return {
       ...item,

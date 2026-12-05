@@ -3,7 +3,7 @@ import { useAuth } from "../auth/AuthContext.js";
 
 /**
  * 业务页面布局：顶部导航 + 用户信息，只在登录后出现。
- * 导航分层：首页（3D 站） → 养殖场 → 工作台 → 任务 → 报告 → 个人中心 → 管理后台（ADMIN）。
+ * 导航分层：首页（3D 站） → 养殖场 → 工作台 → 照片 → 任务 → 报告 → 个人中心 → 管理后台（ADMIN）。
  */
 export function AppLayout() {
   const { user, logout } = useAuth();
@@ -18,6 +18,7 @@ export function AppLayout() {
         <nav className="topnav" aria-label="Primary navigation">
           <NavLink to="/farms">养殖场</NavLink>
           <NavLink to="/upload">工作台</NavLink>
+          <NavLink to="/photos">照片</NavLink>
           <NavLink to="/tasks">任务</NavLink>
           <NavLink to="/reports">报告</NavLink>
           <NavLink to="/records">记录</NavLink>

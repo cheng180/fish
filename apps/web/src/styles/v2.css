@@ -340,6 +340,141 @@
   font-weight: 600;
 }
 
+/* ---------- 照片分析：工作台入口 / 文件清单 / 逐张标注图 ---------- */
+.photo-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.photo-file-list {
+  display: grid;
+  gap: 0;
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.photo-file-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--border-soft);
+  font-size: 0.82rem;
+}
+
+.photo-file-list li:last-child {
+  border-bottom: 0;
+}
+
+.photo-file-list + .heading-actions {
+  margin-top: 12px;
+}
+
+.photo-file-name {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photo-file-size {
+  flex: none;
+  color: var(--text-soft);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.photo-gallery-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 10px 26px rgba(60, 60, 84, 0.06);
+}
+
+.photo-gallery-frame {
+  display: grid;
+  min-height: 170px;
+  max-height: 280px;
+  place-items: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--accent-soft);
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.photo-gallery-frame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 264px;
+  object-fit: contain;
+}
+
+.photo-gallery-body {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px 14px;
+}
+
+.photo-gallery-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.photo-gallery-head strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photo-gallery-index {
+  flex: none;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.photo-gallery-meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.photo-gallery-note {
+  margin: 2px 0 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
 /* ---------- 查询 / 分页 ---------- */
 .query-bar {
   display: flex;
@@ -522,5 +657,8 @@
   }
   .photo-uploader input[type="text"] {
     width: 100%;
+  }
+  .photo-gallery {
+    grid-template-columns: 1fr;
   }
 }
