@@ -66,3 +66,59 @@
   line-height: 1.6;
   text-align: center;
 }
+
+/* ============================================================
+ * 场景就绪动效：卡片延迟入场 + 持续微浮动
+ * ------------------------------------------------------------
+ * 3D 背景 iframe 首次加载较慢，卡片一出来就静止会显得“断片”。
+ * SceneBackground 在 iframe onLoad（或 7.5s 兜底超时）后给 <html>
+ * 加 scene-bg-ready，这里据此：
+ *   1) 背景未就绪：卡片 opacity 0 先藏住（不占位变化，无布局跳动）；
+ *   2) 就绪后：先播 760ms 入场（淡入 + 上浮 + 轻微缩放），
+ *      随后无缝转入 7.5s 无限微浮动（上下 ~6px、左右 ~1.5px、±0.2deg）。
+ * 只动 transform / opacity，不改变布局、不挡输入与点击；
+ * prefers-reduced-motion: reduce 时整段跳过，卡片保持可见静止。
+ * 上传页卡片（.workspace-grid .panel）复用这里的 keyframes，规则在 v2.css。
+ * ============================================================ */
+
+@keyframes scene-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes scene-card-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(1.5px, -4px, 0) rotate(0.2deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(0deg);
+  }
+  75% {
+    transform: translate3d(-1.5px, -3px, 0) rotate(-0.2deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 背景没就绪前先藏住卡片；兜底超时后同样会走这里的入场动画。 */
+  html:not(.scene-bg-ready) .auth-card {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+
+  html.scene-bg-ready .auth-card {
+    animation:
+      scene-card-enter 760ms cubic-bezier(0.22, 0.92, 0.3, 1) both,
+      scene-card-float 7.5s ease-in-out 1s infinite;
+    will-change: transform;
+  }
+}
