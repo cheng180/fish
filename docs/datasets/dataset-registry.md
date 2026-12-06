@@ -113,3 +113,38 @@
 | 已知限制 | `fish-data` 中没有 `crucian_carp` 与 `common_carp` 样本，这两类无法在跨源 test 上评估；类间样本量相差约 105 倍 |
 | 服务器路径 | `/root/fish/data/fish-ten-class` |
 | 本机路径 | `samples/detect/fish-ten-class/` |
+
+## RAS-MortDB v1.1.0（EXP-004 起的数据源）
+
+登记时间：2026-12-02，2026-12-06 补记上游 GitHub 副本与类名更正。
+与 v1.0.0 是同一批图像；v1.1.0 只多了 84 份 `args.yaml` 与 README 性能表。
+
+| 项 | 值 |
+|---|---|
+| 数据集 | RAS-MortDB v1.1.0（Zenodo record `21829219`，concept `20631780`） |
+| Zenodo 包 | 785,791,682 字节，md5 `69c5da1caf67bcdf56b468a2bdadbdc1` |
+| 上游 GitHub 副本 | <https://github.com/PA-RRanjan/RAS-MortDB> 的 `dataset/`：train 2800/2800、valid 400/400、test 200/200（图/标签），**与 Zenodo 包同一份 Roboflow 导出**；2026-12-06 Zenodo 故障期间用 `git clone --filter=blob:none --sparse` 取得，实测框数 5273+7462=12735，与 Zenodo 版一致 |
+| 许可 | CC BY 4.0，Copyright (c) 2026 Rakesh Ranjan |
+| 类别 | 源标签 **`0=Dead`、`1=Live`**，必须重映射为团队 `0=live_fish / 1=dead_fish` |
+
+> ⚠ **2026-12-06 更正**：`build-grouped` 早期版本只复制标签、未做上述重映射，
+> EXP-004/005 因此把两类名字对调（总体 mAP 不受影响）。当前实现对
+> `source→team` 默认重映射（`--label-map 0:1,1:0`），EXP-006 起生效。
+
+## ras-mortdb-grouped-seed0（按「桶号+日期」整组重划分）
+
+登记时间：2026-12-02。**不是新采集数据**，由 `cls` 的 `src/split_builder.py` 从 v1.1.0 生成，产物不进 Git。
+
+| 项 | 值 |
+|---|---|
+| 版本号 | `ras-mortdb-grouped-seed0` |
+| 派生自 | RAS-MortDB v1.1.0 |
+| 组键 | 文件名中的 `tl_XXXX` + `YYYYMMDD`，全库 52 组 |
+| 划分策略 | 同组只进一个划分；`seed=0`；按图像数贪心均衡到 7:1.5:1.5 |
+| 实测规模 | 52 组；train 2381 / val 511 / test 508 张；框（重映射后）`live_fish` 7462、`dead_fish` 5273；空标注 39 / 19 / 14 |
+| `groupManifestSha256` | `42ce4c416ee2c2422923a622b6818b780c6543fa8e5f9a978df71d759792fcad`（同包 + seed 0 必须复现此值） |
+| 泄漏检查 | 弱口径（源图键）+ 强口径（组键）均通过 |
+| 用途 | `cls` 的 EXP-004/005/006 对照实验 |
+
+说明：数据集版本构建原本归 `underwater` 模块；本版本是 `cls` 为回答「官方划分高估多少」
+生成的可复现划分，先登记在此。若数据模块要接管版本管理，迁移 CLI 与登记条目即可。

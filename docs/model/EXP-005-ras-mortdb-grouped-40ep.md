@@ -3,6 +3,13 @@
 > **状态：已完成（Colab T4，2026-12-02）。** 训练 40 epoch、val/test 均已评估，
 > 结果见 §5，结论见 §6。配置：`training/modules/classification/configs/cls-005-ras-mortdb-grouped-40ep.yaml`。
 
+> ⚠ **更正（2026-12-06）**：`build-grouped` 当时只复制标签、没有做类别重映射，而源数据是
+> `0=Dead / 1=Live`、`data.yaml` 写的是 `0=live_fish / 1=dead_fish`，所以本文中的
+> **`live_fish` / `dead_fish` 两列需要对调**才是真实语义（总体 mAP 不受影响）。
+> `mortality` 分层实际统计的是源 `id 1`，即真实 `Live` 数量。
+> 修复见 `src/split_builder.py` 的 `label_map`（默认 `{0: 1, 1: 0}`），
+> 重跑实验为 `EXP-006`。
+
 ## 1. 实验身份
 
 - 实验编号：`EXP-005`

@@ -134,7 +134,9 @@ def test_dataset_summary_counts_classes(tmp_path):
     records = load_split_records(output / "data.yaml", "test")
     summary = dataset_summary(records, ("live_fish", "dead_fish"))
     assert summary["images"] == len(records)
-    assert summary["boxesByClass"]["dead_fish"] == len(records)
+    # 源标签是 "1 ..."（Roboflow 的 Live），默认映射 1→0，所以落在 live_fish 上。
+    assert summary["boxesByClass"]["live_fish"] == len(records)
+    assert summary["boxesByClass"]["dead_fish"] == 0
 
 
 def test_class_names_requires_contiguous_ids(tmp_path):
@@ -176,3 +178,44 @@ def test_find_package_root_reports_missing_dataset(tmp_path):
     (tmp_path / "empty").mkdir()
     with pytest.raises(FileNotFoundError):
         find_package_root(tmp_path)
+
+
+def test_label_remap_swaps_ids(tmp_path):
+    """源 0=Dead / 1=Live → 团队 0=live_fish / 1=dead_fish。"""
+    package = make_package(tmp_path / "raw")
+    image = next((package / "dataset" / "train" / "images").iterdir())
+    label = (package / "dataset" / "train" / "labels" / image.with_suffix(".txt").name)
+    label.write_text("0 0.5 0.5 0.2 0.2\n1 0.3 0.3 0.1 0.1\n", encoding="utf-8")
+
+    output = tmp_path / "grouped"
+    write_grouped_dataset(package, output, seed=0, pattern=PATTERN)
+
+    target = None
+    for candidate in (output / "labels" / "train").glob("*.txt"):
+        if candidate.name == label.name:
+            target = candidate
+            break
+    assert target is not None
+    ids = [int(line.split()[0]) for line in target.read_text(encoding="utf-8").splitlines()]
+    assert ids == [1, 0]
+
+
+def test_label_map_none_keeps_source_ids(tmp_path):
+    package = make_package(tmp_path / "raw")
+    image = next((package / "dataset" / "train" / "images").iterdir())
+    label = (package / "dataset" / "train" / "labels" / image.with_suffix(".txt").name)
+    label.write_text("0 0.5 0.5 0.2 0.2\n", encoding="utf-8")
+
+    output = tmp_path / "grouped"
+    write_grouped_dataset(package, output, seed=0, pattern=PATTERN, label_map={})
+    target = next(c for c in (output / "labels" / "train").glob("*.txt") if c.name == label.name)
+    assert target.read_text(encoding="utf-8").split()[0] == "0"
+
+
+def test_label_remap_rejects_unknown_id(tmp_path):
+    package = make_package(tmp_path / "raw")
+    image = next((package / "dataset" / "train" / "images").iterdir())
+    label = (package / "dataset" / "train" / "labels" / image.with_suffix(".txt").name)
+    label.write_text("5 0.5 0.5 0.2 0.2\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        write_grouped_dataset(package, tmp_path / "grouped", seed=0, pattern=PATTERN)
