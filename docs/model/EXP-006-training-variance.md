@@ -86,6 +86,17 @@ done
 
 逐种子报告路径：`runs/exp-006-seed{0,1,2}-{val,test}/cls-eval/`。
 
+汇总（不需要 GPU，读三次评估的 `cls-metrics.json` 即可）：
+
+```bash
+python -m modules.classification.src.cli aggregate \
+  --prefix runs/exp-006-seed0 --prefix runs/exp-006-seed1 --prefix runs/exp-006-seed2 \
+  --out runs/exp-006-aggregate
+```
+
+输出 `aggregate.json`（每个指标 n / mean / std / min / max）与 `aggregate.md`（可直接贴进报告），
+其中包含 `dead_fish` 误报数与 `mortality=zero` 分层的误报数。
+
 ## 6. 结论
 
 - 是否支持「40 epoch 稳定优于 10 epoch」：**待填**
