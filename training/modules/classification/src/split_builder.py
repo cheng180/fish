@@ -153,6 +153,41 @@ def _sha256_json(payload: Any) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def default_label_map() -> dict[int, int]:
+    """源数据类别 → 团队类别，取自模块自带的 ``fish_train/labels.py``。
+
+    惰性导入：``src`` 可以被单独 import（测试、离线脚本），而 ``fish_train`` 需要
+    模块根目录在 ``sys.path`` 上。
+    """
+    import sys
+
+    module_root = Path(__file__).resolve().parents[1]
+    if str(module_root) not in sys.path:
+        sys.path.insert(0, str(module_root))
+    from fish_train.labels import RAS_MORTDB_SOURCE_TO_TARGET
+
+    return dict(RAS_MORTDB_SOURCE_TO_TARGET)
+
+
+def _write_remapped_label(source: Path, target: Path, mapping: Mapping[int, int]) -> None:
+    """按映射重写标签首列；类别 id 不在映射表里直接报错，不静默跳过。"""
+    rows: list[str] = []
+    for lineno, line in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
+        text = line.strip()
+        if not text:
+            continue
+        parts = text.split()
+        source_id = int(parts[0])
+        if source_id not in mapping:
+            raise ValueError(
+                f"{source}:{lineno} 类别 id {source_id} 不在映射表 {sorted(mapping)} 里"
+            )
+        parts[0] = str(mapping[source_id])
+        rows.append(" ".join(parts))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(rows) + ("\n" if rows else ""), encoding="utf-8")
+
+
 def _place(source: Path, target: Path, link: str) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists() or target.is_symlink():
@@ -201,8 +236,16 @@ def write_grouped_dataset(
     ratios: Sequence[float] = DEFAULT_RATIOS,
     pattern: str = DEFAULT_GROUP_PATTERN,
     link: str = "auto",
+    label_map: Mapping[int, int] | None = None,
 ) -> dict[str, Any]:
-    """把原始包按组重划分写成 Ultralytics 目录，返回可写进报告的 manifest。"""
+    """把原始包按组重划分写成 Ultralytics 目录，返回可写进报告的 manifest。
+
+    ``label_map`` 把源数据类别 id 重映射成团队口径（默认用
+    ``labels.RAS_MORTDB_SOURCE_TO_TARGET``：源 ``0=Dead / 1=Live`` → 团队
+    ``0=live_fish / 1=dead_fish``）。**不映射会把死鱼标成活鱼**，EXP-004/005 就踩过。
+    传 ``{}`` 表示原样复制。
+    """
+    mapping = default_label_map() if label_map is None else dict(label_map)
     images = collect_images(source_root)
     everything = [image for items in images.values() for image in items]
     assignment, stats = plan_grouped_split(
@@ -232,7 +275,10 @@ def write_grouped_dataset(
             _place(image, target_image_dir / image.name, link)
             label = label_path_for(image)
             if label.is_file():
-                _place(label, target_label_dir / label.name, link)
+                if mapping:
+                    _write_remapped_label(label, target_label_dir / label.name, mapping)
+                else:
+                    _place(label, target_label_dir / label.name, link)
                 if not label.read_text(encoding="utf-8").strip():
                     empty += 1
             else:

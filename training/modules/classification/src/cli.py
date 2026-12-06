@@ -27,6 +27,8 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
+from .aggregate import build as build_aggregate
+from .aggregate import write as write_aggregate
 from .collect import load_records
 from .dataset import read_data_yaml
 from .preflight import build_preflight, summarize
@@ -48,12 +50,24 @@ def _build_grouped(args: argparse.Namespace) -> int:
         ratios=tuple(args.ratios),
         pattern=args.group_regex,
         link=args.link,
+        label_map=_parse_label_map(args.label_map),
     )
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
     if not manifest["leakage"]["clean"]:
         print("错误：分组划分仍有跨集合泄漏，见 manifest.leakage", file=sys.stderr)
         return 1
     return 0
+
+
+def _parse_label_map(text: str) -> dict[int, int]:
+    """``"0:1,1:0"`` → ``{0: 1, 1: 0}``；传 "none" 表示不重映射。"""
+    if text.strip().lower() == "none":
+        return {}
+    mapping: dict[int, int] = {}
+    for item in text.split(","):
+        key, _, value = item.partition(":")
+        mapping[int(key)] = int(value)
+    return mapping
 
 
 def _check_leakage(args: argparse.Namespace) -> int:
@@ -77,6 +91,14 @@ def _preflight(args: argparse.Namespace) -> int:
     print(json.dumps(result, ensure_ascii=False, indent=2))
     print(summarize(result))
     return 0 if result["ok"] else 1
+
+
+def _aggregate(args: argparse.Namespace) -> int:
+    report = build_aggregate(args.prefix)
+    paths = write_aggregate(report, args.out)
+    print(report["markdown"])
+    print(json.dumps(paths, ensure_ascii=False, indent=2))
+    return 0
 
 
 def _report(args: argparse.Namespace) -> int:
@@ -105,6 +127,10 @@ def build_parser() -> argparse.ArgumentParser:
     grouped.add_argument(
         "--link", default="auto", choices=["auto", "symlink", "hardlink", "copy"]
     )
+    grouped.add_argument(
+        "--label-map", default="0:1,1:0",
+        help='源类别→团队类别，默认 "0:1,1:0"（Dead→dead_fish, Live→live_fish）；"none" 表示原样复制',
+    )
     grouped.set_defaults(func=_build_grouped)
 
     leakage = sub.add_parser("check-leakage", help="检查弱口径与强口径是否跨集合")
@@ -118,6 +144,14 @@ def build_parser() -> argparse.ArgumentParser:
     preflight.add_argument("--expected-groups", type=int, default=52)
     preflight.add_argument("--group-regex", default=DEFAULT_GROUP_PATTERN)
     preflight.set_defaults(func=_preflight)
+
+    aggregate = sub.add_parser("aggregate", help="汇总多次训练（多种子）的指标")
+    aggregate.add_argument(
+        "--prefix", action="append", required=True,
+        help="run 前缀，例如 runs/exp-006-seed0（可重复传多次）",
+    )
+    aggregate.add_argument("--out", required=True, help="输出目录")
+    aggregate.set_defaults(func=_aggregate)
 
     report = sub.add_parser("report", help="用落盘的逐图记录重算报告")
     report.add_argument("--records", required=True, help="cls-records.jsonl")

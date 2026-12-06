@@ -6,6 +6,19 @@
 规则：**每个 Cell 的预期输出对不上就停下**，把输出贴回给负责人；不要在报错后继续往下点。
 整份手册对应一个 10 epoch、416 输入的基线，T4 上预计 25–40 分钟训练 + 2 分钟评估。
 
+
+> **数据源备选（2026-12-06）**：Zenodo 出现 504/403 期间，可直接用上游 GitHub 仓库的
+> 同一份导出：
+>
+> ```bash
+> git clone --depth 1 --filter=blob:none --sparse https://github.com/PA-RRanjan/RAS-MortDB.git /content/ras_src
+> cd /content/ras_src && git sparse-checkout set dataset
+> ```
+>
+> 然后 `build-grouped --source /content/ras_src`。实测 train 2800/2800、valid 400/400、
+> test 200/200，框数 12735（Dead 5273 / Live 7462）与 Zenodo 包一致。
+> 注意标签是 `0=Dead / 1=Live`，`build-grouped` 默认会重映射成团队口径。
+
 ## Cell 0：确认 GPU 运行时
 
 ```python

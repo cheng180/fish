@@ -5,6 +5,13 @@
 > 本记录由 `cls` 模块主责维护，配置见
 > `training/modules/classification/configs/cls-004-ras-mortdb-grouped.yaml`。
 
+> ⚠ **更正（2026-12-06）**：`build-grouped` 当时只复制标签、没有做类别重映射，而源数据是
+> `0=Dead / 1=Live`、`data.yaml` 写的是 `0=live_fish / 1=dead_fish`，所以本文中的
+> **`live_fish` / `dead_fish` 两列需要对调**才是真实语义（总体 mAP 不受影响）。
+> `mortality` 分层实际统计的是源 `id 1`，即真实 `Live` 数量。
+> 修复见 `src/split_builder.py` 的 `label_map`（默认 `{0: 1, 1: 0}`），
+> 重跑实验为 `EXP-006`。
+
 ## 1. 实验身份
 
 - 实验编号：`EXP-004`
@@ -212,6 +219,7 @@ val 每张无死鱼帧平均 **1.27 个死鱼误报**（165/130），test 0.37 �
   SHA256 `77d8572783addd8be5224221cd4d23ba9cb04310e5a826a59c6a6318905770d5`
 - 报告：`runs/exp-004-ras-mortdb-grouped-val/cls-eval/`、`runs/exp-004-ras-mortdb-grouped-test/cls-eval/`
   （各含 JSON / Markdown / 两张 PNG / 逐图记录）
+- 工作报告：[`docs/reports/2026-12-02-姜瀚镇-EXP-004防泄漏划分训练/`](../reports/2026-12-02-姜瀚镇-EXP-004防泄漏划分训练/工作报告.md)
 - 结果视频：无（静态数据集）
 - 单帧推理：预处理 0.1 ms、推理 4.0 ms、后处理 2.1 ms（T4）
 

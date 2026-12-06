@@ -98,10 +98,16 @@ python -m modules.classification.src.cli preflight `
   --data <grouped>\data.yaml `
   --config modules/classification/configs/cls-004-ras-mortdb-grouped.yaml
 
-# 按「桶号+日期」整组重划分（生成 data.yaml + split-manifest.json）
+# 按「桶号+日期」整组重划分（默认把源 0=Dead/1=Live 重映射为团队 0=live_fish/1=dead_fish；
+# 数据也可以取自上游 GitHub 仓库 PA-RRanjan/RAS-MortDB 的 dataset/，与 Zenodo 包同一份导出）
 python -m modules.classification.src.cli build-grouped `
   --source D:\fish_data\ras-mortdb\RAS-MortDB-v1.1.0 `
   --out D:\fish_data\ras-mortdb\grouped
+
+# 多种子汇总：读 N 次评估的 cls-metrics.json，输出 mean/std/min/max + Markdown 表
+python -m modules.classification.src.cli aggregate `
+  --prefix runs\exp-006-seed0 --prefix runs\exp-006-seed1 --prefix runs\exp-006-seed2 `
+  --out runs\exp-006-aggregate
 
 # 两道泄漏检查（弱口径：源图键；强口径：桶号_日期 组键）
 python -m modules.classification.src.cli check-leakage --data D:\fish_data\ras-mortdb\grouped\data.yaml
