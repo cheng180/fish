@@ -18,7 +18,7 @@
 
 - 业务应用：TypeScript monorepo；Web 前端和业务 API、任务编排、共享类型统一使用 TypeScript。
 - Agent（可选）：只有需要自然语言报告解读、问答或流程编排时，才增加独立 Java 21 + Spring Boot + Spring AI 服务。
-- 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种检测、照片批次逐张检测、叠加渲染/标注图与结构化报告回填；活死分类、十二类实例分割推理、跟踪和 GPU 推理作为后续能力（训练侧 `seg` 模块已建立，推理服务尚未接入；报告里以 `uncertain` + `limitations` 如实标注）。
+- 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种实例分割（seg-002-fish10）、照片批次逐张分割、掩码+鱼种标签叠加与结构化报告回填；活死分类、跟踪和 GPU 推理作为后续能力（健康状态仍以 `uncertain` + `limitations` 如实标注）。
 - 训练：AutoDL + Conda + Python 3.10；深度学习训练和 GPU 推理保留 Python，不强行改成 TypeScript。
 - 详细报告：在检测/分割结果之上提供像素尺寸、相对画面长边/面积、按类别尺寸明细；没有相机标定或景深校正时不输出厘米/体重等物理尺寸。
 
@@ -158,7 +158,7 @@ $py = "D:\tools\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python
 & $py -m model_service.run_once --video "D:\path\sample.mp4" --out-dir test-output/offline
 ```
 
-- 模型权重：`training/modules/detection/weights/det-002-ten-class/det-002-ten-class.onnx`（十类、416×416 输入）；
+- 模型权重：`training/modules/segmentation/weights/seg-002-fish10/best.onnx`（十类实例分割、640×640 输入；模型卡同目录）；
 - 报告契约：`report-1.0`，`health` 目前全部 `uncertain`（二分类权重未部署）、无跟踪（`trackCount=0` 并在 `counts.note` 说明）、尺寸只有 pixel；
 - 详细说明：`services/model-service/README.md`、`services/model-service/EVIDENCE.md`、`docs/design/modules/model-service-runtime.md`；
 - 服务端单测：`cd services/model-service && python -m unittest discover -s tests -v`。
@@ -280,7 +280,7 @@ Copy-Item .\skills\deep-learning\fish-deep-learning $skillRoot -Recurse -Force
 ### 3. 标准工作流程
 
 1. 先创建 Issue：写清背景、目标/非目标、影响模块、验收条件、依赖和风险。
-2. 个人分支从最新 `main` 创建（所有人一致）：模型组分支名带模块代号 `train/cls-*`（二分类）、`train/det-*`（十类鱼种目标检测）、`train/seg-*`（十二类鱼种实例分割）、`train/underwater-*`（水下数据），其他模块用 `feat/`、`fix/`、`docs/`。示例：`feat/123-video-upload`、`train/cls-ras-mortdb-baseline`、`docs/125-dataset-report`。`model/framework` 已归档只读，不再作为起点。
+2. 个人分支从最新 `main` 创建（所有人一致）：模型组分支名带模块代号 `train/cls-*`（二分类）、`train/det-*`（十类鱼种目标检测）、`train/seg-*`（十类鱼种实例分割）、`train/underwater-*`（水下数据），其他模块用 `feat/`、`fix/`、`docs/`。示例：`feat/123-video-upload`、`train/cls-ras-mortdb-baseline`、`docs/125-dataset-report`。`model/framework` 已归档只读，不再作为起点。
 3. 按工作起始日期、姓名和工作内容创建报告目录：
 
    ```text

@@ -24,9 +24,9 @@ DEFAULT_SAMPLE_FPS = 2.0
 DEFAULT_CONF_THRESHOLD = 0.25
 DEFAULT_IOU_THRESHOLD = 0.45
 DEFAULT_API_BASE_URL = "http://127.0.0.1:3001/api/v1"
-DEFAULT_MODEL_SUBPATH = "training/modules/detection/weights/det-002-ten-class/det-002-ten-class.onnx"
-DEFAULT_MODEL_NAME = "det-002-ten-class (YOLO26n ONNX)"
-DEFAULT_MODEL_VERSION = "det-002-ten-class:v0.1"
+DEFAULT_MODEL_SUBPATH = "training/modules/segmentation/weights/seg-002-fish10/best.onnx"
+DEFAULT_MODEL_NAME = "seg-002-fish10 (YOLO26n-seg ONNX)"
+DEFAULT_MODEL_VERSION = "seg-002-fish10:v0.1"
 
 
 class ConfigError(RuntimeError):
@@ -129,7 +129,8 @@ def _default_model_path(repo_root: Path) -> Path:
     direct = repo_root / DEFAULT_MODEL_SUBPATH
     if direct.is_file():
         return direct
-    weights_root = repo_root / "training" / "modules" / "detection" / "weights"
+    # 只回退到新的 seg 权重目录，禁止回退到旧 det 权重。
+    weights_root = repo_root / "training" / "modules" / "segmentation" / "weights"
     if weights_root.is_dir():
         onnx_files = sorted(weights_root.rglob("*.onnx"))
         if onnx_files:

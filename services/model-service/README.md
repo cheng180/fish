@@ -1,7 +1,7 @@
 # Fish Vision 模型服务运行时（Python worker）
 
 `services/model-service` 是 Fish Vision 的**运行时模型服务**：从 TypeScript 后端领取分析任务，
-做视频探测/抽帧、YOLO 目标检测、叠加渲染，生成符合 `ReportSchema` 的结构化报告并回填。
+做视频探测/抽帧、YOLO 实例分割、掩码/标签叠加渲染，生成符合 `ReportSchema` 的结构化报告并回填。
 
 > 训练/评估/导出**不在这里**。训练侧入口是 `training/control/run.py` 与
 > `training/modules/{detection,classification,underwater}`；本服务只加载导出好的 ONNX 权重做推理。
@@ -132,9 +132,9 @@ report.json                               # 额外拷到输出根目录，方便
 | `WORKER_TOKEN` | 空 | worker 模式必填，`X-Worker-Token` 鉴权 |
 | `API_BASE_URL` | `http://127.0.0.1:3001/api/v1` | 后端 API 根地址 |
 | `STORAGE_DIR` | `storage`（相对 `apps/api`） | 与后端共用；相对路径按后端启动目录解析 |
-| `MODEL_PATH` | `training/.../det-002-ten-class.onnx` | ONNX 权重路径（自动找 `weights/**/*.onnx` 兜底） |
-| `MODEL_NAME` | `det-002-ten-class (YOLO26n ONNX)` | 报告 `processing.modelName` |
-| `MODEL_VERSION` | `det-002-ten-class:v0.1` | 离线报告/`modelVersion=default` 时使用 |
+| `MODEL_PATH` | `training/modules/segmentation/weights/seg-002-fish10/best.onnx` | ONNX 权重路径（自动找 segmentation weights 兜底） |
+| `MODEL_NAME` | `seg-002-fish10 (YOLO26n-seg ONNX)` | 报告 `processing.modelName` |
+| `MODEL_VERSION` | `seg-002-fish10:v0.1` | 离线报告/`modelVersion=default` 时使用 |
 | `SAMPLE_FPS` | `2` | 默认抽帧率；任务参数 `parameters.sampleFps` 优先 |
 | `CONF_THRESHOLD` | `0.25` | 默认置信度阈值；任务参数优先 |
 | `IOU_THRESHOLD` | `0.45` | NMS IoU 阈值 |
@@ -204,15 +204,15 @@ report.json                               # 额外拷到输出根目录，方便
 & $py -m model_service.run_once --video <sample.mp4> --out-dir test-output/offline-sample --sample-fps 5
 ```
 
-实际测试数据（本机、样例视频、det-002 ONNX）见 [EVIDENCE.md](EVIDENCE.md)：
+实际测试数据（本机、样例视频、seg-002-fish10 ONNX）见 [EVIDENCE.md](EVIDENCE.md)：
 离线 75 帧 / 149 条检测 / 平均 1.987 条每帧 / overlay 3.2MB，且后端端到端链路
 （上传→建任务→worker→报告落库→结果视频下载）跑通。
 
 ## 11. 已知限制
 
-- 检测模型 ONNX 实际输入是 **416×416**（以模型文件 shape 为准；代码自适应，不硬编码 640）；
+- 分割模型 ONNX 实际输入是 **640×640**，输出 `[1,46,8400]` + proto `[1,32,160,160]`（代码自适应 shape，不硬编码类别数/输入尺寸）；
 - 活/死二分类（cls）权重未部署到运行时，`health` 只能全部 `uncertain`；
 - 无多目标跟踪，`trackCount` 固定 0；
 - 叠加视频按 `sampleFps` 抽帧后编码（帧率=采样率），不是原视频逐帧；
-- 分割模型接入后，overlay 以 mask + 鱼种标签为主，不画框/HUD；当前检测模型仍走框 fallback。
-- CPU 推理约 20ms/帧（416 输入）；后端协议/部署说明见设计文档。
+- 当前默认加载 seg-002-fish10：overlay 以 mask + 鱼种标签为主，不画框/HUD；只有无 mask 时才走框 fallback。
+- CPU 推理约 20ms/帧（seg-002 为 640 输入，实际耗时以机器为准）；后端协议/部署说明见设计文档。

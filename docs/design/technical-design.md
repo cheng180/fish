@@ -184,7 +184,7 @@ GET    /api/v1/internal/worker/jobs/:id/artifacts/:name
 模型训练/图像识别总模块
 ├─ cls        活鱼死鱼二分类    training/modules/classification/   （主责：姜瀚镇）
 ├─ det        十类鱼种目标检测  training/modules/detection/        （主责：刘浩洋）
-├─ seg        十二类鱼种实例分割 training/modules/segmentation/     （主责：刘浩洋，协作：潘禹恒）
+├─ seg        十类鱼种实例分割 training/modules/segmentation/       （主责：刘浩洋，协作：潘禹恒）
 ├─ underwater 水下数据          training/modules/underwater/       （主责：潘禹恒）
 │  (框架)     各模块自带 fish_train（cls、det、seg 各一份）
 └─ control/   控制程序          training/control/run.py
@@ -192,7 +192,7 @@ GET    /api/v1/internal/worker/jobs/:id/artifacts/:name
 
 - **`cls`**：`live_fish` / `dead_fish` 二分类（`task: detect`）的配置、数据转换与校验、类别级指标、死鱼误报漏报和场景分层评估。基线由刘浩洋提交（EXP-001）。
 - **`det`**：十类淡水鱼种的**矩形框检测**（`task: detect`）配置、数据转换与校验、类别级 mAP、易混品种与误检漏检；自带 `fish_train` 框架，接口形状与 `cls` 相同。
-- **`seg`**：十二类鱼种**实例分割**（`task: segment`，YOLO26-seg）配置、Fish1 数据校验/切分、box+mask 类别级指标与 mask 输出约定；主责刘浩洋，潘禹恒协作。
+- **`seg`**：十类鱼种**实例分割**（`task: segment`，YOLO26-seg）配置、Fish1 数据校验/切分、box+mask 类别级指标与 mask 输出约定；当前部署 seg-002-fish10，主责刘浩洋，潘禹恒协作。
 - **`underwater`**：水下数据清洗、增强算法、数据集版本与 manifest；当前只有接口声明（`status: not_implemented`），只做数据不做训练。
 
 **隔离与接口化**：模块之间**不互相 import**，跨模块动作由 `training/control/run.py` 调用各模块 `api.py` 的 `describe`/`load_config`/`train`/`evaluate`/`export`；模块之间只通过数据契约协作（`underwater` 产出数据集版本，`cls`/`det`/`seg` 引用路径）。`cls`、`det`、`seg` 各自带一份 `fish_train` 框架，**类别体系解耦**（`cls`：`live_fish`/`dead_fish`；`det`：十类鱼种；`seg`：十二类鱼种），互不引用、不要求一致。
@@ -204,7 +204,7 @@ GET    /api/v1/internal/worker/jobs/:id/artifacts/:name
 - [模型训练/图像识别总模块](modules/model-image-understanding.md)
 - [活鱼死鱼二分类（cls）](modules/live-dead-classification.md)
 - [十类鱼种目标检测（det）](modules/fish-species-detection.md)
-- [十二类鱼种实例分割（seg）](modules/fish-species-segmentation.md)
+- [十类鱼种实例分割（seg）](modules/fish-species-segmentation.md)
 - [水下数据（underwater）](modules/underwater-data-processing.md)
 - [框架包与调参规范](modules/model-training-strategy.md)
 - [历史：死鱼识别](modules/dead-fish-recognition.md)（已并入 `cls`，仅作参考）

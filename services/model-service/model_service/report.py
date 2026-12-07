@@ -179,15 +179,27 @@ def _average(values: list[float]) -> float:
     return sum(values) / len(values) if values else 0.0
 
 
+def _polygon_area(points: tuple[tuple[float, float], ...]) -> float:
+    """鞋带公式计算分割多边形面积（原图像素²）。"""
+    if len(points) < 3:
+        return 0.0
+    total = 0.0
+    for index, (x1, y1) in enumerate(points):
+        x2, y2 = points[(index + 1) % len(points)]
+        total += x1 * y2 - x2 * y1
+    return abs(total) / 2.0
+
+
 def _measure_detection(
     detection: Detection,
     image_width: int | None,
     image_height: int | None,
 ) -> dict[str, float | None]:
-    """检测框的像素与相对尺寸；相对值只在画面尺寸有效时计算。"""
+    """实例的像素与相对尺寸；有 mask 时面积使用 mask 面积。"""
     width = detection.width
     height = detection.height
-    area = detection.area
+    has_mask = bool(detection.mask and len(detection.mask) >= 3)
+    area = _polygon_area(detection.mask) if detection.mask else detection.area
     length = max(width, height)
     if image_width and image_height and image_width > 0 and image_height > 0:
         relative_length: float | None = length / max(image_width, image_height)
@@ -202,6 +214,7 @@ def _measure_detection(
         "lengthPixels": length,
         "relativeLength": relative_length,
         "relativeArea": relative_area,
+        "hasMask": 1.0 if has_mask else 0.0,
     }
 
 
@@ -258,6 +271,8 @@ def _build_size(
                     break
 
     overall = _size_block(all_measurements)
+    mask_count = sum(1 for item in all_measurements if item.get("hasMask"))
+    method = "mask" if mask_count else "box"
     per_class: list[dict[str, Any]] = []
     for class_id, measurements in sorted(
         by_class.items(), key=lambda item: (-len(item[1]), item[0])
@@ -279,14 +294,15 @@ def _build_size(
     ]
     result: dict[str, Any] = {
         "unit": "pixel",
-        "method": "box",
+        "method": method,
         **overall,
         "distribution": distribution,
         "note": (
             "pixel 单位：averagePixels=检测框面积均值，averageWidth/HeightPixels=框宽高均值，"
             "averageLengthPixels=框长边均值；averageRelativeLength=长边/画面长边，"
             "averageRelativeArea=框面积/画面面积。相对值不是厘米；无相机标定/景深校正时不换物理单位。"
-            "当前 method=box（检测框），实例分割接入后切换为 mask 可得到更贴合的面积。"
+            f"当前 method={method}（{'实例掩码' if method == 'mask' else '检测框'}）；"
+            "面积口径与 method 一致，不把框面积和 mask 面积混用。"
         ),
     }
     if per_class:
@@ -300,15 +316,15 @@ def _default_limitations(report_input: ReportInput, total_detections: int, frame
         "不能据此判断死亡数量或死亡率。",
         "未启用多目标跟踪：trackCount 固定为 0，无法给出视频内去重后的个体数；"
         "averageFishPerFrame 只是抽帧单帧检测数均值，两者不可混用。",
-        "size 单位为 pixel/相对画面比例，当前基于检测框；未做相机标定与景深校正，不能换算厘米、体重等物理尺寸。分割推理接入后 method=mask 只能用更贴合的面积，仍不改变“无标定不出物理单位”。",
+        "size 单位为 pixel/相对画面比例；有实例掩码时面积使用 mask（method=mask），无 mask 时使用检测框。未做相机标定与景深校正，不能换算厘米、体重等物理尺寸；mask 只表示轮廓，不改变这个边界。",
         (
             f"按 {report_input.sample_fps:g} fps 抽帧共 {frame_count} 帧"
             f"（视频时长 {report_input.video_info.duration_ms / 1000.0:.2f}s），非逐帧全量分析；"
             "快速游动、重叠遮挡、画面边缘可能漏检。"
         ),
         (
-            f"检测模型实际 ONNX 输入为 {report_input.model_input_width}×{report_input.model_input_height}"
-            "（以模型文件 shape 为准，不硬编码 640）；跨源十类鱼种检测存在域偏移风险。"
+            f"分割模型实际 ONNX 输入为 {report_input.model_input_width}×{report_input.model_input_height}"
+            "（以模型文件 shape 为准，不硬编码 640）；同源测试集指标不代表真实水下场景。"
         ),
         "报告为辅助统计结果，低置信度/无检测时间段已写入 risks，仍需人工复核原视频。",
     ]

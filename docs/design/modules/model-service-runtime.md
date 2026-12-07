@@ -3,14 +3,14 @@
 ## 1. 目标与边界
 
 为 Fish Vision 补齐**运行时推理 worker**：接住 TypeScript 后端的分析任务，完成视频探测、按时间抽帧、
-十类鱼种目标检测/分割、叠加渲染与结构化报告，并把结果按 `report-1.0` 契约回填。
+十类鱼种实例分割、叠加渲染与结构化报告，并把结果按 `report-1.0` 契约回填。
 
 - **负责**：视频解码/抽帧、YOLO ONNX 推理、分割掩码/矩形框叠加、逐帧结果、报告生成、worker 主循环
   （claim/probe/progress 心跳/result 失败上报）。
 - **不负责**：训练、评估、模型导出（`training/control/run.py` + `training/modules/*`）；
   业务状态机、权限、任务表、报告落库与产物鉴权（`apps/api`）；前端展示（`apps/web`）。
 - **不做**：多目标跟踪（`trackCount` 暂为 0）、活/死二分类推理（权重未部署，`health` 全 uncertain）、
-  相机标定/物理尺寸换算、实例分割推理（训练侧 `seg` 已建立，运行时尚未接入）。
+  相机标定/物理尺寸换算、跟踪与 GPU 推理。
 
 工作空间：`services/model-service/`。协议见 `docs/design/model-service-protocol.md`。
 
@@ -100,8 +100,8 @@ sequenceDiagram
    → `/255` → CHW → onnxruntime CPU → 后处理：
    - 布局识别：`[1,4+nc,N]` / `[1,N,4+nc]` / 带 objectness 的 `5+nc` / 已 NMS 的 `[N,6]`；
    - 类别 logits 兜底 sigmoid；置信度过滤 + class-aware numpy NMS；坐标反 letterbox 并 clip；
-   - **本仓库 det-002 的 ONNX 实际输入是 `[1,3,416,416]`、输出 `[1,14,3549]`**（不是文档里常见的 640），
-     代码以模型文件 shape 为准，并把实际输入尺寸写进报告 limitations。
+   - **seg-002 的 ONNX 实际输入是 `[1,3,640,640]`，输出 `[1,46,8400]`（4 框 + 10 类 + 32 mask 系数）
+     + proto `[1,32,160,160]`**；代码自动识别 seg 双输出并解码 mask polygon。
 5. **叠加**：有 mask 时画半透明鱼体多边形 + 鱼种标签，不画框/HUD；无 mask 时回退框 + 置信度 + HUD；原始标注帧通过 rawvideo 管道送
    `libx264` 编码成 `overlay.mp4`（无中间图片文件；奇数宽高 pad 到偶数）。
 6. **产物**：`result.json`（逐帧可追溯：frameIndex/timestampMs/classId/confidence/box，可选 mask 多边形）+ `report.json`。
@@ -127,14 +127,14 @@ sequenceDiagram
 | `jobId` / `videoId` | 来自任务 payload，必须与后端任务一致 |
 | `generatedAt` | UTC ISO（毫秒 + `Z`） |
 | `video` | 文件名 + 探测的 durationMs/width/height |
-| `processing.modelName` | 配置 `MODEL_NAME`（det-002-ten-class · YOLO26n ONNX） |
+| `processing.modelName` | 配置 `MODEL_NAME`（seg-002-fish10 · YOLO26n-seg ONNX） |
 | `processing.modelVersion` | 任务登记版本；`default` 时用本地 `MODEL_VERSION` |
 | `processing.durationMs` | 推理+叠加实际耗时 |
 | `processing.parameters` | `sampleFps/overlay/confidenceThreshold` + `extra{iouThreshold,modelInputWidth,modelInputHeight,sampledFrames}` |
 | `counts.averageFishPerFrame` | 抽帧单帧检测数均值（保留 3 位） |
 | `counts.trackCount` | **固定 0**（无跟踪），`counts.note` 说明不可与平均鱼数混用 |
 | `species` | 按类别聚合：中文 `label`、`count`、`ratio=count/总检测数`、`averageConfidence` |
-| `size` | `unit=pixel`、`method=box`；`averagePixels`=框面积均值，`averageWidth/HeightPixels`、`averageLengthPixels`，可选 `averageRelativeLength/Area` 与 `perClass[]` 类别明细；按长边分桶；note 说明未标定。分割推理接入后 method=mask 使用 mask 面积，仍不输出物理单位。 |
+| `size` | `unit=pixel`；有 mask 时 `method=mask`、`averagePixels`=mask 鞋带面积均值，无 mask 时 `method=box`；`averageWidth/HeightPixels`、`averageLengthPixels`、可选 `averageRelativeLength/Area` 与 `perClass[]` 类别明细；按长边分桶；note 说明未标定。 |
 | `health` | `normal=0`、`suspectedDead=0`、`uncertain=检测总数`（cls 权重未部署） |
 | `risks` | 连续 `NO_DETECTION` 段、最高置信度 <0.40 的 `LOW_CONFIDENCE` 段（含 startMs/endMs/confidence） |
 | `limitations` | 健康不可判、无跟踪、未标定、抽帧非全量、实际输入分辨率、需人工复核 |
@@ -199,7 +199,7 @@ $py = "D:\tools\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python
   ONNX；本服务只消费 `MODEL_PATH` 指向的 ONNX，不加载 `.pt`（误配时报 `MODEL_LOAD_FAILED` 并提示先导出）。
 - **类别字典**：运行时镜像 `training/modules/detection/fish_train/labels.py` 的 `CLASSES/CLASSES_ZH`；
   训练侧改类别顺序必须同步 `model_service/labels.py`，否则报告标签错位。两模块不互相 import（独立部署、独立依赖）。
-- **模型版本映射**：当前部署只有 det-002 一套 ONNX。任务登记 `modelVersion` 会写入报告；
+- **模型版本映射**：当前默认部署 seg-002-fish10 一套 ONNX。任务登记 `modelVersion` 会写入报告；
   若与本地 `MODEL_VERSION` 不同，会追加一条 limitation 说明"版本→权重映射由部署配置决定"，
   不在运行时做多权重路由（后续可在 `Settings` 增加版本映射表）。
 - **不做的事**：不在运行时训练/微调/评估，不读训练数据，不写 `runs/`，不改训练模块代码。
@@ -216,8 +216,8 @@ $py = "D:\tools\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python
 1. **健康判断缺失**：cls 活/死二分类权重未部署，`health.uncertain=检测总数`；后续部署后需在 pipeline
    对每个检测框裁剪送 cls（或在报告中按视频级聚合），并更新 limitations；
 2. **无跟踪**：`trackCount=0`；后续可接 ByteTrack/BoT-SORT，用轨迹去重得到视频内个体数；
-3. **尺寸未标定**：只输出 pixel 和相对画面比例；后续加相机标定/参考物后才可能给物理单位；当前 method=box，分割推理接入后可切 mask；
-4. **416 vs 640**：det-002 ONNX 实际导出为 416 输入，与部分文档口径不一致；运行时以模型 shape 为准，
+3. **尺寸未标定**：只输出 pixel 和相对画面比例；后续加相机标定/参考物后才可能给物理单位；分割推理下 method=mask；
+4. **640 输入**：seg-002 ONNX 实际导出为 640 输入；运行时以模型 shape 为准，
    若重新导出 640 权重，代码无需改动（报告会记录实际输入尺寸）；
 5. **抽帧而非逐帧**：默认 2 fps、任务可配 5 fps；快速游动/遮挡可能漏检，报告 risks 供人工复核；
 6. **性能**：CPU（onnxruntime）416 输入约 20ms/帧；样例 15s、5fps、75 帧端到端约 7-9s。

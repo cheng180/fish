@@ -11,8 +11,8 @@ type StageDefinition = { key: string; label: string; hint: string };
 const VIDEO_STAGES: StageDefinition[] = [
   { key: "STARTING", label: "领取任务", hint: "模型服务已接单" },
   { key: "PROBING", label: "探测视频", hint: "读取时长 / 分辨率 / 帧率" },
-  { key: "MODEL", label: "加载模型", hint: "载入十类鱼种检测权重" },
-  { key: "INFER", label: "逐帧检测", hint: "抽帧 + 目标检测 + 去重" },
+  { key: "MODEL", label: "加载模型", hint: "载入十类鱼种分割权重" },
+  { key: "INFER", label: "逐帧分割", hint: "抽帧 + 实例分割 + 去重" },
   { key: "RENDERING", label: "叠加渲染", hint: "分割掩码/框 + 鱼种标签" },
   { key: "REPORTING", label: "生成报告", hint: "结构化指标与风险片段" },
 ];
@@ -21,8 +21,8 @@ const VIDEO_STAGES: StageDefinition[] = [
 const PHOTO_STAGES: StageDefinition[] = [
   { key: "STARTING", label: "领取任务", hint: "模型服务已接单" },
   { key: "PROBING", label: "读取照片", hint: "读取图片尺寸 / 解压 ZIP" },
-  { key: "MODEL", label: "加载模型", hint: "载入十类鱼种检测权重" },
-  { key: "INFER", label: "逐张检测", hint: "逐张目标检测并标注鱼种" },
+  { key: "MODEL", label: "加载模型", hint: "载入十类鱼种分割权重" },
+  { key: "INFER", label: "逐张分割", hint: "逐张实例分割并标注鱼种" },
   { key: "RENDERING", label: "生成标注图", hint: "分割掩码/框 + 鱼种标签" },
   { key: "REPORTING", label: "生成报告", hint: "汇总鱼种、健康与逐张备注" },
 ];
@@ -206,8 +206,8 @@ export function AnalysisPage() {
           <p className="analysis-subtitle">
             {succeeded
               ? isPhoto
-                ? "逐张检测结果、鱼种统计与标注图已写入报告。"
-                : "检测结果、鱼种统计与风险片段已写入报告。"
+                ? "逐张分割结果、鱼种统计与标注图已写入报告。"
+                : "分割结果、鱼种统计与风险片段已写入报告。"
               : job?.status === "FAILED"
                 ? `${job.failureCode ?? "ANALYSIS_FAILED"}${job.failureMessage ? ` · ${job.failureMessage}` : ""}`
                 : job?.status === "CANCELLED"
@@ -313,7 +313,7 @@ export function AnalysisPage() {
       <footer className="analysis-footer">
         <span className="mono">任务创建于 {job ? formatDateTime(job.createdAt) : "—"}</span>
         <span className="mono">
-          MODEL {job?.modelVersion ?? "fish-yolo26-detect"} · ATTEMPT {job?.attemptCount ?? 0}
+          MODEL {job?.modelVersion && job.modelVersion !== "default" ? job.modelVersion : "seg-002-fish10"} · ATTEMPT {job?.attemptCount ?? 0}
         </span>
       </footer>
     </div>

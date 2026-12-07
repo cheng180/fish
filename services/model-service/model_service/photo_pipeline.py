@@ -343,6 +343,8 @@ class _PhotoHudAnnotator(FrameAnnotator):
             frame_number=frame_number,
             timestamp_ms=timestamp_ms,
         )
+        if not self.show_hud:
+            return annotated
         image = Image.fromarray(np.ascontiguousarray(annotated)).convert("RGB")
         draw = ImageDraw.Draw(image)
         # 先用与 FrameAnnotator 完全相同的字体/文本估算旧 HUD 尺寸，整块盖掉再画新文案，
@@ -365,8 +367,9 @@ class _PhotoHudAnnotator(FrameAnnotator):
 class _AnnotatorCache:
     """按图片尺寸缓存标注器，避免每张照片重复解析/加载中文字体。"""
 
-    def __init__(self, font_path: str | Path | None) -> None:
+    def __init__(self, font_path: str | Path | None, *, show_hud: bool = True) -> None:
         self._font_path = font_path
+        self._show_hud = bool(show_hud)
         self._annotators: dict[tuple[int, int], _PhotoHudAnnotator] = {}
         self.font_fallback = False
 
@@ -374,7 +377,12 @@ class _AnnotatorCache:
         key = (int(width), int(height))
         annotator = self._annotators.get(key)
         if annotator is None:
-            annotator = _PhotoHudAnnotator(key[0], key[1], font_path=self._font_path)
+            annotator = _PhotoHudAnnotator(
+                key[0],
+                key[1],
+                font_path=self._font_path,
+                show_hud=self._show_hud,
+            )
             self._annotators[key] = annotator
         if annotator.font_path is None:
             self.font_fallback = True
@@ -505,15 +513,15 @@ def _photo_limitations(
         "也不能与视频跟踪结果混用。",
         "健康状态不可用：活/死二分类（cls）模块权重未部署到运行时，health 全部计为 uncertain，"
         "不能据此判断死亡数量或死亡率。",
-        "size 单位为 pixel，未做相机标定与景深校正，不能换算厘米、体重等物理量。",
+        "size 单位为 pixel；有实例掩码时面积使用 mask（method=mask），无 mask 时使用检测框。未做相机标定与景深校正，不能换算厘米、体重等物理量。",
         (
             f"本批次共 {len(records)} 张照片（来自 {stats.input_files} 个上传文件），每张照片独立检测一次；"
             "ZIP 内非 jpg/jpeg/png/webp/bmp 条目、目录项与绝对路径/.. 等非法路径条目已忽略，"
             "压缩包内图片按文件名排序后处理。"
         ),
         (
-            f"检测模型实际 ONNX 输入为 {model_input_width}×{model_input_height}"
-            "（以模型文件 shape 为准，不硬编码 640）；跨源十类鱼种检测存在域偏移风险。"
+            f"分割模型实际 ONNX 输入为 {model_input_width}×{model_input_height}"
+            "（以模型文件 shape 为准，不硬编码 640）；同源测试集指标不代表真实水下场景。"
         ),
         "照片分辨率/拍摄距离不一致，目标过小或跨域时可能漏检；无检测/低置信度照片已在 photos[].note 标注人工复核提示，仍需人工核对原图。",
         "报告为辅助统计结果，不能作为死亡诊断或养殖决策的唯一依据。",
@@ -723,7 +731,7 @@ def process_photo_job(
         )
 
         photos_dir.mkdir(parents=True, exist_ok=True)
-        annotators = _AnnotatorCache(settings.font_path)
+        annotators = _AnnotatorCache(settings.font_path, show_hud=model_info.get("task") != "segment")
         records: list[PhotoRecord] = []
         for offset, source in enumerate(sources):
             rgb = _load_image_rgb(source)

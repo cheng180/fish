@@ -1,10 +1,10 @@
-# 十二类鱼种实例分割（seg）· 模块详细设计
+# 十类鱼种实例分割（seg）· 模块详细设计
 
 - 模块：Web/模型训练 / 实例分割
 - 功能模块：`seg`（`training/modules/segmentation/`）
 - 主责：刘浩洋；协作：潘禹恒
 - 数据集：Fish1 v1（Roboflow `yolov8-z3vfi/fish1-pv4ki`，CC BY 4.0）
-- 关联需求：在现有 `det` 十类检测之外，新增 12 类鱼种实例分割能力；输出框 + 掩码/多边形，供后续推理服务和报告使用。
+- 关联需求：在现有 `det` 十类检测之外，新增十类鱼种实例分割能力；当前部署模型为 seg-002-fish10；输出框 + 掩码/多边形，供后续推理服务和报告使用。
 - 对应技能：`skills/deep-learning/fish-segmentation/SKILL.md`
 
 ## 1. 目标与非目标
@@ -23,7 +23,7 @@
 - 本次不训练完整模型（本机无 GPU；正式训练在 AutoDL/GPU 上执行）；
 - 不修改 `services/model-service` 的推理实现，只定义输出边界；
 - 不把 Fish1 原始图片/标签、权重或 run 产物提交进 Git；
-- 不与 `det` 共用类别字典：`det` 是十类，`seg` 是十二类，各自维护。
+- 不与 `det` 共用类别字典：`det` 是十类，`seg` 也收敛到十类（去掉 caoyu/xunyu 两个稀有类），但两者类别集不同、各自维护。
 
 ## 2. 数据集
 
@@ -39,7 +39,7 @@
 | 原始划分 | **只有 `train`**，无官方 `valid/test`；源 `data.yaml` 引用的 val/test 不存在 |
 | 采集/导出 | 原始项目日期 2024-06-25；本次导出 2026-12-07 |
 
-### 2.1 十二类（顺序即 YOLO 类别 id）
+### 2.1 十类（顺序即 YOLO 类别 id）
 
 | id | 标签 | 中文名 | 实例数 |
 |---|---|---|---:|
@@ -106,7 +106,7 @@ training/modules/segmentation/
 
 ```python
 MODULE = "seg"
-TITLE = "十二类鱼种实例分割"
+TITLE = "十类鱼种实例分割"
 OWNER = "刘浩洋"
 COLLABORATORS = ("潘禹恒",)
 TASK = "segment"
