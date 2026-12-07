@@ -110,10 +110,45 @@ mAP 供 EXP-001 / det 同口径对比，`confusion.atOperatingPoint` 是业务�
 dead F1 是 0.7910。因此报告必须同时呈现两个点，评审时按「复核成本 vs 漏检代价」取舍；
 后续版本应改成按类别分别设阈值（dead / live 分开），不再用单一 recall 约束。
 
-推理侧据此映射健康状态：
-分数 ≥ 工作点且类别为 `dead_fish` → `SUSPECTED_DEAD`（帧级）；低于工作点 → `UNCERTAIN`；
-`dead_fish` 得分低于工作点但高于采集下限的部分不计入确定死亡数。该映射由
-`model-service` 实现，本模块只负责给出阈值和两侧的误报/漏报计数。
+### 6.2 推理侧阈值与健康状态映射（交接给 `model-service`）
+
+**阈值一律从该权重对应的 `cls-metrics.json` 读取，不许写死在推理代码里。**
+原因很直接：EXP-006 三个种子的工作点就落在不同位置——`dead_fish` 0.40 / 0.50 / 0.55，
+`live_fish` 0.35 / 0.40 / 0.40。模型版本一变，阈值必须跟着重取。
+
+读取位置与推荐参考值（EXP-006 三种子，val）：
+
+| 字段 | 含义 | 实测范围 | 部署取法 |
+|---|---|---|---|
+| `operatingPoint.perClass.dead_fish.threshold` | dead 的 recall≥0.90 工作点 | 0.40–0.55 | 取该值；无法解析时回退 0.50 |
+| `operatingPoint.perClass.live_fish.threshold` | live 的 F1 最大点 | 0.35–0.40 | 取该值；无法解析时回退 0.40 |
+| `operatingPoint.threshold` | 两类共用的旧工作点 | 0.40–0.55 | 仅兼容旧版本时使用 |
+| 采集下限 `T_low` | 低于此分数的框直接丢弃 | 固定 0.10 | 常量，不进报告 |
+
+健康状态映射（逐框、帧级）：
+
+| 条件 | 输出 `health` | 计数口径 | 备注 |
+|---|---|---|---|
+| 类别 `dead_fish` 且 score ≥ `T_dead` | `SUSPECTED_DEAD` | 计入“当前帧疑似死鱼数” | 首版一律带“疑似/待复核”文案 |
+| 类别 `live_fish` 且 score ≥ `T_live` | `LIVE` | 不计入死亡数 | |
+| 任一类 score ∈ [`T_low`, 该类阈值) | `UNCERTAIN` | 不计入确定死亡数 | 置 `needsReview=true` |
+| score < `T_low` | 丢弃 | 不计数 | 采集下限 |
+
+契约字段（结果 JSON 必须包含）：
+
+```text
+schemaVersion, jobId, attemptId, timestampMs,
+detections[]: { class, score, box, trackId?, health, healthConfidence, needsReview }
+```
+
+计数口径（报告与前端必须一致，设计 §6 已要求分开统计）：
+
+- **当前帧死鱼数**：该帧 `SUSPECTED_DEAD` 框数；
+- **视频内死鱼数（轨迹去重）**：同一 `trackId` 只计一次，取该轨迹内最高 `healthConfidence`；
+- `UNCERTAIN` 单独列一个数，不并入上面两者。
+
+阈值升级流程：换权重 → 重跑 `evaluate` → 把新的 `cls-metrics.json` 与阈值写进模型版本记录
+→ 在 PR 里说明阈值变化及对误报/漏报的影响。**没有对应报告的权重不允许上线。**
 
 ## 7. 评估要求
 
