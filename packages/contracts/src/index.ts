@@ -203,10 +203,36 @@ export const SpeciesStatSchema = z.object({
 });
 export type SpeciesStat = z.infer<typeof SpeciesStatSchema>;
 
+/**
+ * 单个类别的尺寸统计（可选）。
+ * 相对长度 = 检测框长边 / 画面长边；相对面积 = 检测框面积 / 画面面积。
+ * 没有相机标定时只能作为画面内相对大小，不是厘米。
+ */
+export const SizeClassStatSchema = z.object({
+  label: z.string().min(1),
+  count: z.number().int().nonnegative(),
+  averagePixels: z.number().nonnegative().optional(),
+  averageWidthPixels: z.number().nonnegative().optional(),
+  averageHeightPixels: z.number().nonnegative().optional(),
+  averageLengthPixels: z.number().nonnegative().optional(),
+  averageRelativeLength: z.number().min(0).max(1).optional(),
+  averageRelativeArea: z.number().min(0).max(1).optional(),
+});
+export type SizeClassStat = z.infer<typeof SizeClassStatSchema>;
+
 export const SizeStatSchema = z.object({
   unit: z.enum(["pixel", "relative"]),
+  /** box=检测框；mask=实例掩码（分割推理接入后使用）。旧报告没有该字段。 */
+  method: z.enum(["box", "mask"]).optional(),
   averagePixels: z.number().nonnegative().optional(),
+  averageWidthPixels: z.number().nonnegative().optional(),
+  averageHeightPixels: z.number().nonnegative().optional(),
   averageLengthPixels: z.number().nonnegative().optional(),
+  /** 平均相对长边：长边 / 画面长边，[0,1]。 */
+  averageRelativeLength: z.number().min(0).max(1).optional(),
+  /** 平均相对面积：框面积 / 画面面积，[0,1]。 */
+  averageRelativeArea: z.number().min(0).max(1).optional(),
+  perClass: z.array(SizeClassStatSchema).optional(),
   distribution: z
     .array(z.object({ bucket: z.string(), count: z.number().int().nonnegative() }))
     .optional(),

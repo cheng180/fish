@@ -3,14 +3,14 @@
 ## 1. 目标与边界
 
 为 Fish Vision 补齐**运行时推理 worker**：接住 TypeScript 后端的分析任务，完成视频探测、按时间抽帧、
-十类鱼种目标检测、叠加渲染与结构化报告，并把结果按 `report-1.0` 契约回填。
+十类鱼种目标检测/分割、叠加渲染与结构化报告，并把结果按 `report-1.0` 契约回填。
 
-- **负责**：视频解码/抽帧、YOLO ONNX 推理、矩形框叠加、逐帧结果、报告生成、worker 主循环
+- **负责**：视频解码/抽帧、YOLO ONNX 推理、分割掩码/矩形框叠加、逐帧结果、报告生成、worker 主循环
   （claim/probe/progress 心跳/result 失败上报）。
 - **不负责**：训练、评估、模型导出（`training/control/run.py` + `training/modules/*`）；
   业务状态机、权限、任务表、报告落库与产物鉴权（`apps/api`）；前端展示（`apps/web`）。
 - **不做**：多目标跟踪（`trackCount` 暂为 0）、活/死二分类推理（权重未部署，`health` 全 uncertain）、
-  相机标定/物理尺寸换算、像素级分割。
+  相机标定/物理尺寸换算、实例分割推理（训练侧 `seg` 已建立，运行时尚未接入）。
 
 工作空间：`services/model-service/`。协议见 `docs/design/model-service-protocol.md`。
 
@@ -38,7 +38,7 @@ services/model-service/
 │  ├─ api_client.py   # WorkerClient：claim/probe/progress/result/artifact，4xx 不重试、5xx/网络重试
 │  ├─ ffmpeg.py       # find_ffmpeg/probe_video/FrameReader/OverlayWriter
 │  ├─ inference.py    # letterbox、YoloOnnxDetector、decode_predictions、numpy NMS
-│  ├─ overlay.py      # PIL 画框 + 中文类别名 + 置信度 + HUD
+│  ├─ overlay.py      # PIL 分割掩码/框 + 中文类别名；mask 模式无 HUD
 │  ├─ report.py       # build_report + validate_report（对齐 ReportSchema）+ result.json payload
 │  ├─ pipeline.py     # process_job：探测→推理→叠加→result.json→report.json
 │  ├─ run_worker.py   # 循环 worker + ProgressReporter（progress/heartbeat）
@@ -102,9 +102,9 @@ sequenceDiagram
    - 类别 logits 兜底 sigmoid；置信度过滤 + class-aware numpy NMS；坐标反 letterbox 并 clip；
    - **本仓库 det-002 的 ONNX 实际输入是 `[1,3,416,416]`、输出 `[1,14,3549]`**（不是文档里常见的 640），
      代码以模型文件 shape 为准，并把实际输入尺寸写进报告 limitations。
-5. **叠加**：PIL 画框 + 中文类别名 + 置信度 + 左上角 HUD；原始标注帧通过 rawvideo 管道送
+5. **叠加**：有 mask 时画半透明鱼体多边形 + 鱼种标签，不画框/HUD；无 mask 时回退框 + 置信度 + HUD；原始标注帧通过 rawvideo 管道送
    `libx264` 编码成 `overlay.mp4`（无中间图片文件；奇数宽高 pad 到偶数）。
-6. **产物**：`result.json`（逐帧可追溯：frameIndex/timestampMs/box/classId/confidence）+ `report.json`。
+6. **产物**：`result.json`（逐帧可追溯：frameIndex/timestampMs/classId/confidence/box，可选 mask 多边形）+ `report.json`。
 7. **报告自检**：Python 侧 `validate_report` 按 ReportSchema 做必填/类型/范围检查后才提交，
    避免后端 `REPORT_REQUIRED/REPORT_MISMATCH/500`。
 
@@ -134,7 +134,7 @@ sequenceDiagram
 | `counts.averageFishPerFrame` | 抽帧单帧检测数均值（保留 3 位） |
 | `counts.trackCount` | **固定 0**（无跟踪），`counts.note` 说明不可与平均鱼数混用 |
 | `species` | 按类别聚合：中文 `label`、`count`、`ratio=count/总检测数`、`averageConfidence` |
-| `size` | `unit=pixel`；`averagePixels`=框面积均值，`averageLengthPixels`=长边均值；按长边分桶；note 说明未标定 |
+| `size` | `unit=pixel`、`method=box`；`averagePixels`=框面积均值，`averageWidth/HeightPixels`、`averageLengthPixels`，可选 `averageRelativeLength/Area` 与 `perClass[]` 类别明细；按长边分桶；note 说明未标定。分割推理接入后 method=mask 使用 mask 面积，仍不输出物理单位。 |
 | `health` | `normal=0`、`suspectedDead=0`、`uncertain=检测总数`（cls 权重未部署） |
 | `risks` | 连续 `NO_DETECTION` 段、最高置信度 <0.40 的 `LOW_CONFIDENCE` 段（含 startMs/endMs/confidence） |
 | `limitations` | 健康不可判、无跟踪、未标定、抽帧非全量、实际输入分辨率、需人工复核 |
@@ -216,7 +216,7 @@ $py = "D:\tools\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python
 1. **健康判断缺失**：cls 活/死二分类权重未部署，`health.uncertain=检测总数`；后续部署后需在 pipeline
    对每个检测框裁剪送 cls（或在报告中按视频级聚合），并更新 limitations；
 2. **无跟踪**：`trackCount=0`；后续可接 ByteTrack/BoT-SORT，用轨迹去重得到视频内个体数；
-3. **尺寸未标定**：只输出 pixel；后续加相机标定/参考物后可给 relative/物理单位；
+3. **尺寸未标定**：只输出 pixel 和相对画面比例；后续加相机标定/参考物后才可能给物理单位；当前 method=box，分割推理接入后可切 mask；
 4. **416 vs 640**：det-002 ONNX 实际导出为 416 输入，与部分文档口径不一致；运行时以模型 shape 为准，
    若重新导出 640 权重，代码无需改动（报告会记录实际输入尺寸）；
 5. **抽帧而非逐帧**：默认 2 fps、任务可配 5 fps；快速游动/遮挡可能漏检，报告 risks 供人工复核；

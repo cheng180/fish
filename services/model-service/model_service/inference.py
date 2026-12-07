@@ -37,11 +37,17 @@ class InferenceError(RuntimeError):
 
 @dataclass(frozen=True)
 class Detection:
-    """单个检测框（原视频像素坐标）。"""
+    """单个鱼类实例；box 必须有，mask 为可选的原始图像素多边形。
+
+    历史检测模型只产生 box；YOLO 分割模型接入后可附带 mask。
+    两者坐标都是原视频像素，mask 不参与类别 id 或置信度语义。
+    """
 
     class_id: int
     score: float
     box: tuple[float, float, float, float]  # x1, y1, x2, y2
+    #: 原图像素坐标的多边形（至少 3 个点）；检测模型不产生 mask。
+    mask: tuple[tuple[float, float], ...] | None = None
 
     @property
     def width(self) -> float:
@@ -56,13 +62,19 @@ class Detection:
         return self.width * self.height
 
     def to_dict(self, label: str, label_zh: str) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "classId": int(self.class_id),
             "label": label,
             "labelZh": label_zh,
             "confidence": round(float(self.score), 4),
             "box": [round(float(value), 1) for value in self.box],
         }
+        if self.mask and len(self.mask) >= 3:
+            payload["mask"] = {
+                "format": "polygon",
+                "points": [[round(float(x), 1), round(float(y), 1)] for x, y in self.mask],
+            }
+        return payload
 
 
 # ---------------------------------------------------------------- 几何/后处理

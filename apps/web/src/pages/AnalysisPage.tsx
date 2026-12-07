@@ -13,7 +13,7 @@ const VIDEO_STAGES: StageDefinition[] = [
   { key: "PROBING", label: "探测视频", hint: "读取时长 / 分辨率 / 帧率" },
   { key: "MODEL", label: "加载模型", hint: "载入十类鱼种检测权重" },
   { key: "INFER", label: "逐帧检测", hint: "抽帧 + 目标检测 + 去重" },
-  { key: "RENDERING", label: "叠加渲染", hint: "画框、中文类别与置信度" },
+  { key: "RENDERING", label: "叠加渲染", hint: "分割掩码/框 + 鱼种标签" },
   { key: "REPORTING", label: "生成报告", hint: "结构化指标与风险片段" },
 ];
 
@@ -23,7 +23,7 @@ const PHOTO_STAGES: StageDefinition[] = [
   { key: "PROBING", label: "读取照片", hint: "读取图片尺寸 / 解压 ZIP" },
   { key: "MODEL", label: "加载模型", hint: "载入十类鱼种检测权重" },
   { key: "INFER", label: "逐张检测", hint: "逐张目标检测并标注鱼种" },
-  { key: "RENDERING", label: "生成标注图", hint: "画框、中文类别与置信度" },
+  { key: "RENDERING", label: "生成标注图", hint: "分割掩码/框 + 鱼种标签" },
   { key: "REPORTING", label: "生成报告", hint: "汇总鱼种、健康与逐张备注" },
 ];
 
@@ -272,6 +272,12 @@ export function AnalysisPage() {
                   <span>主要鱼种</span>
                   <strong>{topSpecies.length > 0 ? topSpecies.map((item) => item.label).join(" / ") : "—"}</strong>
                 </div>
+                {report?.size.averageRelativeLength !== undefined && (
+                  <div>
+                    <span>平均相对长边</span>
+                    <strong>{(report.size.averageRelativeLength * 100).toFixed(1)}%</strong>
+                  </div>
+                )}
                 <div>
                   <span>不确定检测</span>
                   <strong>{report?.health ? report.health.uncertain : "—"}</strong>

@@ -329,6 +329,14 @@ class _PhotoHudAnnotator(FrameAnnotator):
         frame_number: int,
         timestamp_ms: int = 0,
     ) -> np.ndarray:
+        # 分割 mask 模式保持和视频一致的干净画面：不叠加照片 HUD。
+        if any(detection.mask and len(detection.mask) >= 3 for detection in detections):
+            return super().annotate(
+                rgb,
+                detections,
+                frame_number=frame_number,
+                timestamp_ms=timestamp_ms,
+            )
         annotated = super().annotate(
             rgb,
             detections,

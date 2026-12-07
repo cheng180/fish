@@ -1,8 +1,10 @@
-"""叠加渲染：PIL 画框 + 中文类别名 + 置信度，不依赖 OpenCV。
+"""叠加渲染：分割掩码 + 鱼种标签；无掩码时回退检测框 + HUD。
 
-每帧画：
-- 检测框（类别专属颜色）+ 标签 ``中文名 0.87``；
-- 左上角 HUD：采样帧序号 / 时间戳 / 本帧鱼数。
+每帧的展示口径：
+
+- **有 mask（分割推理）**：半透明鱼体多边形 + 类别名，不画框、不画 HUD；
+- **无 mask（当前检测推理 / fallback）**：检测框 + 中文类别名 + 置信度 + HUD；
+- HUD 只在检测框 fallback 模式显示，最终分割视频保持干净。
 
 字体优先用系统中文字体（Windows 默认微软雅黑），避免中文变豆腐块；
 没有中文字体时回退英文类别名并由调用方在 limitations 里说明。
@@ -21,6 +23,9 @@ from .inference import Detection
 from .labels import COLORS, CLASSES, CLASSES_ZH
 
 LOGGER = logging.getLogger(__name__)
+
+MASK_ALPHA = 72
+MASK_OUTLINE_ALPHA = 235
 
 
 def resolve_font(configured: str | Path | None = None) -> Path | None:
@@ -80,7 +85,7 @@ class FrameAnnotator:
                 LOGGER.warning("加载字体失败，回退默认字体：%s", self.font_path)
         return ImageFont.load_default(size=size)
 
-    def _label(self, detection: Detection) -> str:
+    def _label(self, detection: Detection, *, with_score: bool = True) -> str:
         if 0 <= detection.class_id < len(self.classes):
             english = self.classes[detection.class_id]
             if self.font_path is not None:
@@ -89,7 +94,40 @@ class FrameAnnotator:
                 name = english
         else:
             name = f"class_{detection.class_id}"
-        return f"{name} {detection.score:.2f}"
+        return f"{name} {detection.score:.2f}" if with_score else name
+
+    def _clamp_point(self, x: float, y: float) -> tuple[int, int]:
+        return (
+            max(0, min(self.width - 1, int(round(x)))),
+            max(0, min(self.height - 1, int(round(y)))),
+        )
+
+    def _draw_label(
+        self,
+        draw: ImageDraw.ImageDraw,
+        text: str,
+        x: int,
+        y: int,
+        color: tuple[int, int, int],
+    ) -> None:
+        left, top, right, bottom = draw.textbbox((0, 0), text, font=self._font)
+        text_width, text_height = right - left, bottom - top
+        label_top = y - text_height - 6
+        if label_top < 0:
+            label_top = y + 2
+        label_left = max(0, x)
+        draw.rectangle(
+            [label_left, label_top, label_left + text_width + 10, label_top + text_height + 4],
+            fill=color,
+        )
+        draw.text(
+            (label_left + 5, label_top + 1),
+            text,
+            font=self._font,
+            fill=(255, 255, 255),
+            stroke_width=1,
+            stroke_fill=(0, 0, 0),
+        )
 
     def annotate(
         self,
@@ -99,43 +137,56 @@ class FrameAnnotator:
         frame_number: int,
         timestamp_ms: int,
     ) -> np.ndarray:
-        """在 RGB 帧上绘制检测结果，返回新的 RGB ndarray（不修改入参）。"""
+        """在 RGB 帧上绘制结果，返回新的 RGB ndarray（不修改入参）。
+
+        任一条检测带 mask 时进入“分割展示”：只画掩码 + 鱼种标签（不画框/HUD）；
+        否则保持检测框 + 置信度 + HUD 的 fallback。
+        """
         image = Image.fromarray(np.ascontiguousarray(rgb)).convert("RGB")
-        draw = ImageDraw.Draw(image)
+        draw = ImageDraw.Draw(image, "RGBA")
+        has_mask = any(detection.mask and len(detection.mask) >= 3 for detection in detections)
+
         for detection in detections:
-            x1, y1, x2, y2 = (int(round(value)) for value in detection.box)
             color = COLORS[detection.class_id % len(COLORS)]
-            draw.rectangle([x1, y1, x2, y2], outline=color, width=self._thickness)
-            text = self._label(detection)
-            left, top, right, bottom = draw.textbbox((0, 0), text, font=self._font)
-            text_width, text_height = right - left, bottom - top
-            label_top = y1 - text_height - 6
-            if label_top < 0:
-                label_top = y1 + 2
-            label_left = max(0, x1)
-            draw.rectangle(
-                [label_left, label_top, label_left + text_width + 10, label_top + text_height + 4],
-                fill=color,
-            )
+            if detection.mask and len(detection.mask) >= 3:
+                points = [self._clamp_point(x, y) for x, y in detection.mask]
+                draw.polygon(
+                    points,
+                    fill=(*color, MASK_ALPHA),
+                )
+                outline = [*points, points[0]]
+                draw.line(
+                    outline,
+                    fill=(*color, MASK_OUTLINE_ALPHA),
+                    width=self._thickness,
+                    joint="curve",
+                )
+                x1, y1, _, _ = detection.box
+                self._draw_label(
+                    draw,
+                    self._label(detection, with_score=False),
+                    int(round(x1)),
+                    int(round(y1)),
+                    color,
+                )
+                continue
+
+            # 无 mask：保留检测框 fallback（分割模式下也不抢画面，但保证有可读标签）。
+            x1, y1, x2, y2 = (int(round(value)) for value in detection.box)
+            draw.rectangle([x1, y1, x2, y2], outline=(*color, 255), width=self._thickness)
+            self._draw_label(draw, self._label(detection), x1, y1, color)
+
+        if not has_mask:
+            hud = f"frame {frame_number:04d} | {timestamp_ms / 1000.0:6.2f}s | fish {len(detections)}"
+            hud_left, hud_top, hud_right, hud_bottom = draw.textbbox((0, 0), hud, font=self._hud_font)
+            hud_height = hud_bottom - hud_top
+            draw.rectangle([0, 0, hud_right + 16, hud_height + 12], fill=(0, 0, 0))
             draw.text(
-                (label_left + 5, label_top + 1),
-                text,
-                font=self._font,
+                (8, 4),
+                hud,
+                font=self._hud_font,
                 fill=(255, 255, 255),
                 stroke_width=1,
                 stroke_fill=(0, 0, 0),
             )
-
-        hud = f"frame {frame_number:04d} | {timestamp_ms / 1000.0:6.2f}s | fish {len(detections)}"
-        hud_left, hud_top, hud_right, hud_bottom = draw.textbbox((0, 0), hud, font=self._hud_font)
-        hud_height = hud_bottom - hud_top
-        draw.rectangle([0, 0, hud_right + 16, hud_height + 12], fill=(0, 0, 0))
-        draw.text(
-            (8, 4),
-            hud,
-            font=self._hud_font,
-            fill=(255, 255, 255),
-            stroke_width=1,
-            stroke_fill=(0, 0, 0),
-        )
-        return np.asarray(image)
+        return np.asarray(image.convert("RGB"))

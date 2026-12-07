@@ -4,6 +4,12 @@ import type { Report } from "@fish/contracts";
 export function ReportView({ report }: { report: Report }) {
   const isPhoto = report.mediaType === "PHOTO" || (report.photos?.length ?? 0) > 0;
   const photoCount = report.photos?.length;
+  const sizeMethod = report.size.method === "mask" ? "实例掩码" : "检测框";
+  const hasRelativeLength = report.size.averageRelativeLength !== undefined;
+  const hasRelativeArea = report.size.averageRelativeArea !== undefined;
+  const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
+  const num = (value: number | undefined, digits = 1) =>
+    value === undefined ? "—" : value.toFixed(digits);
 
   return (
     <div className="report-view">
@@ -50,11 +56,26 @@ export function ReportView({ report }: { report: Report }) {
         </div>
         <div className="metric-card">
           <span>尺寸口径</span>
-          <strong>{report.size.unit === "pixel" ? "像素" : "相对大小"}</strong>
-          <small>{report.size.note ?? "未标定不做物理单位换算"}</small>
+          <strong>{sizeMethod} · {report.size.unit === "pixel" ? "像素" : "相对大小"}</strong>
+          <small>{report.size.method === "mask" ? "基于实例掩码" : "基于检测框；相对值不是厘米"}</small>
         </div>
+        {hasRelativeLength && (
+          <div className="metric-card">
+            <span>平均相对长边</span>
+            <strong>{percent(report.size.averageRelativeLength!)}</strong>
+            <small>长边 / 画面长边，不是厘米</small>
+          </div>
+        )}
+        {hasRelativeArea && (
+          <div className="metric-card">
+            <span>平均相对面积</span>
+            <strong>{percent(report.size.averageRelativeArea!)}</strong>
+            <small>框面积 / 画面面积</small>
+          </div>
+        )}
       </div>
 
+      {report.size.note && <p className="panel-note">{report.size.note}</p>}
       {report.counts.note && <p className="panel-note">{report.counts.note}</p>}
 
       <h3 className="section-title">种类分布</h3>
@@ -73,6 +94,44 @@ export function ReportView({ report }: { report: Report }) {
           ))}
         </tbody>
       </table>
+
+      {report.size.perClass && report.size.perClass.length > 0 && (
+        <>
+          <h3 className="section-title">各类尺寸明细</h3>
+          <p className="panel-note">
+            相对长边 = 长边 / 画面长边；相对面积 = 框面积 / 画面面积。尺寸是画面内相对值，
+            无相机标定/景深校正时不换算厘米或体重；method={sizeMethod}。
+          </p>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>类别</th>
+                <th>数量</th>
+                <th>平均面积(px²)</th>
+                <th>平均长边(px)</th>
+                <th>平均宽×高(px)</th>
+                <th>相对长边</th>
+                <th>相对面积</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.size.perClass.map((item) => (
+                <tr key={item.label}>
+                  <td>{item.label}</td>
+                  <td>{item.count}</td>
+                  <td>{num(item.averagePixels)}</td>
+                  <td>{num(item.averageLengthPixels)}</td>
+                  <td>
+                    {num(item.averageWidthPixels)} × {num(item.averageHeightPixels)}
+                  </td>
+                  <td>{item.averageRelativeLength !== undefined ? percent(item.averageRelativeLength) : "—"}</td>
+                  <td>{item.averageRelativeArea !== undefined ? percent(item.averageRelativeArea) : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
 
       <h3 className="section-title">处理信息</h3>
       <div className="metric-list">
