@@ -1,0 +1,38 @@
+{
+  "modelId": "seg-002-fish10",
+  "module": "seg",
+  "task": "segment",
+  "experiment": "EXP-20261207-01",
+  "createdAt": "2026-12-07",
+  "dataset": {
+    "name": "Fish1 v1",
+    "source": "https://universe.roboflow.com/yolov8-z3vfi/fish1-pv4ki",
+    "license": "CC BY 4.0",
+    "variant": "12-class source, dropped caoyu/xunyu -> 10 classes",
+    "images": 2846,
+    "instances": 3143,
+    "split": {"train": 2278, "val": 284, "test": 284}
+  },
+  "classes": [
+    {"id": 0, "name": "heiyu", "zh": "黑鱼"},
+    {"id": 1, "name": "jiyu", "zh": "鲫鱼"},
+    {"id": 2, "name": "lianyu", "zh": "鲢鱼"},
+    {"id": 3, "name": "luofeiyu", "zh": "罗非鱼"},
+    {"id": 4, "name": "luyu", "zh": "鲈鱼"},
+    {"id": 5, "name": "nianyu", "zh": "鲶鱼"},
+    {"id": 6, "name": "qingdaofu", "zh": "清道夫"},
+    {"id": 7, "name": "xiahuyu", "zh": "虾虎鱼"},
+    {"id": 8, "name": "yongyu", "zh": "鳙鱼"},
+    {"id": 9, "name": "ziyu", "zh": "鲻鱼"}
+  ],
+  "input": {"imgsz": 640, "format": "NCHW RGB 0-1"},
+  "weights": {
+    "pt": {"file": "best.pt", "bytes": 6622102, "sha256": "f9b2f3a0a023df231dfb6bc8aff2649717d33129fd13dfa97b75294735356d69"},
+    "onnx": {"file": "best.onnx", "bytes": 11082810, "sha256": "3bbff7dee9235fcfa7b799548e8b49a05ffde282bd80b47c4a0842ab2f0fe030", "opset": 12}
+  },
+  "metrics": {
+    "val": {"box": {"mAP50": 0.873, "mAP50-95": 0.789}, "mask": {"mAP50": 0.869, "mAP50-95": 0.793}},
+    "test": {"box": {"mAP50": 0.929, "mAP50-95": 0.853}, "mask": {"mAP50": 0.933, "mAP50-95": 0.871}}
+  },
+  "outputContract": {"schemaVersion": "seg-1.0", "task": "segment", "instances": ["classId", "className", "score", "box", "mask"]}
+}
