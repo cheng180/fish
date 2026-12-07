@@ -3,6 +3,7 @@ import type { Farm } from "@fish/contracts";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, apiClient } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.js";
+import { appendPhotoFiles } from "../lib/photo-files.js";
 
 /** 与后端/设计文档保持一致：一次 1~50 个文件，单文件 ≤ 25MB。 */
 const MAX_FILES = 50;
@@ -64,9 +65,23 @@ export function PhotoUploadPage() {
     caught instanceof ApiError ? `${caught.code}: ${caught.message}` : "请求失败，请稍后重试";
 
   const onFilesChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setFiles(Array.from(event.target.files ?? []));
-    setNotice(undefined);
-    // 清空原生 input，允许用户再次选择同一批文件。
+    const incoming = Array.from(event.target.files ?? []);
+    const result = appendPhotoFiles(files, incoming, MAX_FILES);
+    setFiles(result.files);
+    if (result.overflow > 0) {
+      setNotice({
+        kind: "error",
+        message: `一次最多 ${MAX_FILES} 个文件，已保留前 ${MAX_FILES} 个，${result.overflow} 个未加入`,
+      });
+    } else if (result.added > 0) {
+      setNotice({
+        kind: "success",
+        message: `已追加 ${result.added} 个文件；当前共 ${result.files.length} 个`,
+      });
+    } else if (result.duplicate > 0) {
+      setNotice({ kind: "error", message: "这些文件已经在当前批次里，没有重复加入" });
+    }
+    // 清空原生 input，允许用户再次选择同一批文件或追加更多文件。
     event.target.value = "";
   };
 
@@ -150,7 +165,7 @@ export function PhotoUploadPage() {
           <label className="dropzone" htmlFor="photo-files">
             <span className="dropzone-icon">↥</span>
             <strong>{files.length > 0 ? `已选择 ${files.length} 个文件` : "选择照片或 ZIP"}</strong>
-            <span>可多选；单文件 ≤ 25 MB，一次最多 {MAX_FILES} 个</span>
+            <span>可多选；再次选择会追加到本批次；单文件 ≤ 25 MB，一次最多 {MAX_FILES} 个</span>
             <input
               id="photo-files"
               type="file"
@@ -193,7 +208,7 @@ export function PhotoUploadPage() {
           </div>
           {files.length === 0 ? (
             <p className="panel-note">
-              先从左侧选择照片；也可以把多张照片打成一个 ZIP 上传，ZIP 会由模型服务解压后逐张分割。
+              先从左侧选择照片；可以继续选择追加到本批次，也可以把多张照片打成一个 ZIP 上传，ZIP 会由模型服务解压后逐张分割。
             </p>
           ) : (
             <>
