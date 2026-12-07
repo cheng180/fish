@@ -33,6 +33,7 @@
 - 展品交互代理：`wF.soundControl.mesh`（半径 0.27 的圆柱，位于雕塑中心）已有 `Er` 交互；在其 `onClick` 中累计 3 次后 `window.location.href = "/login"`，只在 entry 场景可见且 `progress>0.6` 时计数。
 - 自转：entry `progress` 在 0.64~0.93 时缓慢旋转（`uRotation -= dt*3e-5`），否则复位 0，保证鱼以侧面进入视野。
 - 石头引导层：`apps/web/public/home-hints.js` 根据 cube 的投影 bbox 用下载的 Openclipart Comic Arrow 灰白贴图做动态箭头；贴纸素材来自 lusion.co atlas（`apps/web/public/assets/hints/`）：第一块石头眼睛/钻石/骷髅，第二块眼睛/棒棒糖/骷髅，围绕石头做缓慢角度/半径摆动，并避开箭头和 CLICK HERE；CLICK HERE 使用 Luckiest Guy 卡通字体放大显示；点击哪块石头就只隐藏哪块石头的引导，另一块保留并继续环绕/显示；进入 `/portfolio/*` 项目页时隐藏顶部 HTML 导航，让 WebGL 绘制的 Close 完整露出。
+- 项目内部 website 外链：React 首页用 iframe 嵌入 `home.html`，项目页的外链必须走顶层导航（`window.top.location.href`）或新标签页；iframe 内直接 `window.location.href` 会被 GitHub 的 `X-Frame-Options` 拒绝，表现为「github.com 拒绝了我们的连接请求」。
 - 首页容器：`LandingPage` 用 `<main class="fish-home">` 包 iframe，必须覆盖全局 `main { max-width:1180px; margin:auto; padding:... }`，否则从工作台返回首页会变成 1180px 小屏；`.fish-home` 已显式设置 `width/height:100vw/100vh`、`max-width:none`、`margin/padding:0`。
 
 ## 输入 / 输出
