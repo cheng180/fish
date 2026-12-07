@@ -29,10 +29,10 @@
 - 配置校验：取值域、必填项、`close_mosaic <= epochs` 等规则；命令行 `--override key=value` 覆盖。
 - 增强参数：`AugmentConfig` 提供 Ultralytics 内置字段（`hsv_h/s/v`、`scale`、`fliplr`、`flipud`、`mosaic`、`mixup`、`copy_paste`），直接透传给训练。
 - 训练证据：run 目录写元信息（配置、环境）、`results.csv` → `metrics.jsonl`、`best.pt`/`last.pt` 的 SHA256。
-- 评估/导出：`engine/evaluate.py`、`engine/export.py`（`task` 决定 detect/segment；**本项目当前只用 `detect`**）。
+- 评估/导出：`engine/evaluate.py`、`engine/export.py`（`task` 决定 detect/segment；本项目 cls/det 用 `detect`，seg 用 `segment`）。
 - 数据转换：`datasets/ras_mortdb.py` 把 RAS-MortDB 转成 YOLO 格式；`datasets/source_key.py` 防源图键泄漏。
 
-## 4. 调参规范（三个模块共用）
+## 4. 调参规范（四个模块共用）
 
 1. 先固定基线：数据版本、类别字典、切分、随机种子、输入尺寸、样例视频。
 2. 单一变量：学习率、epoch、batch、weight decay、imgsz、optimizer、预训练权重，一次只改一个。
@@ -44,7 +44,7 @@
 ## 5. 内核变更流程
 
 1. 只改自己模块的那份副本；如果另一份也需要同步，在 Issue 里说明，由另一边自行提交（不跨模块改代码）。
-2. 邀请三个模块主责 review；涉及类别顺序变化时同步 [总模块](./model-image-understanding.md)。
+2. 邀请相关模块主责 review；涉及类别顺序变化时同步 [总模块](./model-image-understanding.md)。
 3. 补/更新 `training/tests/` 的对应用例。
 4. 需要新增扩展点时（例如给 `underwater` 的 `build_augmentation(config)` 钩子、给 `cls` 的类别级指标输出），在 PR 里写清接口签名和默认行为。
 
@@ -56,10 +56,10 @@
 - 每个实验有配置、命令、环境、数据集版本、指标 JSON、权重 SHA256 和固定样例。
 - `python -m pytest training/tests` 通过。
 - 基线配置（`exp-001`/`exp-002`）被改动时，PR 里必须说明影响范围。
-- `python training/control/run.py --list` 能正常列出三个模块（接口契约未被破坏）。
+- `python training/control/run.py --list` 能正常列出四个功能模块（接口契约未被破坏）。
 
 ## 7. 风险与后续
 
-- 内核是三个模块的公共依赖，改动影响面大，必须单独 PR，不能夹在实验 PR 里。
+- 内核是多个训练模块的公共依赖，改动影响面大，必须单独 PR，不能夹在实验 PR 里。
 - 基线漂移会让历史实验不可比；基线改动要保留旧配置或明确标注替代关系。
 - 扩展点（增强钩子、分类指标输出）缺失会限制 `underwater`/`cls`，应优先在内核侧补齐。

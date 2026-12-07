@@ -19,18 +19,18 @@ description: Use for every fish repository task that creates or changes an Issue
 
 ## 模块与分工
 
-- 模型工作统一归入“模型训练/图像识别总模块”，下设三个功能模块，**一个模块一个主文件夹、只暴露 `api.py` 接口**：`cls` 活鱼死鱼二分类（`training/modules/classification/`）、`det` 十类鱼种目标检测（`training/modules/detection/`）、`underwater` 水下数据（`training/modules/underwater/`）。
+- 模型工作统一归入“模型训练/图像识别总模块”，下设四个功能模块，**一个模块一个主文件夹、只暴露 `api.py` 接口**：`cls` 活鱼死鱼二分类（`training/modules/classification/`）、`det` 十类鱼种目标检测（`training/modules/detection/`）、`seg` 十二类鱼种实例分割（`training/modules/segmentation/`，主责刘浩洋、协作潘禹恒）、`underwater` 水下数据（`training/modules/underwater/`）。
 - **模块之间不互相 import**：跨模块动作统一由控制程序 `training/control/run.py` 调用各模块 `api.py` 完成；新增模块只在控制程序的 `MODULES` 注册表加一行。
-- 框架包（每个模块各自一份，互不引用）：`modules/classification/fish_train/`、`modules/detection/fish_train/`（`config.py`、`labels.py`、`engine/`、`datasets/`、`seed.py`、`envinfo.py`）、`tools/`、`tests/` 和基线配置；改动必须单独 PR 并说明对三个模块的影响。
+- 框架包（每个训练模块各自一份，互不引用）：`modules/classification/fish_train/`、`modules/detection/fish_train/`、`modules/segmentation/fish_train/`（`config.py`、`labels.py`、`engine/`、`datasets/`、`seed.py`、`envinfo.py`）、`tools/`、`tests/` 和基线配置；改动必须单独 PR 并说明对四个模块的影响。
 - 模块之间只通过数据契约协作（例如 `underwater` 产出数据集版本，`cls`/`det` 在配置里引用路径）。
 - 初始主责只是当前迭代的协调人，不是永久职责；人员、模块和协作关系可以在 Issue 评论或新 PR 中变更。
 - 一个人可以同时参与多个模块，多个成员也可以共同维护一个模块；不设人工标注固定岗位，只登记数据来源、标签格式、版本、划分和质量检查。
 
 ## 分支基线（模型组已改为直连 main）
 
-模型组三人（潘宇恒、姜瀚镇、刘浩洋）的改动**直接从最新 `main` 开分支，PR 直接对 `main`**，不再经过中转集成分支。
+模型组三人（潘禹恒、姜瀚镇、刘浩洋）的改动**直接从最新 `main` 开分支，PR 直接对 `main`**，不再经过中转集成分支。
 
-- 分支名带模块代号：`train/cls-<短名>`（活鱼死鱼二分类）、`train/det-<短名>`（十类鱼种目标检测）、`train/underwater-<短名>`（水下数据）；纯文档用 `docs/<短名>`。
+- 分支名带模块代号：`train/cls-<短名>`（活鱼死鱼二分类）、`train/det-<短名>`（十类鱼种目标检测）、`train/seg-<短名>`（十二类鱼种实例分割）、`train/underwater-<短名>`（水下数据）；纯文档用 `docs/<短名>`。
 - 合并顺序：个人分支 → `main`（仓库维护者合并），中间没有第二层集成分支。
 - `model/framework` 已归档只读：不再从它开分支，新工作不要往它推送；历史提交仍可查。
 - 改框架（`training/modules/classification/fish_train/{config.py,labels.py,engine/,datasets/}`、`training/modules/classification/tools/`、`training/tests/`）时单独开 PR，写明对另外两个模块的影响，并由框架维护者 review。
@@ -42,6 +42,7 @@ description: Use for every fish repository task that creates or changes an Issue
 # 模型组：基于 main，分支名带模块代号
 train/cls-ras-mortdb-baseline
 train/det-species-baseline
+train/seg-fish12-baseline
 train/underwater-color-jitter
 docs/dataset-registry-v2
 

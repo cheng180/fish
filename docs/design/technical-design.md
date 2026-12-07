@@ -8,7 +8,7 @@
 - **前端负责人**：程鹏炜
 - **后端负责人**：程鹏炜
 - **部署与测试负责人**：程鹏炜
-- **模型训练与推理协作**：潘宇恒、姜瀚镇、刘浩洋
+- **模型训练与推理协作**：潘禹恒、姜瀚镇、刘浩洋
 
 ### 1.1 架构决策
 
@@ -178,30 +178,33 @@ GET    /api/v1/internal/worker/jobs/:id/artifacts/:name
 
 ### 3.4 模型训练/图像识别业务模块
 
-模型工作拆成**三个功能模块**，一个模块一个主文件夹、只暴露 `api.py` 接口，各有一名初始主责（可变更），共享同一套环境、配置、数据版本、实验记录和评估口径：
+模型工作拆成**四个功能模块**，一个模块一个主文件夹、只暴露 `api.py` 接口，各有一名初始主责（可变更），共享同一套环境、配置、数据版本、实验记录和评估口径：
 
 ```text
 模型训练/图像识别总模块
 ├─ cls        活鱼死鱼二分类    training/modules/classification/   （主责：姜瀚镇）
 ├─ det        十类鱼种目标检测  training/modules/detection/        （主责：刘浩洋）
-├─ underwater 水下数据          training/modules/underwater/       （主责：潘宇恒）
-│  (框架)     各模块自带 fish_train（cls 与 det 各一份）
+├─ seg        十二类鱼种实例分割 training/modules/segmentation/     （主责：刘浩洋，协作：潘禹恒）
+├─ underwater 水下数据          training/modules/underwater/       （主责：潘禹恒）
+│  (框架)     各模块自带 fish_train（cls、det、seg 各一份）
 └─ control/   控制程序          training/control/run.py
 ```
 
 - **`cls`**：`live_fish` / `dead_fish` 二分类（`task: detect`）的配置、数据转换与校验、类别级指标、死鱼误报漏报和场景分层评估。基线由刘浩洋提交（EXP-001）。
-- **`det`**：十类淡水鱼种（青鱼、草鱼、鲢鱼、鲫鱼、鲤鱼、鲈鱼、鳜鱼、鲶鱼、罗非鱼、黑鱼）的**矩形框检测**（`task: detect`）配置、数据转换与校验、类别级 mAP、易混品种与误检漏检；自带 `fish_train` 框架，接口形状与 `cls` 相同。
+- **`det`**：十类淡水鱼种的**矩形框检测**（`task: detect`）配置、数据转换与校验、类别级 mAP、易混品种与误检漏检；自带 `fish_train` 框架，接口形状与 `cls` 相同。
+- **`seg`**：十二类鱼种**实例分割**（`task: segment`，YOLO26-seg）配置、Fish1 数据校验/切分、box+mask 类别级指标与 mask 输出约定；主责刘浩洋，潘禹恒协作。
 - **`underwater`**：水下数据清洗、增强算法、数据集版本与 manifest；当前只有接口声明（`status: not_implemented`），只做数据不做训练。
 
-**隔离与接口化**：模块之间**不互相 import**，跨模块动作由 `training/control/run.py` 调用各模块 `api.py` 的 `describe`/`load_config`/`train`/`evaluate`/`export`；模块之间只通过数据契约协作（`underwater` 产出数据集版本，`cls`/`det` 引用路径）。`cls` 与 `det` 各自带一份 `fish_train` 框架，**类别体系解耦**（`cls`：`live_fish`/`dead_fish`；`det`：十类鱼种），互不引用、不要求一致。
+**隔离与接口化**：模块之间**不互相 import**，跨模块动作由 `training/control/run.py` 调用各模块 `api.py` 的 `describe`/`load_config`/`train`/`evaluate`/`export`；模块之间只通过数据契约协作（`underwater` 产出数据集版本，`cls`/`det`/`seg` 引用路径）。`cls`、`det`、`seg` 各自带一份 `fish_train` 框架，**类别体系解耦**（`cls`：`live_fish`/`dead_fish`；`det`：十类鱼种；`seg`：十二类鱼种），互不引用、不要求一致。
 
-防覆盖约定：分支 `train/<cls|det|underwater>-<短名>` 直接从 `main` 开、PR 直对 `main`；配置一实验一文件（`modules/<module>/configs/<cls|det>-NNN-*.yaml`）；结果目录 `runs/<cls|det|underwater>/<exp-id>/`；跨模块改动单独 PR。`model/framework` 已归档只读。
+防覆盖约定：分支 `train/<cls|det|seg|underwater>-<短名>` 直接从 `main` 开、PR 直对 `main`；配置一实验一文件（`modules/<module>/configs/<cls|det|seg|underwater>-NNN-*.yaml`）；结果目录 `runs/<cls|det|seg|underwater>/<exp-id>/`；跨模块改动单独 PR。`model/framework` 已归档只读。
 
 模块详细设计：
 
 - [模型训练/图像识别总模块](modules/model-image-understanding.md)
 - [活鱼死鱼二分类（cls）](modules/live-dead-classification.md)
 - [十类鱼种目标检测（det）](modules/fish-species-detection.md)
+- [十二类鱼种实例分割（seg）](modules/fish-species-segmentation.md)
 - [水下数据（underwater）](modules/underwater-data-processing.md)
 - [框架包与调参规范](modules/model-training-strategy.md)
 - [历史：死鱼识别](modules/dead-fish-recognition.md)（已并入 `cls`，仅作参考）

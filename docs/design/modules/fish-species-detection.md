@@ -5,8 +5,8 @@
 用**矩形框**识别视频帧中的十类淡水养殖鱼种，输出框、品种、置信度，供数量统计、品种构成和跟踪使用。
 
 - **负责**：十类鱼种检测（`task: detect`）的配置、数据转换与校验、类别级指标、框后处理、误检漏检分析、实验记录。
-- **不负责**：活死判断（`modules/classification/`）、掩码相关能力、水下数据增强与版本（`modules/underwater/`）、跟踪与带标注视频渲染（`model-service`）。
-- **不做**：实例分割（不做掩码）、品种之外的生物学鉴定、厘米级体积测量。
+- **不负责**：活死判断（`modules/classification/`）、实例分割（`modules/segmentation/`）、水下数据增强与版本（`modules/underwater/`）、跟踪与带标注视频渲染（`model-service`）。
+- **不做**：本模块只输出矩形框，不做实例分割/掩码（分割由 `seg` 模块负责）；不做品种之外的生物学鉴定和厘米级体积测量。
 
 工作空间：`training/modules/detection/`。**主责（初始建议）：刘浩洋**；主责可变，以 Issue 认领为准。
 
@@ -86,6 +86,7 @@ python training/control/run.py --module det --action train --override train.epoc
 |---|---|
 | `cls`（活死二分类） | **完全解耦**：两套类别体系，各自 `labels.py`，互不引用。业务侧可以先检测品种、再判断活死，由推理服务组合，不在训练层耦合 |
 | `underwater`（水下数据） | 只通过数据契约协作：`underwater` 产出数据集版本 + manifest，本模块在配置里引用路径 |
+| `seg`（实例分割） | 独立模块、独立类别字典和独立训练；本模块不输出 mask，需要掩码请用 `seg` |
 | `model-service`（推理） | 本模块只产出权重和评估结果；跟踪、渲染、结果契约由推理服务负责 |
 
 ## 8. 风险与后续
@@ -93,4 +94,4 @@ python training/control/run.py --module det --action train --override train.epoc
 - **数据未定**：数据集选型是本模块负责人的第一件事，未定之前只能跑配置级验证（`dry-run`）与 smoke。
 - **十类不平衡**：稀有品种（鳜鱼、黑鱼）样本可能很少，需要单独评估召回。
 - **易混品种**：外观接近的品种靠单帧检测很难稳定区分，后续可考虑更强 backbone 或引入部位特征。
-- **不做掩码**：本模块不提供任何 mask 输出，下游不得依赖掩码。
+- **本模块不提供掩码**：下游不要依赖 det 的 mask；需要 mask 请走 `seg` 模块。

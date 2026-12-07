@@ -1,4 +1,4 @@
-"""控制程序：统一调度三个功能模块。
+"""控制程序：统一调度四个功能模块。
 
 设计要点（隔离 / 解耦）：
 
@@ -41,7 +41,8 @@ if sys.platform == "win32":
 MODULES: dict[str, str] = {
     "cls": "modules.classification.api",     # 活鱼死鱼二分类（姜瀚镇）
     "det": "modules.detection.api",          # 十类淡水鱼种目标检测（刘浩洋）
-    "underwater": "modules.underwater.api",  # 水下数据（潘宇恒，接口声明）
+    "seg": "modules.segmentation.api",       # 十二类鱼种实例分割（刘浩洋，潘禹恒协作）
+    "underwater": "modules.underwater.api",  # 水下数据（潘禹恒，接口声明）
 }
 
 #: 每个模块接口必须提供的符号，缺一个就算不合规。

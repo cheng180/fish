@@ -5,7 +5,7 @@
 
     python training/tests/test_module_contract.py
 
-检查：每个模块自带框架包（互不引用）、基线配置可解析、三个模块实现统一接口、
+检查：每个模块自带框架包（互不引用）、基线配置可解析、四个训练模块实现统一接口、
 主责与模块代号一致、类别体系按模块各自独立（cls=活死，det=十类鱼种）、
 ``underwater`` 作为数据模块正确拒绝训练动作。
 """
@@ -20,39 +20,56 @@ sys.path.insert(0, str(ROOT))
 
 from modules.classification import api as cls_api  # noqa: E402
 from modules.detection import api as det_api  # noqa: E402
+from modules.segmentation import api as seg_api  # noqa: E402
 from modules.underwater import api as uw_api  # noqa: E402
 
 BASELINE_CLS = ROOT / "modules" / "classification" / "configs" / "exp-001-ras-mortdb.yaml"
 BASELINE_DET = ROOT / "modules" / "detection" / "configs" / "exp-002-fish-species-detect.yaml"
+BASELINE_SEG = ROOT / "modules" / "segmentation" / "configs" / "seg-001-fish12-seg.yaml"
 
 REQUIRED_API = ("MODULE", "TITLE", "OWNER", "TASK", "describe", "load_config", "train", "evaluate", "export")
-MODULES = (cls_api, det_api, uw_api)
-EXPECTED_OWNER = {"cls": "姜瀚镇", "det": "刘浩洋", "underwater": "潘禹恒"}
-EXPECTED_DIR = {"cls": "classification", "det": "detection", "underwater": "underwater"}
+MODULES = (cls_api, det_api, seg_api, uw_api)
+EXPECTED_OWNER = {"cls": "姜瀚镇", "det": "刘浩洋", "seg": "刘浩洋", "underwater": "潘禹恒"}
+EXPECTED_DIR = {"cls": "classification", "det": "detection", "seg": "segmentation", "underwater": "underwater"}
 
 #: 检测模块的十类淡水鱼种（顺序即类别 id）
+SEG_CLASSES = [
+    "caoyu",
+    "heiyu",
+    "jiyu",
+    "lianyu",
+    "luofeiyu",
+    "luyu",
+    "nianyu",
+    "qingdaofu",
+    "xiahuyu",
+    "xunyu",
+    "yongyu",
+    "ziyu",
+]
+
 DET_CLASSES = [
-    "black_carp",
-    "grass_carp",
-    "silver_carp",
+    "tilapia",
     "crucian_carp",
     "common_carp",
-    "sea_bass",
-    "mandarin_fish",
     "catfish",
-    "tilapia",
-    "snakehead",
+    "mullet",
+    "rohu",
+    "grass_carp",
+    "silver_carp",
+    "milkfish",
+    "european_perch",
 ]
 
 
 def check_layout() -> list[str]:
     """每个模块必须自带自己的框架/配置，且框架路径不指向别的模块。"""
     problems: list[str] = []
-    for module_name in ("classification", "detection"):
+    for module_name in ("classification", "detection", "segmentation"):
         framework = ROOT / "modules" / module_name / "fish_train"
         if not (framework / "config.py").is_file():
             problems.append(f"{module_name} 缺少自带框架包：{framework}")
-    for path in (BASELINE_CLS, BASELINE_DET):
+    for path in (BASELINE_CLS, BASELINE_DET, BASELINE_SEG):
         if not path.is_file():
             problems.append(f"基线配置缺失：{path}")
     return problems
@@ -61,7 +78,7 @@ def check_layout() -> list[str]:
 def check_no_cross_module_framework() -> list[str]:
     """describe() 里的 framework 必须落在本模块目录内。"""
     problems: list[str] = []
-    for module in (cls_api, det_api):
+    for module in (cls_api, det_api, seg_api):
         info = module.describe()
         framework = str(info.get("framework", ""))
         own_dir = f"modules\\{EXPECTED_DIR[module.MODULE]}"
@@ -90,6 +107,14 @@ def check_module_baselines() -> list[str]:
     if set(detect_cls.data.classes) & set(detect_det.data.classes):
         problems.append("二分类与检测模块的类别不应有交集（应解耦）")
 
+    detect_seg = seg_api.load_config()
+    if detect_seg.task != "segment":
+        problems.append(f"分割基线 task 应为 segment，实际 {detect_seg.task}")
+    if list(detect_seg.data.classes) != SEG_CLASSES:
+        problems.append(f"分割基线类别不符：{detect_seg.data.classes}")
+    if set(detect_seg.data.classes) & set(detect_det.data.classes):
+        problems.append("分割与检测模块的类别不应按同一套类别猜（应各自维护）")
+
     return problems
 
 
@@ -110,7 +135,7 @@ def check_module_interfaces() -> list[str]:
 
 def check_default_configs() -> list[str]:
     problems: list[str] = []
-    for module in (cls_api, det_api):
+    for module in (cls_api, det_api, seg_api):
         config = module.load_config()
         if config.task != module.TASK:
             problems.append(f"{module.MODULE} 默认配置 task 不一致：{config.task} != {module.TASK}")
@@ -180,10 +205,11 @@ def main() -> int:
         for item in problems:
             print(" -", item)
         return 1
-    print("PASS  layout=ok  isolated=ok  modules=cls/det/underwater  interface=ok  classes=decoupled")
+    print("PASS  layout=ok  isolated=ok  modules=cls/det/seg/underwater  interface=ok  classes=decoupled")
     print(f"cls framework  {cls_api.describe()['framework']}")
     print(f"det framework  {det_api.describe()['framework']}")
     print(f"det classes    {len(DET_CLASSES)} 类：{'/'.join(DET_CLASSES)}")
+    print(f"seg classes    {len(SEG_CLASSES)} 类：{'/'.join(SEG_CLASSES)}")
     print(f"underwater     {uw_api.describe()['status']}")
     return 0
 
