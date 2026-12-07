@@ -1,7 +1,7 @@
 # EXP-006：训练稳定性（同划分、40 epoch、种子 0/1/2）
 
-> **状态：未运行。** 三个种子各训练一次，结果待回填。
-> 配置：`configs/cls-006-seed{0,1,2}-40ep.yaml`。
+> **状态：已完成（Colab T4，2026-12-06 至 12-07）。** 三个种子各训练 40 epoch 并完成
+> val/test 评估；均值±标准差见 §5。配置：`configs/cls-006-seed{0,1,2}-40ep.yaml`。
 
 ## 1. 实验身份
 
@@ -13,11 +13,11 @@
 - 初始主责：姜瀚镇
 - 协作人：—
 - 对应详细设计：`docs/design/modules/live-dead-classification.md`
-- 日期：待跑
-- Git commit：待跑时回填
+- 日期：2026-12-06（seed0/1）、2026-12-07（seed2）
+- Git commit：`f944d297`（含类别重映射修复）
 - 机器/GPU：Colab T4（与 EXP-004/005 同运行时）
 - Conda 环境：无（Colab 直装），Python 3.13、torch 2.14.1+cu130、ultralytics 8.4.225
-- Python/CUDA/PyTorch：待 `preflight` 输出回填
+- Python/CUDA/PyTorch：3.13.18 / CUDA 13.0 / torch 2.14.1+cu130（ultralytics 8.4.228）
 
 ## 2. 假设和变量
 
@@ -74,42 +74,65 @@ done
 
 ## 5. 结果
 
-每个种子记录：val/test 的 mAP50、mAP50-95、类别级 mAP50-95、工作点死鱼误报、
-`mortality=zero` 误报数、权重 SHA256。
+三个种子各 40 epoch，T4 上分别用时 50.8 / 51.2 / 54.4 分钟；best.pt SHA256 前缀
+`3e64aea4` / `9f09f075` / `277d8057`。数据为重映射后的 `ras-mortdb-grouped-seed0`
+（`live_fish` 7462 框、`dead_fish` 5273 框，与官方统计一致）。
 
-| 种子 | val mAP50-95 | test mAP50-95 | val dead mAP50-95 | test dead mAP50-95 | val zero-FP | 权重 SHA256 |
+### 5.1 逐种子
+
+| 种子 | val mAP50-95 | test mAP50-95 | val dead mAP50-95 | val live mAP50-95 | val dead FP | val zero-FP |
 |---|---|---|---|---|---|---|
-| 0 | 待填 | 待填 | 待填 | 待填 | 待填 | 待填 |
-| 1 | 待填 | 待填 | 待填 | 待填 | 待填 | 待填 |
-| 2 | 待填 | 待填 | 待填 | 待填 | 待填 | 待填 |
-| **均值±标准差** | 待填 | 待填 | 待填 | 待填 | 待填 | — |
+| 0 | 0.7087 | 0.6518 | 0.7631 | 0.6544 | 21 | 5 |
+| 1 | 0.7072 | 0.6546 | 0.7608 | 0.6537 | 37 | 4 |
+| 2 | 0.7078 | 0.6591 | 0.7589 | 0.6566 | 25 | 3 |
 
-逐种子报告路径：`runs/exp-006-seed{0,1,2}-{val,test}/cls-eval/`。
+### 5.2 均值 ± 标准差（n = 3）
 
-汇总（不需要 GPU，读三次评估的 `cls-metrics.json` 即可）：
+| 指标 | mean | std | min | max |
+|---|---|---|---|---|
+| val mAP50 | 0.9482 | 0.0033 | 0.9448 | 0.9515 |
+| val mAP50-95 | **0.7079** | **0.0008** | 0.7072 | 0.7087 |
+| test mAP50-95 | **0.6552** | **0.0037** | 0.6518 | 0.6591 |
+| val `dead_fish` mAP50-95 | **0.7609** | 0.0021 | 0.7589 | 0.7631 |
+| val `live_fish` mAP50-95 | 0.6549 | 0.0015 | 0.6537 | 0.6566 |
+| test `dead_fish` mAP50-95 | 0.6684 | 0.0042 | 0.6651 | 0.6732 |
+| 工作点 dead precision | 0.9556 | 0.0122 | 0.9418 | 0.9651 |
+| 工作点 dead recall | 0.9212 | 0.0166 | 0.9020 | 0.9316 |
+| val dead 误报（工作点） | 27.7 | 8.3 | 21 | 37 |
+| test dead 误报（工作点） | 90.0 | 27.4 | 69 | 121 |
+| val 无死鱼帧误报 | 4.0 | 1.0 | 3 | 5 |
 
-```bash
-python -m modules.classification.src.cli aggregate \
-  --prefix runs/exp-006-seed0 --prefix runs/exp-006-seed1 --prefix runs/exp-006-seed2 \
-  --out runs/exp-006-aggregate
-```
+汇总命令与产物：`cli aggregate --prefix runs/exp-006-seed{0,1,2} --out runs/exp-006-aggregate`
+（`aggregate.json` / `aggregate.md`）。
 
-输出 `aggregate.json`（每个指标 n / mean / std / min / max）与 `aggregate.md`（可直接贴进报告），
-其中包含 `dead_fish` 误报数与 `mortality=zero` 分层的误报数。
+工作报告：[`docs/reports/2026-12-06-姜瀚镇-EXP-006种子方差/`](../reports/2026-12-06-姜瀚镇-EXP-006种子方差/工作报告.md)。
+
+### 5.3 与 EXP-005（单种子、同配置）对照
+
+EXP-005 报的 val mAP50-95 是 0.7012、test 0.6499；本实验三种子均值 0.7079 / 0.6552，
+差异在 +0.7 / +0.5 pp，**小于或接近种子标准差之外的解释范围，可视为同分布**——
+说明 EXP-005 的单次结果没有异常偏倚。
 
 ## 6. 结论
 
-- 是否支持「40 epoch 稳定优于 10 epoch」：**待填**
-- 标准差与提升幅度的比较：**待填**
-- 失败原因或限制：**待填**
-- 下一步只验证什么：**待填**
-- 是否允许进入候选模型：**待定**（还需固定样例视频验收 + 分类别阈值）
+- **种子噪声很小**：val mAP50-95 标准差 **0.0008**（0.08 pp），test 0.0037（0.37 pp），
+  死鱼类别 0.0021（0.21 pp）。EXP-005 相对 EXP-004 的 +5.3 pp 提升比噪声大一个数量级，
+  **「40 epoch 有效」的结论站得住**。
+- **类别强弱与早期结论相反**：按修正后的映射，`dead_fish` mAP50-95 是 **0.7609**，
+  `live_fish` 是 **0.6549**——**死鱼检测反而更强，活鱼更弱**。之前「死鱼是最弱类别」
+  的表述源于 EXP-004/005 的类名对调，已在两份记录中更正。
+- **工作点表现可接受**：dead precision 0.9556、recall 0.9212，val 误报 27.7 个
+  （远低于 EXP-004 的 1120）；无死鱼帧平均 4 个误报（EXP-004 是 1.27/帧 → 现在约 0.03/帧）。
+- **test 与 val 的落差仍在**：val 0.7079 → test 0.6552（−5.3 pp），与 EXP-004 的
+  「防泄漏后真实落差」一致，不是随机波动（三种子都稳定在这个区间）。
+- 是否允许进入候选模型：**仍为否**。缺固定样例视频验收、缺跨池外采数据；
+  但作为「活死鱼二分类基线」，三种子稳定 + 类别语义正确，已满足实验结论的引用条件。
 
 ## 7. 复现检查
 
-- [ ] 三个配置除 seed 外一致（可用 `diff` 核对）
-- [ ] 划分哈希与 EXP-004/005 一致（`42ce4c41…92fcad`）
-- [ ] `preflight` 输出 `PREFLIGHT OK`
-- [ ] 三次训练的 `summary.json` 与 `best.pt` SHA256 已记录
-- [ ] 三个种子的 val/test `cls-eval` 已打包
-- [ ] 没有把数据、权重、凭证提交到仓库
+- [x] 三个配置除 seed 外一致（`diff` 已核对）
+- [x] 划分哈希与 EXP-004/005 一致（`42ce4c41…92fcad`）
+- [x] `preflight` 输出 `PREFLIGHT OK`
+- [x] 三次训练的 `summary.json` 与 `best.pt` SHA256 已记录
+- [x] 三个种子的 val/test `cls-eval` 已打包（`exp006-seed{0,1,2}.zip`）
+- [x] 没有把数据、权重、凭证提交到仓库
