@@ -123,6 +123,7 @@ def evaluate(
         imgsz=config.model.imgsz,
         conf=config.eval.conf,
         iou=config.eval.iou,
+        augment=config.eval.tta,
         device=config.train.device,
         project=config.run.output_dir,
         name=f"{config.run.name}-{split}",

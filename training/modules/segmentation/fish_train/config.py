@@ -51,7 +51,6 @@ class DataConfig:
     yaml: str = "data.yaml"
     classes: list[str] = field(
         default_factory=lambda: [
-            "caoyu",
             "heiyu",
             "jiyu",
             "lianyu",
@@ -60,7 +59,6 @@ class DataConfig:
             "nianyu",
             "qingdaofu",
             "xiahuyu",
-            "xunyu",
             "yongyu",
             "ziyu",
         ]
@@ -95,19 +93,60 @@ class EvalConfig:
     conf: float = 0.001
     iou: float = 0.6
     split: str = "val"
+    #: 测试时增强（TTA）：开启后同一张图会做翻转/缩放推理再融合，评估慢 2–3 倍。
+    tta: bool = False
 
 
 @dataclass
 class AugmentConfig:
+    """训练增强开关，字段名与 Ultralytics 的 train 参数同名，整体透传给 ``model.train``。"""
+
     hsv_h: float = 0.015
     hsv_s: float = 0.7
     hsv_v: float = 0.4
+    degrees: float = 0.0
+    translate: float = 0.1
     scale: float = 0.5
-    fliplr: float = 0.5
+    shear: float = 0.0
+    perspective: float = 0.0
     flipud: float = 0.0
+    fliplr: float = 0.5
+    bgr: float = 0.0
     mosaic: float = 0.0
     mixup: float = 0.0
     copy_paste: float = 0.0
+    copy_paste_mode: str = "flip"
+    auto_augment: str | None = None
+    erasing: float = 0.4
+    crop_fraction: float = 1.0
+    multi_scale: float = 0.0
+
+
+#: 增强字段的合法区间；``bgr`` 用 0/1 表示布尔，方便与 Ultralytics 的浮点参数统一校验。
+AUGMENT_BOUNDS: dict[str, tuple[float, float]] = {
+    "hsv_h": (0.0, 1.0),
+    "hsv_s": (0.0, 1.0),
+    "hsv_v": (0.0, 1.0),
+    "degrees": (0.0, 180.0),
+    "translate": (0.0, 1.0),
+    "scale": (0.0, 1.0),
+    "shear": (0.0, 180.0),
+    "perspective": (0.0, 0.001),
+    "flipud": (0.0, 1.0),
+    "fliplr": (0.0, 1.0),
+    "bgr": (0.0, 1.0),
+    "mosaic": (0.0, 1.0),
+    "mixup": (0.0, 1.0),
+    "copy_paste": (0.0, 1.0),
+    "erasing": (0.0, 0.9),
+    "crop_fraction": (0.1, 1.0),
+    "multi_scale": (0.0, 1.0),
+}
+
+#: ``auto_augment`` 的合法取值；``None`` 表示关闭 RandAugment 一类的自动增强。
+AUTO_AUGMENTS = frozenset({"randaugment", "autoaugment", "augmix"})
+#: ``copy_paste_mode`` 的合法取值。
+COPY_PASTE_MODES = frozenset({"flip", "mixup"})
 
 
 @dataclass
@@ -168,10 +207,24 @@ class Config:
             problems.append("data.classes 至少要有一个类别")
         if len(set(self.data.classes)) != len(self.data.classes):
             problems.append("data.classes 有重复类别")
-        for name in (f.name for f in dataclasses.fields(AugmentConfig)):
+        for name, (low, high) in AUGMENT_BOUNDS.items():
             value = getattr(self.augment, name)
-            if not 0 <= value <= 1:
-                problems.append(f"augment.{name} 必须在 [0, 1] 内")
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                problems.append(f"augment.{name} 必须是数字，当前是 {value!r}")
+            elif not low <= value <= high:
+                problems.append(f"augment.{name} 必须在 [{low}, {high}] 内，当前是 {value}")
+        if self.augment.auto_augment is not None and self.augment.auto_augment not in AUTO_AUGMENTS:
+            problems.append(
+                f"augment.auto_augment 只能是 None 或 {sorted(AUTO_AUGMENTS)}，"
+                f"当前是 {self.augment.auto_augment!r}"
+            )
+        if self.augment.copy_paste_mode not in COPY_PASTE_MODES:
+            problems.append(
+                f"augment.copy_paste_mode 只能是 {sorted(COPY_PASTE_MODES)}，"
+                f"当前是 {self.augment.copy_paste_mode!r}"
+            )
+        if not isinstance(self.eval.tta, bool):
+            problems.append(f"eval.tta 必须是布尔值，当前是 {self.eval.tta!r}")
         if problems:
             raise ConfigError("配置校验失败：\n- " + "\n- ".join(problems))
 

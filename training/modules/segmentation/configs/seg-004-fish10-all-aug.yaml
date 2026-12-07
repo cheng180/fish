@@ -1,0 +1,82 @@
+# SEG-004：原数据 + 能开的增强全开 + 评估 TTA
+#
+# 目的：YOLO 的增强开关大部分没被框架暴露过，这次一次性开到合理上限，
+#       看训练增强本身能带来多少提升。
+#
+# 与 SEG-002 的唯一变量：训练增强 + 评估 TTA，数据/模型/超参不变。
+#
+# 明确关闭的三项及理由：
+#   flipud      鱼不会肚皮朝上游，上下翻转制造的是不存在的样本；
+#   bgr         交换 RGB 通道会破坏颜色分布，而鱼种判别高度依赖体色；
+#   auto_augment RandAugment 会随机改色调/对比度，同样冲淡颜色特征。
+#
+# 注意：TTA（eval.tta）只在评估时生效，评估耗时约为常态的 2–3 倍；
+#      训练阶段没有 TTA 这个概念，不要误以为训练也开了。
+run:
+  name: seg-004-fish10-all-aug
+  output_dir: runs/seg
+  seed: 0
+
+task: segment
+
+model:
+  weights: /root/fish/weights/yolo26n-seg.pt
+  imgsz: 640
+
+data:
+  root: /root/fish/data/fish10-seg
+  yaml: data.yaml
+  classes:
+    - heiyu
+    - jiyu
+    - lianyu
+    - luofeiyu
+    - luyu
+    - nianyu
+    - qingdaofu
+    - xiahuyu
+    - yongyu
+    - ziyu
+
+train:
+  epochs: 50
+  batch: 16
+  lr0: 0.01
+  optimizer: SGD
+  cos_lr: true
+  warmup_epochs: 1.0
+  weight_decay: 0.0005
+  amp: true
+  workers: 8
+  device: "0"
+  patience: 0
+  cache: false
+  close_mosaic: 10
+  deterministic: true
+
+eval:
+  conf: 0.001
+  iou: 0.6
+  split: test
+  tta: true
+
+augment:
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 10.0
+  translate: 0.2
+  scale: 0.6
+  shear: 2.0
+  perspective: 0.0005
+  flipud: 0.0
+  fliplr: 0.5
+  bgr: 0.0
+  mosaic: 1.0
+  mixup: 0.2
+  copy_paste: 0.3
+  copy_paste_mode: flip
+  auto_augment: null
+  erasing: 0.4
+  crop_fraction: 1.0
+  multi_scale: 0.5
