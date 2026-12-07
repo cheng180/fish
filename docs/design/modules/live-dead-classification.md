@@ -150,6 +150,17 @@ detections[]: { class, score, box, trackId?, health, healthConfidence, needsRevi
 阈值升级流程：换权重 → 重跑 `evaluate` → 把新的 `cls-metrics.json` 与阈值写进模型版本记录
 → 在 PR 里说明阈值变化及对误报/漏报的影响。**没有对应报告的权重不允许上线。**
 
+**部署产物**（缺一不可，登记见 `docs/model/model-registry.md`）：
+
+1. `best.pt`（训练权重）与其 sha256；
+2. `model.onnx`：`cli export-model` 按 `imgsz=416`、`opset=17` 导出；
+3. `model.card.json`：`cli export-model` 生成，含类别顺序、分类别阈值、权重/ONNX 哈希、环境版本；
+4. 该权重的 `cls-metrics.json`（阈值来源）。
+
+**权重与 ONNX 不进 Git**（`.gitignore` 已屏蔽）：产物放团队共享存储
+`fish_models/<modelId>/`，仓库只提交模型卡与登记表行。没有登记行或模型卡的权重，
+`model-service` 不得加载——这是 EXP-004/005/006 权重丢失后立下的规则。
+
 ## 7. 评估要求
 
 1. 类别级指标：分别给 `live_fish` 和 `dead_fish` 的 precision、recall、F1、`mAP50`、`mAP50-95`

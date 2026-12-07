@@ -104,6 +104,12 @@ python -m modules.classification.src.cli build-grouped `
   --source D:\fish_data\ras-mortdb\RAS-MortDB-v1.1.0 `
   --out D:\fish_data\ras-mortdb\grouped
 
+# 导出部署产物：ONNX + 模型卡（类别顺序/分类别阈值/哈希），权重本身不进 Git
+python -m modules.classification.src.cli export-model `
+  --weights runs\exp-006-seed0\weights\best.pt `
+  --out tmp\model.onnx --metrics runs\exp-006-seed0-val\cls-eval\cls-metrics.json `
+  --model-id cls-exp006-seed0
+
 # 固定样例逐帧预测导出（交接给 model-service，按 cls-metrics.json 的分类别阈值）
 python -m modules.classification.src.cli export-predictions `
   --records runs\exp-006-seed0-val\cls-eval\cls-records.jsonl `
