@@ -18,7 +18,7 @@
 
 - 业务应用：TypeScript monorepo；Web 前端和业务 API、任务编排、共享类型统一使用 TypeScript。
 - Agent（可选）：只有需要自然语言报告解读、问答或流程编排时，才增加独立 Java 21 + Spring Boot + Spring AI 服务。
-- 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种检测、照片批次逐张检测、叠加渲染/标注图与结构化报告回填；活死分类、跟踪和 GPU 推理作为后续能力（报告里以 `uncertain` + `limitations` 如实标注）。
+- 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种检测、照片批次逐张检测、叠加渲染/标注图与结构化报告回填；活死分类、十二类实例分割推理、跟踪和 GPU 推理作为后续能力（训练侧 `seg` 模块已建立，推理服务尚未接入；报告里以 `uncertain` + `limitations` 如实标注）。
 - 训练：AutoDL + Conda + Python 3.10；深度学习训练和 GPU 推理保留 Python，不强行改成 TypeScript。
 
 当前仓库已经包含前后端可运行的基础框架 + 可本地联调的 Python 推理 worker：上传视频或照片批次、创建分析任务后，worker 会领取任务并回填真实检测报告与带标注视频/逐张标注图；没有部署 worker 时任务会停在 `QUEUED`，不会伪造推理结果。
@@ -85,7 +85,7 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
   ```
 
   源模型在 `scripts/fish-volume-models/`（来源与许可见该目录 README），输出到 `apps/web/public/assets/images/volumes/`。
-- 首页右上角 3D 场景自带的 `////// MISSION` 文案下方，接 1-2 行**无边框**动态打字机文案（英文、等宽字体、右对齐，与首页原本文字同风格），循环介绍系统和四位成员（程鹏炜 / 姜瀚镇 / 刘浩洋 / 潘宇恒）。
+- 首页右上角 3D 场景自带的 `////// MISSION` 文案下方，接 1-2 行**无边框**动态打字机文案（英文、等宽字体、右对齐，与首页原本文字同风格），循环介绍系统和四位成员（程鹏炜 / 姜瀚镇 / 刘浩洋 / 潘禹恒）。
 - 3D 资源基于第三方站点 igloo.inc 的公开页面做**本地学习/参照**，详见文末「第三方参考素材说明」。
 
 ### 业务页面（V2）
@@ -255,7 +255,7 @@ git remote add upstream https://github.com/cheng180/fish.git
 | 工作内容 | 加载 skill | 主要文档 |
 |---|---|---|
 | 所有人：Issue、分支、PR、报告 | `required/fish-project-governance` + `required/fish-documentation` | `docs/team/`、`docs/reports/` |
-| 潘宇恒、姜瀚镇、刘浩洋：数据集、训练、推理和模型交付 | `deep-learning/fish-deep-learning` | `docs/datasets/`、`docs/model/`、`docs/design/` |
+| 潘禹恒、姜瀚镇、刘浩洋：数据集、训练、推理和模型交付 | `deep-learning/fish-deep-learning` | `docs/datasets/`、`docs/model/`、`docs/design/` |
 | 程鹏炜：TypeScript 页面 | `owner-only/fish-frontend` | `docs/requirements/`、`docs/design/` |
 | 程鹏炜：TypeScript API 和任务编排 | `owner-only/fish-backend` | `docs/design/` |
 | 程鹏炜：测试、部署和发布 | `owner-only/fish-testing-deployment` | `docs/requirements/`、`docs/team/` |
@@ -279,7 +279,7 @@ Copy-Item .\skills\deep-learning\fish-deep-learning $skillRoot -Recurse -Force
 ### 3. 标准工作流程
 
 1. 先创建 Issue：写清背景、目标/非目标、影响模块、验收条件、依赖和风险。
-2. 个人分支从最新 `main` 创建（所有人一致）：模型组分支名带模块代号 `train/cls-*`（二分类）、`train/det-*`（十类鱼种目标检测）、`train/underwater-*`（水下数据），其他模块用 `feat/`、`fix/`、`docs/`。示例：`feat/123-video-upload`、`train/cls-ras-mortdb-baseline`、`docs/125-dataset-report`。`model/framework` 已归档只读，不再作为起点。
+2. 个人分支从最新 `main` 创建（所有人一致）：模型组分支名带模块代号 `train/cls-*`（二分类）、`train/det-*`（十类鱼种目标检测）、`train/seg-*`（十二类鱼种实例分割）、`train/underwater-*`（水下数据），其他模块用 `feat/`、`fix/`、`docs/`。示例：`feat/123-video-upload`、`train/cls-ras-mortdb-baseline`、`docs/125-dataset-report`。`model/framework` 已归档只读，不再作为起点。
 3. 按工作起始日期、姓名和工作内容创建报告目录：
 
    ```text

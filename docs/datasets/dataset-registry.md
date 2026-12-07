@@ -148,3 +148,53 @@
 
 说明：数据集版本构建原本归 `underwater` 模块；本版本是 `cls` 为回答「官方划分高估多少」
 生成的可复现划分，先登记在此。若数据模块要接管版本管理，迁移 CLI 与登记条目即可。
+
+
+## 十二类鱼种实例分割数据集（Fish1 v1）
+
+登记时间：2026-12-07。原始数据集不进入 Git；仓库只保留本记录、切分脚本和配置。
+
+| 项 | 值 |
+|---|---|
+| 版本 | Fish1 v1（Roboflow export 2026-12-07） |
+| 用途 | `seg` 十二类鱼种实例分割基线（SEG-001） |
+| 上游 | <https://universe.roboflow.com/yolov8-z3vfi/fish1-pv4ki> |
+| 许可证 | **CC BY 4.0**（保留 Roboflow/上游署名与许可说明） |
+| 本地原始目录 | `D:/deepfish/数据集/Fish1.v1i.yolo26`（只读，不入 Git） |
+| 文件 | `data.yaml`、`train/images/`、`train/labels/`；无官方 valid/test |
+| 规模 | 2857 张图像 / 2857 个标签 / 3164 个实例；640×640；Roboflow 已 resize/stretch，无额外增强 |
+| 标注格式 | YOLO26 实例分割多边形：`class x1 y1 x2 y2 ...`（归一化，每行一个实例） |
+| 类别顺序 | `caoyu, heiyu, jiyu, lianyu, luofeiyu, luyu, nianyu, qingdaofu, xiahuyu, xunyu, yongyu, ziyu` |
+
+类别实例数：
+
+| id | 标签 | 中文名 | 实例数 |
+|---|---|---|---:|
+| 0 | caoyu | 草鱼 | 3 |
+| 1 | heiyu | 黑鱼 | 224 |
+| 2 | jiyu | 鲫鱼 | 265 |
+| 3 | lianyu | 鲢鱼 | 238 |
+| 4 | luofeiyu | 罗非鱼 | 364 |
+| 5 | luyu | 鲈鱼 | 301 |
+| 6 | nianyu | 鲶鱼 | 332 |
+| 7 | qingdaofu | 清道夫 | 320 |
+| 8 | xiahuyu | 虾虎鱼 | 614 |
+| 9 | xunyu | 鲟鱼 | 18 |
+| 10 | yongyu | 鳙鱼 | 274 |
+| 11 | ziyu | 鲻鱼 | 211 |
+
+派生切分版本（本地生成，不入 Git）：
+
+| 项 | 值 |
+|---|---|
+| 版本号 | `fish12-seg-v1`（本机临时命名） |
+| 生成命令 | `python training/modules/segmentation/src/prepare_fish12_seg.py --source <原始目录> --out runs/seg/data/fish12-seg --overwrite` |
+| 切分规则 | 按源图键（去 `.rf.<hash>`）分组；每组按稀有主类分层；80/10/10；分组 <10 的类全部 train |
+| seed | 20261207 |
+| 本机规模 | train 2289 图 / 2495 实例；val 284 图 / 353 实例；test 284 图 / 316 实例 |
+| manifest | `runs/seg/data/fish12-seg/manifest.json`（记录各 split 类别实例数、源 data.yaml sha256、生成时间） |
+| 已知限制 | 原始只有 train，自建 val/test 不能冒充官方划分；`caoyu`（3）/`xunyu`（18）实例极少，val/test 无覆盖；类别分布不均衡，报告必须按类别评估 |
+| 用途 | `seg` 的 SEG-001 基线；正式训练前必须抽样检查多边形标注质量 |
+
+说明：本数据集来自 Roboflow Universe 的第三方用户项目，本仓库只登记来源和用途，
+不提交原始图片/标签/压缩包；对外发布模型或报告时保留 CC BY 4.0 署名与来源链接。
