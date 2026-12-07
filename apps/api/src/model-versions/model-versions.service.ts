@@ -10,6 +10,7 @@ import {
   type ModelVersionStatus,
 } from "@fish/contracts";
 import { conflict, notFound, parseOrThrow } from "../common/api-error.js";
+import { loadEnv } from "../config/env.js";
 import { ModelVersionEntity } from "./model-version.entity.js";
 
 /** 模型版本登记：同一时间只允许一个默认生产模型。 */
@@ -27,6 +28,9 @@ export class ModelVersionsService {
    */
   async resolveModelVersion(requested?: string): Promise<string> {
     if (requested && requested !== "default") return requested;
+    // 固定部署模型：旧库的 det 默认模型不能把新任务拉回旧权重。
+    const configured = loadEnv().defaultModelVersion;
+    if (configured) return configured;
     const fallback = await this.models.findOne({ where: { isDefault: true, status: "ACTIVE" } });
     return fallback ? `${fallback.name}:${fallback.version}` : "default";
   }

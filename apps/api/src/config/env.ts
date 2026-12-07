@@ -61,6 +61,7 @@ export type AppEnv = {
   };
   seedAdminUsername: string;
   seedAdminPassword: string;
+  defaultModelVersion: string;
   workerLeaseSeconds: number;
 };
 
@@ -110,6 +111,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     },
     seedAdminUsername: source.SEED_ADMIN_USERNAME ?? "admin",
     seedAdminPassword: source.SEED_ADMIN_PASSWORD ?? "ChangeMe123!",
+    // 部署的运行时模型版本；空任务请求优先用它，避免旧库 det 默认模型回流。
+    defaultModelVersion: source.DEFAULT_MODEL_VERSION?.trim() || "seg-002-fish10:v0.1",
     // worker 租约：超过这个时间没有心跳，任务会被回收为 FAILED，允许管理员重试。
     workerLeaseSeconds: readInt(source.WORKER_LEASE_SECONDS, 300, "WORKER_LEASE_SECONDS"),
   };
