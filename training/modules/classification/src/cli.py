@@ -31,6 +31,7 @@ from .aggregate import build as build_aggregate
 from .aggregate import write as write_aggregate
 from .collect import load_records
 from .dataset import read_data_yaml
+from .model_card import build_card, write_card
 from .export_predictions import (
     build_frames,
     load_thresholds,
@@ -125,6 +126,34 @@ def _export_predictions(args: argparse.Namespace) -> int:
     return 0
 
 
+def _export_model(args: argparse.Namespace) -> int:
+    from modules.classification import api
+
+    thresholds = load_thresholds(
+        args.metrics,
+        dead=args.dead_threshold,
+        live=args.live_threshold,
+        low=args.low_threshold,
+    )
+    info = api.export(
+        args.weights, args.out,
+        imgsz=args.imgsz, opset=args.opset, dynamic=args.dynamic,
+    )
+    card = build_card(
+        model_id=args.model_id,
+        classes=args.classes,
+        imgsz=args.imgsz,
+        onnx=info,
+        weights_path=args.weights,
+        thresholds=thresholds,
+        metrics_path=args.metrics,
+    )
+    card_path = args.card or str(Path(args.out).with_suffix(".card.json"))
+    written = write_card(card, card_path)
+    print(json.dumps({"onnx": info, "card": str(written)}, ensure_ascii=False, indent=2))
+    return 0
+
+
 def _aggregate(args: argparse.Namespace) -> int:
     report = build_aggregate(args.prefix)
     paths = write_aggregate(report, args.out)
@@ -176,6 +205,23 @@ def build_parser() -> argparse.ArgumentParser:
     preflight.add_argument("--expected-groups", type=int, default=52)
     preflight.add_argument("--group-regex", default=DEFAULT_GROUP_PATTERN)
     preflight.set_defaults(func=_preflight)
+
+    export_model = sub.add_parser(
+        "export-model", help="导出 ONNX 并生成模型卡（类别/阈值/哈希），交给 model-service"
+    )
+    export_model.add_argument("--weights", required=True)
+    export_model.add_argument("--out", required=True, help="ONNX 输出路径")
+    export_model.add_argument("--metrics", default=None, help="cls-metrics.json（读分类别阈值）")
+    export_model.add_argument("--dead-threshold", type=float, default=None)
+    export_model.add_argument("--live-threshold", type=float, default=None)
+    export_model.add_argument("--low-threshold", type=float, default=0.10)
+    export_model.add_argument("--model-id", required=True, help="例如 cls-exp006-seed0")
+    export_model.add_argument("--classes", nargs="+", default=["live_fish", "dead_fish"])
+    export_model.add_argument("--imgsz", type=int, default=416)
+    export_model.add_argument("--opset", type=int, default=17)
+    export_model.add_argument("--dynamic", action="store_true")
+    export_model.add_argument("--card", default=None, help="模型卡路径，默认与 ONNX 同名 .card.json")
+    export_model.set_defaults(func=_export_model)
 
     export_pred = sub.add_parser(
         "export-predictions", help="导出固定样例逐帧预测（交接给 model-service）"
