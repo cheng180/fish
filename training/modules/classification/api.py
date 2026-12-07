@@ -51,7 +51,7 @@ def _src(name: str) -> Any:
     """惰性导入本模块的 ``src`` 包（评估、匹配、分层、报告）。
 
     用全名 ``modules.classification.src.*`` 而不是 ``src.*``：控制程序会在同一进程里
-    加载多个模块，三个模块都有 ``src`` 目录，裸名会互相覆盖。
+    加载多个模块，多个模块都有 ``src`` 目录，裸名会互相覆盖。
     """
     if str(TRAINING_ROOT) not in sys.path:
         sys.path.insert(0, str(TRAINING_ROOT))

@@ -100,7 +100,7 @@ training/modules/segmentation/
 └─ README.md
 ```
 
-`fish_train` 是自包含副本，不 import `det`/`cls` 的框架；三个模块的框架分别维护。
+`fish_train` 是自包含副本，不 import `det`/`cls` 的框架；三个训练模块（cls/det/seg）的框架分别维护。
 
 ## 4. 接口（`api.py`）
 

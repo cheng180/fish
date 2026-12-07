@@ -12,6 +12,8 @@
     python training/control/run.py --module cls --action describe
     python training/control/run.py --module cls --action dry-run
     python training/control/run.py --module det --action train --config training/modules/detection/configs/exp-002-fish-species-detect.yaml
+    python training/control/run.py --module seg --action dry-run
+    python training/control/run.py --module seg --action train --override train.device=0
     python training/control/run.py --module cls --action evaluate --weights runs/cls/exp-001/weights/best.pt
     python training/control/run.py --module cls --action train --override train.epochs=20
 """
@@ -46,7 +48,8 @@ MODULES: dict[str, str] = {
 }
 
 #: 每个模块接口必须提供的符号，缺一个就算不合规。
-REQUIRED_API = ("MODULE", "TITLE", "OWNER", "describe", "load_config", "train", "evaluate", "export")
+REQUIRED_API = ("MODULE", "TITLE", "OWNER", "TASK", "describe", "load_config", "train", "evaluate", "export")
+SUPPORTED_TASKS = frozenset({"detect", "segment", "data"})
 
 
 def load_module(name: str) -> Any:
@@ -59,6 +62,10 @@ def load_module(name: str) -> Any:
         raise SystemExit(f"模块 {name!r} 缺少接口：{', '.join(missing)}")
     if module.MODULE != name:
         raise SystemExit(f"模块 {name!r} 的 MODULE 字段是 {module.MODULE!r}，与注册代号不一致")
+    if module.TASK not in SUPPORTED_TASKS:
+        raise SystemExit(
+            f"模块 {name!r} 的 TASK 字段是 {module.TASK!r}，只能是 {sorted(SUPPORTED_TASKS)}"
+        )
     return module
 
 
