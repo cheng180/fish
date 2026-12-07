@@ -20,6 +20,7 @@
 - Agent（可选）：只有需要自然语言报告解读、问答或流程编排时，才增加独立 Java 21 + Spring Boot + Spring AI 服务。
 - 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种检测、照片批次逐张检测、叠加渲染/标注图与结构化报告回填；活死分类、十二类实例分割推理、跟踪和 GPU 推理作为后续能力（训练侧 `seg` 模块已建立，推理服务尚未接入；报告里以 `uncertain` + `limitations` 如实标注）。
 - 训练：AutoDL + Conda + Python 3.10；深度学习训练和 GPU 推理保留 Python，不强行改成 TypeScript。
+- 详细报告：在检测/分割结果之上提供像素尺寸、相对画面长边/面积、按类别尺寸明细；没有相机标定或景深校正时不输出厘米/体重等物理尺寸。
 
 当前仓库已经包含前后端可运行的基础框架 + 可本地联调的 Python 推理 worker：上传视频或照片批次、创建分析任务后，worker 会领取任务并回填真实检测报告与带标注视频/逐张标注图；没有部署 worker 时任务会停在 `QUEUED`，不会伪造推理结果。
 

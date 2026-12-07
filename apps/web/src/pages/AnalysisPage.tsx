@@ -272,6 +272,12 @@ export function AnalysisPage() {
                   <span>主要鱼种</span>
                   <strong>{topSpecies.length > 0 ? topSpecies.map((item) => item.label).join(" / ") : "—"}</strong>
                 </div>
+                {report?.size.averageRelativeLength !== undefined && (
+                  <div>
+                    <span>平均相对长边</span>
+                    <strong>{(report.size.averageRelativeLength * 100).toFixed(1)}%</strong>
+                  </div>
+                )}
                 <div>
                   <span>不确定检测</span>
                   <strong>{report?.health ? report.health.uncertain : "—"}</strong>

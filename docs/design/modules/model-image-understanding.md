@@ -111,6 +111,7 @@ python training/control/run.py --module seg --action evaluate --weights runs/seg
 
 - 检测（`cls`/`det`）：`schemaVersion`、`jobId`、`attemptId`、`timestampMs`、类别、置信度、框坐标、可选 `trackId`、健康状态、大小单位；
 - 分割（`seg`）：在检测结果基础上增加 `mask`/`polygon`（原图像素坐标），见 [fish-species-segmentation.md](./fish-species-segmentation.md) §7；
+- 尺寸：报告 `size` 同时在检测框口径下提供像素宽/高/面积、相对画面长边/面积和按类别明细；无标定不输出厘米/体重。分割推理接入后 `size.method=mask` 使用 mask 面积，仍不改变“无标定不出物理单位”。
 - 没有标定时只输出像素或相对大小；不输出厘米或真实体积；
 - 健康状态由 `cls` 独立判断，不把 mask 当成健康结论。
 

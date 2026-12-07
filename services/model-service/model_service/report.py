@@ -175,36 +175,123 @@ def _build_species(frames: list[FrameRecord]) -> tuple[list[dict[str, Any]], int
     return species, total
 
 
-def _build_size(frames: list[FrameRecord]) -> dict[str, Any]:
-    areas: list[float] = []
-    lengths: list[float] = []
+def _average(values: list[float]) -> float:
+    return sum(values) / len(values) if values else 0.0
+
+
+def _measure_detection(
+    detection: Detection,
+    image_width: int | None,
+    image_height: int | None,
+) -> dict[str, float | None]:
+    """检测框的像素与相对尺寸；相对值只在画面尺寸有效时计算。"""
+    width = detection.width
+    height = detection.height
+    area = detection.area
+    length = max(width, height)
+    if image_width and image_height and image_width > 0 and image_height > 0:
+        relative_length: float | None = length / max(image_width, image_height)
+        relative_area: float | None = area / (image_width * image_height)
+    else:
+        relative_length = None
+        relative_area = None
+    return {
+        "pixels": area,
+        "widthPixels": width,
+        "heightPixels": height,
+        "lengthPixels": length,
+        "relativeLength": relative_length,
+        "relativeArea": relative_area,
+    }
+
+
+def _size_block(measurements: list[dict[str, float | None]]) -> dict[str, Any]:
+    if not measurements:
+        return {}
+    relative_lengths = [
+        float(item["relativeLength"])
+        for item in measurements
+        if item.get("relativeLength") is not None
+    ]
+    relative_areas = [
+        float(item["relativeArea"])
+        for item in measurements
+        if item.get("relativeArea") is not None
+    ]
+    block: dict[str, Any] = {
+        "averagePixels": _round(_average([float(item["pixels"]) for item in measurements]), 1),
+        "averageWidthPixels": _round(
+            _average([float(item["widthPixels"]) for item in measurements]), 1
+        ),
+        "averageHeightPixels": _round(
+            _average([float(item["heightPixels"]) for item in measurements]), 1
+        ),
+        "averageLengthPixels": _round(
+            _average([float(item["lengthPixels"]) for item in measurements]), 1
+        ),
+    }
+    if relative_lengths:
+        block["averageRelativeLength"] = _round(_average(relative_lengths), 4)
+    if relative_areas:
+        block["averageRelativeArea"] = _round(_average(relative_areas), 4)
+    return block
+
+
+def _build_size(
+    frames: list[FrameRecord],
+    image_width: int | None = None,
+    image_height: int | None = None,
+) -> dict[str, Any]:
+    """尺寸统计：像素 + 相对画面；当前基于检测框，不声称厘米。"""
+    all_measurements: list[dict[str, float | None]] = []
+    by_class: dict[int, list[dict[str, float | None]]] = {}
     buckets: Counter[str] = Counter()
     for frame in frames:
         for detection in frame.detections:
-            areas.append(detection.area)
-            long_side = max(detection.width, detection.height)
-            lengths.append(long_side)
+            measurement = _measure_detection(detection, image_width, image_height)
+            all_measurements.append(measurement)
+            by_class.setdefault(detection.class_id, []).append(measurement)
+            long_side = float(measurement["lengthPixels"])
             for low, high, label in SIZE_BUCKETS:
                 if long_side >= low and (high is None or long_side < high):
                     buckets[label] += 1
                     break
-    average_pixels = sum(areas) / len(areas) if areas else 0.0
-    average_length = sum(lengths) / len(lengths) if lengths else 0.0
+
+    overall = _size_block(all_measurements)
+    per_class: list[dict[str, Any]] = []
+    for class_id, measurements in sorted(
+        by_class.items(), key=lambda item: (-len(item[1]), item[0])
+    ):
+        english = CLASSES[class_id] if 0 <= class_id < len(CLASSES) else f"class_{class_id}"
+        block = _size_block(measurements)
+        per_class.append(
+            {
+                "label": CLASSES_ZH.get(english, english),
+                "count": len(measurements),
+                **block,
+            }
+        )
+
     distribution = [
         {"bucket": label, "count": int(buckets.get(label, 0))}
         for _, _, label in SIZE_BUCKETS
         if buckets.get(label, 0) > 0
     ]
-    return {
+    result: dict[str, Any] = {
         "unit": "pixel",
-        "averagePixels": _round(average_pixels, 1),
-        "averageLengthPixels": _round(average_length, 1),
+        "method": "box",
+        **overall,
         "distribution": distribution,
         "note": (
-            "pixel 单位：averagePixels=检测框面积均值，averageLengthPixels=检测框长边均值；"
-            "无相机标定/景深校正，不能换算厘米、体重等物理量。"
+            "pixel 单位：averagePixels=检测框面积均值，averageWidth/HeightPixels=框宽高均值，"
+            "averageLengthPixels=框长边均值；averageRelativeLength=长边/画面长边，"
+            "averageRelativeArea=框面积/画面面积。相对值不是厘米；无相机标定/景深校正时不换物理单位。"
+            "当前 method=box（检测框），实例分割接入后切换为 mask 可得到更贴合的面积。"
         ),
     }
+    if per_class:
+        result["perClass"] = per_class
+    return result
 
 
 def _default_limitations(report_input: ReportInput, total_detections: int, frame_count: int) -> list[str]:
@@ -213,7 +300,7 @@ def _default_limitations(report_input: ReportInput, total_detections: int, frame
         "不能据此判断死亡数量或死亡率。",
         "未启用多目标跟踪：trackCount 固定为 0，无法给出视频内去重后的个体数；"
         "averageFishPerFrame 只是抽帧单帧检测数均值，两者不可混用。",
-        "size 单位为 pixel，未做相机标定与景深校正，不能换算物理尺寸。",
+        "size 单位为 pixel/相对画面比例，当前基于检测框；未做相机标定与景深校正，不能换算厘米、体重等物理尺寸。分割推理接入后 method=mask 只能用更贴合的面积，仍不改变“无标定不出物理单位”。",
         (
             f"按 {report_input.sample_fps:g} fps 抽帧共 {frame_count} 帧"
             f"（视频时长 {report_input.video_info.duration_ms / 1000.0:.2f}s），非逐帧全量分析；"
@@ -288,7 +375,7 @@ def build_report(report_input: ReportInput) -> dict[str, Any]:
             ),
         },
         "species": species,
-        "size": _build_size(frames),
+        "size": _build_size(frames, report_input.video_info.width, report_input.video_info.height),
         "health": health,
         "risks": _build_risks(frames),
         "limitations": _default_limitations(report_input, total_detections, frame_count),
@@ -490,9 +577,44 @@ def validate_report(report: Mapping[str, Any]) -> None:
     else:
         if size.get("unit") not in {"pixel", "relative"}:
             error("size.unit 只能是 pixel/relative")
-        for key in ("averagePixels", "averageLengthPixels"):
+        if "method" in size and size["method"] not in {"box", "mask"}:
+            error("size.method 只能是 box/mask")
+        for key in (
+            "averagePixels",
+            "averageWidthPixels",
+            "averageHeightPixels",
+            "averageLengthPixels",
+        ):
             if key in size and not _check_number(size[key], minimum=0):
                 error(f"size.{key} 必须是非负数")
+        for key in ("averageRelativeLength", "averageRelativeArea"):
+            if key in size and not _check_number(size[key], minimum=0, maximum=1):
+                error(f"size.{key} 必须在 [0,1]")
+        per_class = size.get("perClass")
+        if per_class is not None:
+            if not isinstance(per_class, list):
+                error("size.perClass 必须是数组")
+            else:
+                for index, item in enumerate(per_class):
+                    if not isinstance(item, Mapping):
+                        error(f"size.perClass[{index}] 必须是对象")
+                        continue
+                    if not isinstance(item.get("label"), str) or not item.get("label"):
+                        error(f"size.perClass[{index}].label 必须是非空字符串")
+                    count = item.get("count")
+                    if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+                        error(f"size.perClass[{index}].count 必须是非负整数")
+                    for key in (
+                        "averagePixels",
+                        "averageWidthPixels",
+                        "averageHeightPixels",
+                        "averageLengthPixels",
+                    ):
+                        if key in item and not _check_number(item[key], minimum=0):
+                            error(f"size.perClass[{index}].{key} 必须是非负数")
+                    for key in ("averageRelativeLength", "averageRelativeArea"):
+                        if key in item and not _check_number(item[key], minimum=0, maximum=1):
+                            error(f"size.perClass[{index}].{key} 必须在 [0,1]")
         distribution = size.get("distribution")
         if distribution is not None:
             if not isinstance(distribution, list):

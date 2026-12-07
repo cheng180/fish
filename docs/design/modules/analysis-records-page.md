@@ -21,7 +21,7 @@
 - 全屏暗色界面（独立于 `AppLayout`，但仍在 `RequireAuth` 内），底层复用首页同款动态 3D 雪山背景（`SceneBackground` 同源 iframe），上面盖半透明暗色 veil；
 - `<FishSwimCanvas>`：透明 Three.js canvas，`public/models/fish/*.glb`（fish / koi / mandarin-fish / catfish）解析后归一化，11 条鱼在镜头前游动；材质用 `onBeforeCompile` 在顶点着色器加 `sin(z*5.5 + time)` 摆动模拟鱼尾；220 个浮游微光粒子；
 - 中间玻璃卡片：标题（排队中 / 正在分析 / 分析完成 / 失败 / 取消）、百分比 + 进度条、阶段列表、`FRAMES processed/total`、`ELAPSED`；
-- 已完成：平均单帧鱼数、抽帧数、主要鱼种、不确定检测数 + 「查看完整报告 / 打开记录脊柱 / 继续上传」；
+- 已完成：平均单帧鱼数、抽帧数、主要鱼种、相对长边/面积（报告有该字段时）、不确定检测数 + 「查看完整报告 / 打开记录脊柱 / 继续上传」；
 - 失败/取消：展示 `failureCode/message` 与「重新上传 / 查看任务详情」。
 
 ### 状态与数据

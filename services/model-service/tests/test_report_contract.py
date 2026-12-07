@@ -108,11 +108,23 @@ class ReportBuildTest(unittest.TestCase):
 
     def test_size_pixel_only(self) -> None:
         report = _report()
-        self.assertEqual(report["size"]["unit"], "pixel")
-        # 两个 200x120 框 + 一个 300x80 框
+        size = report["size"]
+        self.assertEqual(size["unit"], "pixel")
+        self.assertEqual(size["method"], "box")
+        # 两个 200x120 框 + 一个 200x80 框（原测试注释里的 300x80 是旧的）
         expected_area = (200 * 120 * 2 + 200 * 80) / 3
-        self.assertAlmostEqual(report["size"]["averagePixels"], expected_area, delta=0.5)
-        self.assertTrue(any(item["bucket"] == "128-256px" for item in report["size"]["distribution"]))
+        self.assertAlmostEqual(size["averagePixels"], expected_area, delta=0.5)
+        self.assertAlmostEqual(size["averageWidthPixels"], 200.0, delta=0.1)
+        self.assertAlmostEqual(size["averageHeightPixels"], 106.7, delta=0.2)
+        self.assertAlmostEqual(size["averageLengthPixels"], 200.0, delta=0.1)
+        self.assertAlmostEqual(size["averageRelativeLength"], 200 / 1280, delta=0.001)
+        self.assertAlmostEqual(size["averageRelativeArea"], expected_area / (1280 * 720), delta=0.001)
+        self.assertTrue(any(item["bucket"] == "128-256px" for item in size["distribution"]))
+        per_class = {item["label"]: item for item in size["perClass"]}
+        self.assertEqual(per_class["鲫鱼"]["count"], 2)
+        self.assertEqual(per_class["鲶鱼"]["count"], 1)
+        self.assertAlmostEqual(per_class["鲫鱼"]["averageWidthPixels"], 200.0, delta=0.1)
+        self.assertIn("不是厘米", size["note"])
 
     def test_health_all_uncertain(self) -> None:
         report = _report()
