@@ -1,0 +1,67 @@
+# SEG-002：十类 Fish1 实例分割基线
+#
+# 数据集：Fish1 v1（Roboflow yolov8-z3vfi/fish1-pv4ki，CC BY 4.0）
+#   源为 12 类 3164 个实例；本模块去掉 caoyu（3 个实例）与 xunyu（18 个），
+#   收敛为 10 类，由 src/make_fish10_source.py 重映射后半成品落在
+#   runs/seg/data/fish10-source，再由 src/prepare_fish12_seg.py 切 80/10/10。
+#   原始数据、切分产物均不入库。
+#
+# 训练环境：Linux + GPU（hz-4 / A4000 16G）。
+run:
+  name: seg-002-fish10
+  output_dir: runs/seg
+  seed: 0
+
+task: segment
+
+model:
+  # 分割任务必须使用 -seg 权重；不要配 yolo26n.pt
+  weights: /root/fish/weights/yolo26n-seg.pt
+  imgsz: 640
+
+data:
+  root: /root/fish/data/fish10-seg
+  yaml: data.yaml
+  classes:
+    - heiyu
+    - jiyu
+    - lianyu
+    - luofeiyu
+    - luyu
+    - nianyu
+    - qingdaofu
+    - xiahuyu
+    - yongyu
+    - ziyu
+
+train:
+  epochs: 50
+  batch: 16
+  lr0: 0.01
+  optimizer: SGD
+  cos_lr: true
+  warmup_epochs: 1.0
+  weight_decay: 0.0005
+  amp: true
+  workers: 8
+  device: "0"
+  patience: 0
+  cache: false
+  close_mosaic: 0
+  deterministic: true
+
+eval:
+  conf: 0.001
+  iou: 0.6
+  split: val
+
+augment:
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  scale: 0.5
+  fliplr: 0.5
+  flipud: 0.0
+  mosaic: 0.0
+  mixup: 0.0
+  copy_paste: 0.0

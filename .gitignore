@@ -15,6 +15,12 @@ __pycache__/
 *.onnx
 *.engine
 
+# 模型权重入库例外：经维护者确认，训练产物与导出 onnx 随实验入库
+!training/modules/detection/weights/**/*.pt
+!training/modules/detection/weights/**/*.onnx
+!training/modules/segmentation/weights/**/*.pt
+!training/modules/segmentation/weights/**/*.onnx
+
 # Large media and generated outputs
 *.mp4
 *.mov

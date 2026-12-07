@@ -1,53 +1,46 @@
-"""类别字典：Fish1 v1 的十二类淡水鱼（实例分割）。
+"""类别字典：Fish1 v1 的十类淡水鱼（实例分割）。
 
 顺序**必须**与数据集 ``data.yaml`` 的 ``names`` 顺序和 ``labels/*.txt`` 的类别 id
 完全一致；本文件是训练/评估/导出的唯一类别真源，禁止按字母序重新猜。
 
-数据集：Fish1 v1（Roboflow ``yolov8-z3vfi/fish1-pv4ki``，CC BY 4.0），
-2857 张 640×640，YOLO26 分割多边形格式，12 类，3164 个实例。
+数据来源：Fish1 v1（Roboflow ``yolov8-z3vfi/fish1-pv4ki``，CC BY 4.0），
+2857 张 640×640、3164 个多边形实例、源数据集 12 类。
+本模块**去掉源里的 ``caoyu``（草鱼，仅 3 个实例）与 ``xunyu``（鲟鱼，18 个）**，
+保留 10 类；剔除后的源由 ``src/make_fish10_source.py`` 生成，类别 id 重新连续编号。
 
 | id | 标签 | 中文名 | 实例数 |
 |---|---|---|---:|
-| 0 | caoyu | 草鱼 | 3 |
-| 1 | heiyu | 黑鱼 | 224 |
-| 2 | jiyu | 鲫鱼 | 265 |
-| 3 | lianyu | 鲢鱼 | 238 |
-| 4 | luofeiyu | 罗非鱼 | 364 |
-| 5 | luyu | 鲈鱼 | 301 |
-| 6 | nianyu | 鲶鱼 | 332 |
-| 7 | qingdaofu | 清道夫 | 320 |
-| 8 | xiahuyu | 虾虎鱼 | 614 |
-| 9 | xunyu | 鲟鱼 | 18 |
-| 10 | yongyu | 鳙鱼 | 274 |
-| 11 | ziyu | 鲻鱼 | 211 |
-
-注意：样本极不均衡（0 类只有 3 个实例，9 类 18 个实例）；评估必须看类别级
-mask/box mAP，不能只看总体均值。``caoyu`` 与 ``xunyu`` 的验证/测试覆盖
-可能不足，报告必须写明。
+| 0 | heiyu | 黑鱼 | 224 |
+| 1 | jiyu | 鲫鱼 | 265 |
+| 2 | lianyu | 鲢鱼 | 238 |
+| 3 | luofeiyu | 罗非鱼 | 364 |
+| 4 | luyu | 鲈鱼 | 301 |
+| 5 | nianyu | 鲶鱼 | 332 |
+| 6 | qingdaofu | 清道夫 | 320 |
+| 7 | xiahuyu | 虾虎鱼 | 614 |
+| 8 | yongyu | 鳙鱼 | 274 |
+| 9 | ziyu | 鲻鱼 | 211 |
 
 本模块（实例分割）与 ``det``（十类检测）、``cls``（活死二分类）**类别体系解耦**：
-各自维护自己的 ``labels.py``，互不引用、不要求一致。分割模块的类别是这 12 类。
+各自维护自己的 ``labels.py``，互不引用、不要求一致。
 """
 
 from __future__ import annotations
 
 CLASSES: tuple[str, ...] = (
-    "caoyu",  # 0 草鱼
-    "heiyu",  # 1 黑鱼
-    "jiyu",  # 2 鲫鱼
-    "lianyu",  # 3 鲢鱼
-    "luofeiyu",  # 4 罗非鱼
-    "luyu",  # 5 鲈鱼
-    "nianyu",  # 6 鲶鱼
-    "qingdaofu",  # 7 清道夫
-    "xiahuyu",  # 8 虾虎鱼
-    "xunyu",  # 9 鲟鱼
-    "yongyu",  # 10 鳙鱼
-    "ziyu",  # 11 鲻鱼
+    "heiyu",  # 0 黑鱼
+    "jiyu",  # 1 鲫鱼
+    "lianyu",  # 2 鲢鱼
+    "luofeiyu",  # 3 罗非鱼
+    "luyu",  # 4 鲈鱼
+    "nianyu",  # 5 鲶鱼
+    "qingdaofu",  # 6 清道夫
+    "xiahuyu",  # 7 虾虎鱼
+    "yongyu",  # 8 鳙鱼
+    "ziyu",  # 9 鲻鱼
 )
 
 CLASSES_ZH: dict[str, str] = {
-    "caoyu": "草鱼",
     "heiyu": "黑鱼",
     "jiyu": "鲫鱼",
     "lianyu": "鲢鱼",
@@ -56,14 +49,12 @@ CLASSES_ZH: dict[str, str] = {
     "nianyu": "鲶鱼",
     "qingdaofu": "清道夫",
     "xiahuyu": "虾虎鱼",
-    "xunyu": "鲟鱼",
     "yongyu": "鳙鱼",
     "ziyu": "鲻鱼",
 }
 
 #: 本数据集标注实例数（按 labels/*.txt 行统计；不等同于图像数）。
 CLASS_COUNTS: dict[str, int] = {
-    "caoyu": 3,
     "heiyu": 224,
     "jiyu": 265,
     "lianyu": 238,
@@ -72,16 +63,47 @@ CLASS_COUNTS: dict[str, int] = {
     "nianyu": 332,
     "qingdaofu": 320,
     "xiahuyu": 614,
-    "xunyu": 18,
     "yongyu": 274,
     "ziyu": 211,
 }
 
+#: Fish1 v1 源数据集的 12 类（顺序即源类别 id），剔除两类后重映射到本模块 10 类。
+SOURCE_CLASSES: tuple[str, ...] = (
+    "caoyu",
+    "heiyu",
+    "jiyu",
+    "lianyu",
+    "luofeiyu",
+    "luyu",
+    "nianyu",
+    "qingdaofu",
+    "xiahuyu",
+    "xunyu",
+    "yongyu",
+    "ziyu",
+)
+
+#: 源类名 → 本模块类名；``None`` 表示整图剔除。
+SOURCE_TO_LOCAL: dict[str, str | None] = {
+    "caoyu": None,
+    "heiyu": "heiyu",
+    "jiyu": "jiyu",
+    "lianyu": "lianyu",
+    "luofeiyu": "luofeiyu",
+    "luyu": "luyu",
+    "nianyu": "nianyu",
+    "qingdaofu": "qingdaofu",
+    "xiahuyu": "xiahuyu",
+    "xunyu": None,
+    "yongyu": "yongyu",
+    "ziyu": "ziyu",
+}
+
+#: 整图剔除的源类别（含这些类的图片一律丢弃）。
+DROPPED_SOURCE_CLASSES: tuple[str, ...] = ("caoyu", "xunyu")
+
 #: 允许的来源标签别名 → 本模块 canonical 名称。数据集本身已是 canonical pinyin。
 SOURCE_LABEL_MAP: dict[str, str] = {
-    "caoyu": "caoyu",
-    "grasscarp": "caoyu",
-    "草鱼": "caoyu",
     "heiyu": "heiyu",
     "snakehead": "heiyu",
     "黑鱼": "heiyu",
@@ -105,9 +127,6 @@ SOURCE_LABEL_MAP: dict[str, str] = {
     "xiahuyu": "xiahuyu",
     "goby": "xiahuyu",
     "虾虎鱼": "xiahuyu",
-    "xunyu": "xunyu",
-    "sturgeon": "xunyu",
-    "鲟鱼": "xunyu",
     "yongyu": "yongyu",
     "bigheadcarp": "yongyu",
     "鳙鱼": "yongyu",

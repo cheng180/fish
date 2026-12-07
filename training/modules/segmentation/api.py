@@ -12,7 +12,7 @@
     training/modules/segmentation/
     ├─ api.py        本文件：模块接口
     ├─ fish_train/   本模块自带的 YOLO26 训练框架（config/labels/engine/datasets/...）
-    ├─ configs/       基线 seg-001-fish12-seg.yaml
+    ├─ configs/       基线 seg-002-fish10-seg.yaml
     ├─ src/           Fish1 数据校验/切分与验证工具
     └─ README.md
 
@@ -34,7 +34,7 @@ OWNER = "刘浩洋"
 COLLABORATORS = ("潘禹恒",)
 TASK = "segment"
 #: 相对 ``training/`` 的默认配置
-DEFAULT_CONFIG = "modules/segmentation/configs/seg-001-fish12-seg.yaml"
+DEFAULT_CONFIG = "modules/segmentation/configs/seg-002-fish10-seg.yaml"
 
 TRAINING_ROOT = Path(__file__).resolve().parents[2]
 MODULE_ROOT = Path(__file__).resolve().parent
