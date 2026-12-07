@@ -41,10 +41,11 @@ def _metric_block(metric: Any, names: dict[int, str]) -> dict[str, Any] | None:
     maps = getattr(metric, "maps", None)
     class_index = getattr(metric, "ap_class_index", None)
     if maps is not None and class_index is not None:
-        for position, class_id in enumerate(list(class_index)):
+        values = list(maps)
+        for class_id in list(class_index):
             try:
                 per_class[names.get(int(class_id), str(class_id))] = _number(
-                    list(maps)[position]
+                    values[int(class_id)]
                 )
             except (IndexError, TypeError):
                 continue
