@@ -104,6 +104,12 @@ python -m modules.classification.src.cli build-grouped `
   --source D:\fish_data\ras-mortdb\RAS-MortDB-v1.1.0 `
   --out D:\fish_data\ras-mortdb\grouped
 
+# 固定样例逐帧预测导出（交接给 model-service，按 cls-metrics.json 的分类别阈值）
+python -m modules.classification.src.cli export-predictions `
+  --records runs\exp-006-seed0-val\cls-eval\cls-records.jsonl `
+  --metrics runs\exp-006-seed0-val\cls-eval\cls-metrics.json `
+  --out tmp\cls-frames
+
 # 多种子汇总：读 N 次评估的 cls-metrics.json，输出 mean/std/min/max + Markdown 表
 python -m modules.classification.src.cli aggregate `
   --prefix runs\exp-006-seed0 --prefix runs\exp-006-seed1 --prefix runs\exp-006-seed2 `
