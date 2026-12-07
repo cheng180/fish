@@ -64,11 +64,13 @@ class FrameAnnotator:
         font_path: str | Path | None = None,
         classes: Sequence[str] = CLASSES,
         classes_zh: dict[str, str] = CLASSES_ZH,
+        show_hud: bool = True,
     ) -> None:
         self.width = int(width)
         self.height = int(height)
         self.classes = list(classes)
         self.classes_zh = dict(classes_zh)
+        self.show_hud = bool(show_hud)
         self.font_path = resolve_font(font_path)
         base = min(self.width, self.height)
         self._font = self._load_font(max(14, int(round(base / 32.0))))  # 720p -> 22
@@ -176,7 +178,7 @@ class FrameAnnotator:
             draw.rectangle([x1, y1, x2, y2], outline=(*color, 255), width=self._thickness)
             self._draw_label(draw, self._label(detection), x1, y1, color)
 
-        if not has_mask:
+        if not has_mask and self.show_hud:
             hud = f"frame {frame_number:04d} | {timestamp_ms / 1000.0:6.2f}s | fish {len(detections)}"
             hud_left, hud_top, hud_right, hud_bottom = draw.textbbox((0, 0), hud, font=self._hud_font)
             hud_height = hud_bottom - hud_top

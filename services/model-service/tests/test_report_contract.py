@@ -45,7 +45,7 @@ def _frames() -> list[FrameRecord]:
             ],
         ),
         FrameRecord(frame_index=12, timestamp_ms=500, detections=[]),
-        FrameRecord(frame_index=24, timestamp_ms=1000, detections=[_detection(3, 0.3)]),
+        FrameRecord(frame_index=24, timestamp_ms=1000, detections=[_detection(5, 0.3)]),
     ]
 
 
@@ -56,8 +56,8 @@ def _report() -> dict:
             video_id="video-1",
             attempt_id="attempt-1",
             file_name="sample.mp4",
-            model_name="det-002-ten-class (YOLO26n ONNX)",
-            model_version="det-002-ten-class:v0.1",
+            model_name="seg-002-fish10 (YOLO26n-seg ONNX)",
+            model_version="seg-002-fish10:v0.1",
             video_info=_video_info(),
             sample_fps=2.0,
             conf_threshold=0.25,
@@ -86,7 +86,7 @@ class ReportBuildTest(unittest.TestCase):
         self.assertTrue(report["generatedAt"].endswith("Z"))
         self.assertEqual(report["video"]["fileName"], "sample.mp4")
         self.assertEqual(report["video"]["width"], 1280)
-        self.assertEqual(report["processing"]["modelVersion"], "det-002-ten-class:v0.1")
+        self.assertEqual(report["processing"]["modelVersion"], "seg-002-fish10:v0.1")
         self.assertEqual(report["processing"]["parameters"]["sampleFps"], 2.0)
         self.assertEqual(report["processing"]["parameters"]["extra"]["modelInputWidth"], 416)
 
@@ -154,6 +154,43 @@ class ReportBuildTest(unittest.TestCase):
             report["artifacts"]["overlayVideoKey"],
             "results/job-1/attempt-1/overlay.mp4",
         )
+
+    def test_mask_size_uses_mask_area_and_method(self) -> None:
+        report = build_report(
+            ReportInput(
+                job_id="job-mask",
+                video_id="video-mask",
+                attempt_id="attempt-1",
+                file_name="mask.mp4",
+                model_name="seg-002-fish10 (YOLO26n-seg ONNX)",
+                model_version="seg-002-fish10:v0.1",
+                video_info=_video_info(),
+                sample_fps=2.0,
+                conf_threshold=0.25,
+                iou_threshold=0.45,
+                overlay_enabled=True,
+                model_input_width=640,
+                model_input_height=640,
+                frames=[
+                    FrameRecord(
+                        frame_index=0,
+                        timestamp_ms=0,
+                        detections=[
+                            Detection(
+                                class_id=1,
+                                score=0.9,
+                                box=(100.0, 100.0, 300.0, 220.0),
+                                mask=((100, 100), (300, 100), (300, 220), (100, 220)),
+                            )
+                        ],
+                    )
+                ],
+                processing_duration_ms=1,
+            ),
+        )
+        self.assertEqual(report["size"]["method"], "mask")
+        self.assertAlmostEqual(report["size"]["averagePixels"], 24000.0, delta=0.1)
+        self.assertEqual(report["species"][0]["label"], "鲫鱼")
 
     def test_empty_detection_report_is_valid(self) -> None:
         report = build_report(

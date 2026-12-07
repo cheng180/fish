@@ -42,7 +42,7 @@ export function LandingPage() {
         <div className="fish-home__fallback">
           <span className="fish-home__mark">FISH VISION</span>
           <h1>把每一段养殖视频变成可追溯的鱼类数据</h1>
-          <p>十类鱼种检测 · 十二类分割训练 · 相对尺寸报告 · 活死二分类</p>
+          <p>十类鱼种分割 · 相对尺寸报告 · 活死二分类</p>
           <div className="fish-home__actions">
             <button type="button" className="fish-home__cta" onClick={enter}>
               {user ? "进入控制台" : "开始使用"}

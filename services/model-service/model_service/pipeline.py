@@ -180,6 +180,7 @@ def process_job(
             video_info.width,
             video_info.height,
             font_path=settings.font_path,
+            show_hud=model_info.get("task") != "segment",
         )
         if annotator.font_path is None:
             extra_limitations.append(

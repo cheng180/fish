@@ -49,6 +49,12 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(settings.iou_threshold, 0.5)
         self.assertFalse(settings.overlay_enabled)
 
+    def test_default_model_is_seg(self) -> None:
+        settings = Settings.load()
+        self.assertIn("seg-002-fish10", str(settings.model_path))
+        self.assertIn("seg-002-fish10", settings.model_name)
+        self.assertIn("seg-002-fish10", settings.model_version)
+
     def test_storage_path_blocks_traversal(self) -> None:
         settings = Settings.load()
         with self.assertRaises(ConfigError):

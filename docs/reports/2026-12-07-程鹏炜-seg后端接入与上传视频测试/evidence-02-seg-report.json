@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "report-1.0",
+  "jobId": "offline-4ef99582f3d6",
+  "videoId": "offline-video-4ef99582f3d6",
+  "generatedAt": "2026-12-07T15:18:41.736Z",
+  "video": {
+    "fileName": "a6f5ea8b-6f17-4d54-bdbe-b14f5f7f0a53.mp4",
+    "durationMs": 15090,
+    "width": 1280,
+    "height": 720
+  },
+  "processing": {
+    "modelName": "seg-002-fish10 (YOLO26n-seg ONNX)",
+    "modelVersion": "seg-002-fish10:v0.1",
+    "durationMs": 1568,
+    "parameters": {
+      "sampleFps": 1.0,
+      "overlay": true,
+      "confidenceThreshold": 0.25,
+      "extra": {
+        "iouThreshold": 0.45,
+        "modelInputWidth": 640,
+        "modelInputHeight": 640,
+        "sampledFrames": 3
+      }
+    },
+    "attemptId": "attempt-1"
+  },
+  "counts": {
+    "averageFishPerFrame": 1.667,
+    "trackCount": 0,
+    "note": "averageFishPerFrame=抽帧（1 fps，共 3 帧）单帧检测数均值；trackCount=0 表示本次运行未启用多目标跟踪，无法统计视频内去重个体数，两个指标不可混用。"
+  },
+  "species": [
+    {
+      "label": "黑鱼",
+      "count": 3,
+      "ratio": 0.6,
+      "averageConfidence": 0.4213
+    },
+    {
+      "label": "鳙鱼",
+      "count": 2,
+      "ratio": 0.4,
+      "averageConfidence": 0.3485
+    }
+  ],
+  "size": {
+    "unit": "pixel",
+    "method": "mask",
+    "averagePixels": 34521.6,
+    "averageWidthPixels": 375.6,
+    "averageHeightPixels": 160.2,
+    "averageLengthPixels": 375.6,
+    "averageRelativeLength": 0.2934,
+    "averageRelativeArea": 0.0375,
+    "distribution": [
+      {
+        "bucket": "128-256px",
+        "count": 1
+      },
+      {
+        "bucket": ">=256px",
+        "count": 4
+      }
+    ],
+    "note": "pixel 单位：averagePixels=检测框面积均值，averageWidth/HeightPixels=框宽高均值，averageLengthPixels=框长边均值；averageRelativeLength=长边/画面长边，averageRelativeArea=框面积/画面面积。相对值不是厘米；无相机标定/景深校正时不换物理单位。当前 method=mask（实例掩码）；面积口径与 method 一致，不把框面积和 mask 面积混用。",
+    "perClass": [
+      {
+        "label": "黑鱼",
+        "count": 3,
+        "averagePixels": 27893.3,
+        "averageWidthPixels": 343.0,
+        "averageHeightPixels": 143.5,
+        "averageLengthPixels": 343.0,
+        "averageRelativeLength": 0.268,
+        "averageRelativeArea": 0.0303
+      },
+      {
+        "label": "鳙鱼",
+        "count": 2,
+        "averagePixels": 44464.0,
+        "averageWidthPixels": 424.4,
+        "averageHeightPixels": 185.2,
+        "averageLengthPixels": 424.4,
+        "averageRelativeLength": 0.3316,
+        "averageRelativeArea": 0.0482
+      }
+    ]
+  },
+  "health": {
+    "normal": 0,
+    "suspectedDead": 0,
+    "uncertain": 5
+  },
+  "risks": [
+    {
+      "type": "NO_DETECTION",
+      "startMs": 0,
+      "endMs": 0,
+      "note": "连续 1 个采样帧未检测到鱼（可能空场、遮挡或漏检），建议人工复核"
+    }
+  ],
+  "limitations": [
+    "健康状态不可用：活/死二分类模块（cls）的权重未部署到运行时，health 全部计为 uncertain，不能据此判断死亡数量或死亡率。",
+    "未启用多目标跟踪：trackCount 固定为 0，无法给出视频内去重后的个体数；averageFishPerFrame 只是抽帧单帧检测数均值，两者不可混用。",
+    "size 单位为 pixel/相对画面比例，当前基于检测框；未做相机标定与景深校正，不能换算厘米、体重等物理尺寸。分割推理接入后 method=mask 只能用更贴合的面积，仍不改变“无标定不出物理单位”。",
+    "按 1 fps 抽帧共 3 帧（视频时长 15.09s），非逐帧全量分析；快速游动、重叠遮挡、画面边缘可能漏检。",
+    "检测模型实际 ONNX 输入为 640×640（以模型文件 shape 为准，不硬编码 640）；跨源十类鱼种检测存在域偏移风险。",
+    "报告为辅助统计结果，低置信度/无检测时间段已写入 risks，仍需人工复核原视频。"
+  ],
+  "artifacts": {
+    "resultJsonKey": "results/offline-4ef99582f3d6/attempt-1/result.json",
+    "overlayVideoKey": "results/offline-4ef99582f3d6/attempt-1/overlay.mp4"
+  }
+}

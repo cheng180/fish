@@ -107,7 +107,7 @@ export function PhotoUploadPage() {
         <p className="eyebrow">Photo analysis workspace</p>
         <h1 id="photo-page-title">照片工作台</h1>
         <p className="hero-copy">
-          上传单张、多张照片或一个 ZIP 压缩包；ZIP 解压后逐张检测，完成后可在任务详情查看每张标注图与汇总报告。
+          上传单张、多张照片或一个 ZIP 压缩包；ZIP 解压后逐张分割，完成后可在任务详情查看每张掩码标注图与汇总报告。
         </p>
         <div className="hero-status">
           <span className="status-dot" />
@@ -193,7 +193,7 @@ export function PhotoUploadPage() {
           </div>
           {files.length === 0 ? (
             <p className="panel-note">
-              先从左侧选择照片；也可以把多张照片打成一个 ZIP 上传，ZIP 会由模型服务解压后逐张检测。
+              先从左侧选择照片；也可以把多张照片打成一个 ZIP 上传，ZIP 会由模型服务解压后逐张分割。
             </p>
           ) : (
             <>
@@ -213,7 +213,7 @@ export function PhotoUploadPage() {
               </div>
             </>
           )}
-          <p className="panel-note">提交后跳转到分析进度页；逐张检测与标注图生成由模型服务完成，没有 worker 领取时任务会停在排队中。</p>
+          <p className="panel-note">提交后跳转到分析进度页；逐张分割与掩码标注图生成由模型服务完成，没有 worker 领取时任务会停在排队中。</p>
         </article>
 
         <article className="panel">

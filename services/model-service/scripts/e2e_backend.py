@@ -297,7 +297,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     prepare = subparsers.add_parser("prepare", help="登录 + 上传视频 + 创建分析任务")
     prepare.add_argument("--video", required=True, help="本地视频路径")
-    prepare.add_argument("--model-version", default="det-002-ten-class:v0.1")
+    prepare.add_argument("--model-version", default="seg-002-fish10:v0.1")
     prepare.add_argument("--sample-fps", type=float, default=5.0)
     prepare.set_defaults(func=command_prepare)
 

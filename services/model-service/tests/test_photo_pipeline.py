@@ -230,9 +230,9 @@ class PhotoPipelineTest(unittest.TestCase):
             _write_image(images[2], (64, 48))
             detector = FakeDetector(
                 [
-                    [_detection(1, 0.9), _detection(3, 0.5)],
+                    [_detection(1, 0.9), _detection(5, 0.5)],
                     [],
-                    [_detection(0, 0.3)],
+                    [_detection(3, 0.3)],
                 ],
             )
             events = _progress_events()
@@ -321,7 +321,7 @@ class PhotoPipelineTest(unittest.TestCase):
             self.assertEqual(len(first_result["detections"]), 2)
             detection = first_result["detections"][0]
             self.assertEqual(detection["classId"], 1)
-            self.assertEqual(detection["label"], "crucian_carp")
+            self.assertEqual(detection["label"], "jiyu")
             self.assertEqual(detection["labelZh"], "鲫鱼")
             self.assertIn("box", detection)
 

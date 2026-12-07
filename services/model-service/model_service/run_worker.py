@@ -538,7 +538,7 @@ def main(argv: list[str] | None = None) -> int:
     if not settings.model_path.is_file():
         print(
             f"模型文件不存在：{settings.model_path}\n"
-            "请确认 training/modules/detection/weights/det-002-ten-class/det-002-ten-class.onnx 存在，"
+            "请确认 training/modules/segmentation/weights/seg-002-fish10/best.onnx 存在，"
             "或用 MODEL_PATH/--model-path 指定。",
             file=sys.stderr,
         )
