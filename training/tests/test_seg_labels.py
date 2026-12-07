@@ -15,7 +15,6 @@ from fish_train.labels import CLASSES, CLASSES_ZH, class_index, class_name_zh, v
 from src.prepare_fish12_seg import source_key, split_groups  # noqa: E402
 
 EXPECTED = (
-    "caoyu",
     "heiyu",
     "jiyu",
     "lianyu",
@@ -24,7 +23,6 @@ EXPECTED = (
     "nianyu",
     "qingdaofu",
     "xiahuyu",
-    "xunyu",
     "yongyu",
     "ziyu",
 )
@@ -33,7 +31,7 @@ EXPECTED = (
 def test_classes_order() -> None:
     assert CLASSES == EXPECTED
     validate_classes(list(EXPECTED))
-    assert class_index("qingdaofu") == 7
+    assert class_index("qingdaofu") == 6
     assert class_name_zh("xiahuyu") == "虾虎鱼"
 
 
@@ -49,7 +47,7 @@ def test_source_key_removes_rf_suffix() -> None:
 
 def test_split_is_deterministic_and_grouped() -> None:
     groups = {}
-    for index, cls_id in enumerate(range(12)):
+    for index, cls_id in enumerate(range(len(EXPECTED))):
         for n in range(12):
             key = f"g{cls_id}_{n}"
             groups[key] = [{"classes": [cls_id]}]

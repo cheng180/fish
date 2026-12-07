@@ -25,7 +25,7 @@ from modules.underwater import api as uw_api  # noqa: E402
 
 BASELINE_CLS = ROOT / "modules" / "classification" / "configs" / "exp-001-ras-mortdb.yaml"
 BASELINE_DET = ROOT / "modules" / "detection" / "configs" / "exp-002-fish-species-detect.yaml"
-BASELINE_SEG = ROOT / "modules" / "segmentation" / "configs" / "seg-001-fish12-seg.yaml"
+BASELINE_SEG = ROOT / "modules" / "segmentation" / "configs" / "seg-002-fish10-seg.yaml"
 
 REQUIRED_API = ("MODULE", "TITLE", "OWNER", "TASK", "describe", "load_config", "train", "evaluate", "export")
 MODULES = (cls_api, det_api, seg_api, uw_api)
@@ -34,7 +34,6 @@ EXPECTED_DIR = {"cls": "classification", "det": "detection", "seg": "segmentatio
 
 #: 检测模块的十类淡水鱼种（顺序即类别 id）
 SEG_CLASSES = [
-    "caoyu",
     "heiyu",
     "jiyu",
     "lianyu",
@@ -43,7 +42,6 @@ SEG_CLASSES = [
     "nianyu",
     "qingdaofu",
     "xiahuyu",
-    "xunyu",
     "yongyu",
     "ziyu",
 ]
