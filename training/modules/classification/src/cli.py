@@ -31,6 +31,13 @@ from .aggregate import build as build_aggregate
 from .aggregate import write as write_aggregate
 from .collect import load_records
 from .dataset import read_data_yaml
+from .export_predictions import (
+    build_frames,
+    load_thresholds,
+    predict_directory,
+    summarize as summarize_frames,
+    write_outputs as write_frame_outputs,
+)
 from .preflight import build_preflight, summarize
 from .report import build_report, write_outputs
 from .split_builder import (
@@ -93,6 +100,31 @@ def _preflight(args: argparse.Namespace) -> int:
     return 0 if result["ok"] else 1
 
 
+def _export_predictions(args: argparse.Namespace) -> int:
+    thresholds = load_thresholds(
+        args.metrics,
+        dead=args.dead_threshold,
+        live=args.live_threshold,
+        low=args.low_threshold,
+    )
+    if args.records:
+        records = load_records(args.records)
+    elif args.weights and args.source:
+        records = predict_directory(
+            args.weights, args.source,
+            imgsz=args.imgsz, device=args.device, conf=args.conf, iou=args.iou,
+        )
+    else:
+        raise SystemExit("需要 --records，或同时给 --weights 与 --source")
+    report = build_frames(
+        records, args.classes,
+        thresholds, job_id=args.job_id, attempt_id=args.attempt_id,
+    )
+    paths = write_frame_outputs(report, args.out, fmt=args.format)
+    print(json.dumps({"counts": summarize_frames(report), "paths": paths}, ensure_ascii=False, indent=2))
+    return 0
+
+
 def _aggregate(args: argparse.Namespace) -> int:
     report = build_aggregate(args.prefix)
     paths = write_aggregate(report, args.out)
@@ -144,6 +176,27 @@ def build_parser() -> argparse.ArgumentParser:
     preflight.add_argument("--expected-groups", type=int, default=52)
     preflight.add_argument("--group-regex", default=DEFAULT_GROUP_PATTERN)
     preflight.set_defaults(func=_preflight)
+
+    export_pred = sub.add_parser(
+        "export-predictions", help="导出固定样例逐帧预测（交接给 model-service）"
+    )
+    export_pred.add_argument("--records", default=None, help="evaluate 落盘的 cls-records.jsonl")
+    export_pred.add_argument("--weights", default=None, help="在线模式的权重")
+    export_pred.add_argument("--source", default=None, help="在线模式的固定样例图像目录")
+    export_pred.add_argument("--metrics", default=None, help="cls-metrics.json（读分类别阈值）")
+    export_pred.add_argument("--dead-threshold", type=float, default=None)
+    export_pred.add_argument("--live-threshold", type=float, default=None)
+    export_pred.add_argument("--low-threshold", type=float, default=0.10)
+    export_pred.add_argument("--job-id", default="sample-job")
+    export_pred.add_argument("--attempt-id", default="sample-attempt")
+    export_pred.add_argument("--out", required=True, help="输出目录")
+    export_pred.add_argument("--format", choices=["json", "csv", "both"], default="both")
+    export_pred.add_argument("--imgsz", type=int, default=416)
+    export_pred.add_argument("--device", default="0")
+    export_pred.add_argument("--conf", type=float, default=0.10)
+    export_pred.add_argument("--iou", type=float, default=0.6)
+    export_pred.add_argument("--classes", nargs="+", default=["live_fish", "dead_fish"])
+    export_pred.set_defaults(func=_export_predictions)
 
     aggregate = sub.add_parser("aggregate", help="汇总多次训练（多种子）的指标")
     aggregate.add_argument(

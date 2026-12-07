@@ -163,7 +163,26 @@ detections[]: { class, score, box, trackId?, health, healthConfidence, needsRevi
    遮挡、静止、反光需要时序或人工标注，报告里必须写明未覆盖。
 4. 设置人工复核阈值，低置信度进 `UNCERTAIN`，不直接计入确定死亡数 —— 见 §6.1。
 5. 固定样例视频验证高亮颜色、时间戳、数量口径与报告汇总一致 —— 属 `model-service` 渲染侧；
-   本模块交付「固定样例逐帧预测 JSON/CSV」作为交接证据。
+   本模块交付「固定样例逐帧预测 JSON/CSV」作为交接证据，由 `cli export-predictions` 产出：
+
+   ```bash
+   # 离线（推荐，不需要 GPU）：复用 evaluate 落盘的逐图记录
+   python -m modules.classification.src.cli export-predictions \
+     --records runs/exp-006-seed0-val/cls-eval/cls-records.jsonl \
+     --metrics runs/exp-006-seed0-val/cls-eval/cls-metrics.json \
+     --job-id demo --attempt-id a1 --out /tmp/cls-frames
+
+   # 在线：对固定样例图像目录现跑一遍
+   python -m modules.classification.src.cli export-predictions \
+     --weights runs/exp-006-seed0/weights/best.pt --source /path/to/sample-frames \
+     --metrics runs/exp-006-seed0-val/cls-eval/cls-metrics.json \
+     --out /tmp/cls-frames
+   ```
+
+   输出 `cls-frames.json`（契约字段见 §6.2）与 `cls-frames.csv`（一框一行），
+   阈值取自 `cls-metrics.json` 的 `perClassOperatingPoint`，可用
+   `--dead-threshold/--live-threshold/--low-threshold` 覆盖并记录在输出里。
+   图像样例的 `timestampMs` 为 `null`；视频必须由推理侧填媒体真实时间戳。
 6. smoke 只证明链路通，报告里必须与真实数据结果分开。
 
 ## 8. 验收口径
