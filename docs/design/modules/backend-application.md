@@ -55,7 +55,7 @@ apps/api/src/
 
 - **前端**：只调用业务后端；不直接访问模型服务、不拼 `storage` 路径。
 - **模型服务（worker）**：通过 `/internal/worker/**` 领取任务、回填元信息、上报进度和结果；协议见 [模型服务任务协议](../model-service-protocol.md)。
-- **模型训练工程**：不共享代码，只共享类别字典（`live_fish`/`dead_fish`）和报告口径。
+- **模型训练工程**：不共享代码，只共享各自模块的类别字典（cls/det/seg）和报告口径；报告 payload 的新增尺寸字段是**可选向后兼容字段**，不需要数据库迁移。
 
 ## 6. 环境与运行
 
@@ -81,4 +81,4 @@ apps/api/src/
 
 ## 8. 分工与变更
 
-`apps/api` 由程鹏炜维护（前后端与部署负责人）。模型组按 worker 协议接入，不修改业务表结构；需要改动任务协议或报告 schema 时，先改 `packages/contracts` 和本文档，再改实现，并在 PR 中说明对三个模型模块（`cls` 活死二分类、`det` 十类鱼种检测、`underwater` 水下数据）的影响。
+`apps/api` 由程鹏炜维护（前后端与部署负责人）。模型组按 worker 协议接入，不修改业务表结构；需要改动任务协议或报告 schema 时，先改 `packages/contracts` 和本文档，再改实现，并在 PR 中说明对四个模型模块（`cls` 活死二分类、`det` 十类鱼种检测、`seg` 十二类鱼种实例分割、`underwater` 水下数据）的影响。

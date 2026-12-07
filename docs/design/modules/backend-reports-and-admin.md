@@ -18,6 +18,8 @@
 | `counts.averageFishPerFrame` | 单帧检测数均值 |
 | `counts.trackCount` | 跟踪轨迹去重后的视频内鱼数；**不能和上一条混用**，需在 `counts.note` 说明 |
 | `size.unit` | 只允许 `pixel` / `relative`；无标定不得输出厘米等物理单位 |
+| `size.method` | `box`（检测框）或 `mask`（实例掩码）；旧报告缺省按 box |
+| `size` 明细 | 可选宽/高、长边、相对长边、相对面积、`perClass[]`；旧报告不要求，新报告尽量完整 |
 | `health` | `normal` / `suspectedDead` / `uncertain` 三态，低置信度进 `uncertain`，不直接计入确定死亡 |
 | `risks` | 低清晰度、反光、遮挡、低置信度时间段，便于人工复核 |
 | `processing` | 模型名、版本、耗时、参数快照、attemptId |

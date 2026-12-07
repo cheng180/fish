@@ -158,8 +158,9 @@ report.json                               # 额外拷到输出根目录，方便
   `counts.trackCount`：跟踪去重后的视频内个体数。**当前没有跟踪模块，固定 0**，
   并在 `counts.note` / `limitations` 写明两者不可混用；
 - `species[].label` 用中文名，`ratio = 该类检测数 / 总检测数`，另有 `averageConfidence`；
-- `size.unit` 只输出 `pixel`（`averagePixels`=框面积均值、`averageLengthPixels`=长边均值），
-  没有相机标定**不输出厘米/体重**；
+- `size.unit` 只输出 `pixel`，`method=box`；除 `averagePixels`/`averageLengthPixels` 外，报告还输出框宽高、
+  相对画面长边/面积和 `perClass[]` 类别尺寸明细。没有相机标定**不输出厘米/体重**；
+  分割推理接入后 `method=mask` 时面积/相对面积改用 mask，仍不输出物理单位；
 - `health`：活/死二分类权重未部署，全部计 `uncertain`（总数=检测总数），不臆造 normal/dead；
 - `risks`：连续无检测段（`NO_DETECTION`）、最高置信度 < 0.40 的段（`LOW_CONFIDENCE`）；
 - `limitations`：健康不可判、无跟踪、未标定、抽帧非全量、模型实际输入分辨率、需人工复核；

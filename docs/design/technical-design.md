@@ -171,7 +171,7 @@ GET    /api/v1/internal/worker/jobs/:id/artifacts/:name
 - `track`：跨帧跟踪和轨迹去重。
 - `health`：健康状态/疑似死亡规则或分类模型。
 - `measure`：像素尺寸、相对尺寸和标定尺寸接口。
-- `overlay`：绘制矩形框、类别标签、文字和指标栏（不绘制掩码）。
+- `overlay`：绘制矩形框、类别标签、文字和指标栏（当前不绘制掩码；分割推理接入后再扩展 mask overlay）。
 - `report_export`：输出 JSON、摘要和结果视频。
 
 模型服务把每次推理视为不可变任务：输入视频、模型版本和参数固定后，输出目录由任务编号和 attempt 编号决定；重试不能覆盖上一次的输出。

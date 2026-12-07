@@ -131,6 +131,9 @@ API 侧读取产物：`GET /jobs/{jobId}/artifacts/{name}`（worker token）。�
 
 - `counts.averageFishPerFrame`：单帧检测数均值；`counts.trackCount`：跟踪轨迹去重后的视频内鱼数。两个指标不能混用，报告里要写 `counts.note`。
 - `size.unit` 只有 `pixel` / `relative`；没有相机标定时不允许输出厘米等物理单位。
+- `size.method`：`box` 表示基于检测框，`mask` 表示基于实例分割掩码；旧报告没有该字段按 `box` 处理。
+- `size` 新增可选 `averageWidthPixels`、`averageHeightPixels`、`averageRelativeLength`（长边/画面长边）、`averageRelativeArea`（面积/画面面积）和 `perClass[]` 类别尺寸明细；新旧报告兼容。
+- 分割推理接入时，`method=mask` 的 `averagePixels`/`averageRelativeArea` 使用 mask 面积，不能与 box 面积混用；mask 只说明轮廓，不代表健康状态。
 - `health` 区分 `normal` / `suspectedDead` / `uncertain`，低置信度进 `uncertain`，不直接计入确定死亡。
 - `risks` 记录低清晰度、反光、遮挡、低置信度时间段，便于人工复核。
 - 照片批次报告：`mediaType="PHOTO"`，`photos[]` 逐张给出 `index`（0-based）/文件名/尺寸/鱼数/鱼种/标注图 basename；`counts.averageFishPerFrame` 表示平均每张照片鱼数，`trackCount=0`，`risks` 可为空，单图复核提示写在 `photos[].note`。
