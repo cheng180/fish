@@ -18,7 +18,7 @@ apps/api (TypeScript)                      services/model-service (Python)
 │ X-Worker-Token 鉴权       │◀──────────│   ├─ ffmpeg.probe_video（ffmpeg -i）   │
 │ 任务状态机 / 报告落库      │ progress   │   ├─ FrameReader（fps 时间抽帧）       │
 │ MySQL / storage 目录       │◀──────────│   ├─ YoloOnnxDetector（onnxruntime）   │
-└───────────────────────────┘   result   │   ├─ FrameAnnotator（PIL 画框）        │
+└───────────────────────────┘   result   │   ├─ FrameAnnotator（PIL掩码/框）      │
                                            │   ├─ OverlayWriter（ffmpeg 编码）      │
 training/control/run.py ── export ONNX ──▶ │   └─ report.build_report（契约自检）   │
 （训练/评估/导出，另一条链路）              └──────────────────────────────────────┘
@@ -38,7 +38,7 @@ services/model-service/
 │  ├─ api_client.py    # stdlib urllib 的 worker 协议客户端（重试/错误码）
 │  ├─ ffmpeg.py        # ffmpeg 定位、探测、抽帧读取器、MP4 编码器
 │  ├─ inference.py     # letterbox + onnxruntime + 后处理（布局探测/置信度/NMS）
-│  ├─ overlay.py       # PIL 画框 + 中文类别名 + HUD
+│  ├─ overlay.py       # PIL 分割掩码/框 + 中文类别名；mask 模式无 HUD
 │  ├─ report.py        # ReportSchema 报告生成 + 本地契约自检
 │  ├─ pipeline.py      # 探测→推理→叠加→result.json→report.json 编排
 │  ├─ run_worker.py    # 循环 worker（claim/progress/心跳/result）
@@ -87,7 +87,7 @@ Set-Location services/model-service
 产物（`<out-dir>` 下）：
 
 ```text
-results/<jobId>/<attemptId>/overlay.mp4   # 带框/中文类别名/置信度的结果视频
+results/<jobId>/<attemptId>/overlay.mp4   # 掩码+鱼种标签；无 mask 时回退框/置信度/HUD
 results/<jobId>/<attemptId>/result.json   # 逐帧结构化结果（可选产物）
 results/<jobId>/<attemptId>/report.json   # ReportSchema 报告
 report.json                               # 额外拷到输出根目录，方便查看
@@ -214,4 +214,5 @@ report.json                               # 额外拷到输出根目录，方便
 - 活/死二分类（cls）权重未部署到运行时，`health` 只能全部 `uncertain`；
 - 无多目标跟踪，`trackCount` 固定 0；
 - 叠加视频按 `sampleFps` 抽帧后编码（帧率=采样率），不是原视频逐帧；
+- 分割模型接入后，overlay 以 mask + 鱼种标签为主，不画框/HUD；当前检测模型仍走框 fallback。
 - CPU 推理约 20ms/帧（416 输入）；后端协议/部署说明见设计文档。

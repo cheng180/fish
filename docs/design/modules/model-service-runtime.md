@@ -3,9 +3,9 @@
 ## 1. 目标与边界
 
 为 Fish Vision 补齐**运行时推理 worker**：接住 TypeScript 后端的分析任务，完成视频探测、按时间抽帧、
-十类鱼种目标检测、叠加渲染与结构化报告，并把结果按 `report-1.0` 契约回填。
+十类鱼种目标检测/分割、叠加渲染与结构化报告，并把结果按 `report-1.0` 契约回填。
 
-- **负责**：视频解码/抽帧、YOLO ONNX 推理、矩形框叠加、逐帧结果、报告生成、worker 主循环
+- **负责**：视频解码/抽帧、YOLO ONNX 推理、分割掩码/矩形框叠加、逐帧结果、报告生成、worker 主循环
   （claim/probe/progress 心跳/result 失败上报）。
 - **不负责**：训练、评估、模型导出（`training/control/run.py` + `training/modules/*`）；
   业务状态机、权限、任务表、报告落库与产物鉴权（`apps/api`）；前端展示（`apps/web`）。
@@ -38,7 +38,7 @@ services/model-service/
 │  ├─ api_client.py   # WorkerClient：claim/probe/progress/result/artifact，4xx 不重试、5xx/网络重试
 │  ├─ ffmpeg.py       # find_ffmpeg/probe_video/FrameReader/OverlayWriter
 │  ├─ inference.py    # letterbox、YoloOnnxDetector、decode_predictions、numpy NMS
-│  ├─ overlay.py      # PIL 画框 + 中文类别名 + 置信度 + HUD
+│  ├─ overlay.py      # PIL 分割掩码/框 + 中文类别名；mask 模式无 HUD
 │  ├─ report.py       # build_report + validate_report（对齐 ReportSchema）+ result.json payload
 │  ├─ pipeline.py     # process_job：探测→推理→叠加→result.json→report.json
 │  ├─ run_worker.py   # 循环 worker + ProgressReporter（progress/heartbeat）
@@ -102,9 +102,9 @@ sequenceDiagram
    - 类别 logits 兜底 sigmoid；置信度过滤 + class-aware numpy NMS；坐标反 letterbox 并 clip；
    - **本仓库 det-002 的 ONNX 实际输入是 `[1,3,416,416]`、输出 `[1,14,3549]`**（不是文档里常见的 640），
      代码以模型文件 shape 为准，并把实际输入尺寸写进报告 limitations。
-5. **叠加**：PIL 画框 + 中文类别名 + 置信度 + 左上角 HUD；原始标注帧通过 rawvideo 管道送
+5. **叠加**：有 mask 时画半透明鱼体多边形 + 鱼种标签，不画框/HUD；无 mask 时回退框 + 置信度 + HUD；原始标注帧通过 rawvideo 管道送
    `libx264` 编码成 `overlay.mp4`（无中间图片文件；奇数宽高 pad 到偶数）。
-6. **产物**：`result.json`（逐帧可追溯：frameIndex/timestampMs/box/classId/confidence）+ `report.json`。
+6. **产物**：`result.json`（逐帧可追溯：frameIndex/timestampMs/classId/confidence/box，可选 mask 多边形）+ `report.json`。
 7. **报告自检**：Python 侧 `validate_report` 按 ReportSchema 做必填/类型/范围检查后才提交，
    避免后端 `REPORT_REQUIRED/REPORT_MISMATCH/500`。
 
