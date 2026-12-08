@@ -95,6 +95,11 @@ python training/modules/segmentation/src/prepare_fish12_seg.py `
 
 同源测试集，不代表真实水下场景表现。分类别最弱的是黑鱼（mask mAP50 0.678，19 个测试实例）。
 
+## 优化方向
+
+模型优化的控制变量顺序、数据域策略和负结果见：
+[`docs/model/model-optimization-playbook.md`](../../../docs/model/model-optimization-playbook.md)。
+
 ## 边界
 
 - **负责**：分割配置、数据转换与切分、box/mask 类别级指标、实验记录、权重与 ONNX 导出。

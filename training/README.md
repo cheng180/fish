@@ -93,6 +93,7 @@ python training/control/run.py --module seg --action evaluate --weights runs/seg
 2. **配置**：一实验一文件，放本模块 `configs/<module>-NNN-*.yaml`，禁止追加到别人的配置。
 3. **结果**：`runs/<cls|det|seg|underwater>/<exp-id>/`，不要写进别人的 run 目录。
 4. **实验记录**：`docs/model/EXP-NNN-<短名>.md`，一实验一文件，写明模块代号。
+5. **优化路线**：`docs/model/model-optimization-playbook.md`（控制变量顺序、证据与回退线）。
 5. **数据版本**：`docs/datasets/dataset-registry.md` 只追加，不改已有条目。
 6. **跨模块改动**：先开 Issue 说明，由对方主责改，不直接 edit 对方的文件夹。
 7. **数据/权重不进 Git**：原始数据集、权重、run 产物和用户视频不提交；只提交代码、配置、文档和登记表。
