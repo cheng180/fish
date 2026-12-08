@@ -15,10 +15,10 @@ training/
 │  │  ├─ fish_train/             #   本模块自带的 YOLO26 训练框架
 │  │  ├─ configs/                #   exp-002 基线 + det-NNN
 │  │  └─ src/                    #   数据转换、框后处理、误检漏检分析
-│  ├─ segmentation/              # seg   十二类鱼种实例分割（主责：刘浩洋，协作：潘禹恒）
+│  ├─ segmentation/              # seg   十类鱼种实例分割（主责：刘浩洋，协作：潘禹恒）
 │  │  ├─ api.py                  #   模块接口
 │  │  ├─ fish_train/             #   本模块自带的 YOLO26-seg 框架副本
-│  │  ├─ configs/                #   seg-001 基线 + seg-NNN
+│  │  ├─ configs/                #   seg-001/seg-002 基线 + seg-NNN
 │  │  └─ src/                    #   Fish1 数据校验/切分
 │  └─ underwater/                # underwater 水下数据（主责：潘禹恒）
 │     ├─ api.py
@@ -77,7 +77,7 @@ python training/control/run.py --module seg --action evaluate --weights runs/seg
 
 - `cls`（活死二分类）：`live_fish`（0）活鱼、`dead_fish`（1）死鱼。
 - `det`（鱼种检测）：十类鱼种 `tilapia/crucian_carp/.../european_perch`（0-9），矩形框。
-- `seg`（鱼种实例分割）：十二类 `caoyu/heiyu/.../ziyu`（0-11），输出框 + 掩码。
+- `seg`（鱼种实例分割）：十类 `heiyu/jiyu/.../ziyu`（0-9），输出框 + 掩码；当前部署 `seg-002-fish10`。
 
 三套类别体系**解耦**，各自维护自己的 `fish_train/labels.py`，互不引用；类别顺序以各自 `labels.py` 为准，`data.yaml` 的 `names` 必须一致，禁止按字母序猜。
 
