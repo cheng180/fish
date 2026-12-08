@@ -8,8 +8,17 @@ import {
 
 describe("shared contracts", () => {
   it("accepts a valid registration request", () => {
-    expect(AuthRegisterSchema.parse({ username: "alice", password: "password123" })).toEqual({
+    expect(
+      AuthRegisterSchema.parse({
+        username: "alice",
+        email: "alice@example.com",
+        emailCode: "123456",
+        password: "password123",
+      }),
+    ).toEqual({
       username: "alice",
+      email: "alice@example.com",
+      emailCode: "123456",
       password: "password123",
     });
   });

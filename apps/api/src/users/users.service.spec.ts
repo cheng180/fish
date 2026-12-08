@@ -10,6 +10,7 @@ function makeUser(overrides: Partial<UserEntity> = {}): UserEntity {
   return {
     id: USER.id,
     username: "alice",
+    email: null,
     passwordHash: "hash",
     role: "USER",
     status: "ACTIVE",

@@ -15,16 +15,54 @@ export type UserStatus = z.infer<typeof UserStatusSchema>;
 
 export const AuthRegisterSchema = z.object({
   username: z.string().trim().min(3).max(64),
+  email: z.string().trim().email().max(255),
+  // 邮箱验证码：6 位数字，服务端 5 分钟有效、一次性。
+  emailCode: z.string().regex(/^\d{6}$/, "邮箱验证码必须是 6 位数字"),
   password: z.string().min(8).max(128),
 });
 export type AuthRegisterRequest = z.infer<typeof AuthRegisterSchema>;
 
-export const AuthLoginSchema = AuthRegisterSchema;
+export const AuthLoginSchema = z.object({
+  /** 用户名或邮箱。 */
+  username: z.string().trim().min(1).max(255),
+  password: z.string().min(8).max(128),
+  /** 图形验证码；服务端未启用/旧客户端可不传。 */
+  captchaId: z.string().min(1).max(64).optional(),
+  captchaCode: z.string().min(1).max(16).optional(),
+});
 export type AuthLoginRequest = z.infer<typeof AuthLoginSchema>;
+
+export const AuthCaptchaSchema = z.object({
+  captchaId: z.string().min(1),
+  /** data:image/svg+xml;base64,... */
+  image: z.string().min(1),
+  expiresIn: z.number().int().positive(),
+});
+export type AuthCaptcha = z.infer<typeof AuthCaptchaSchema>;
+
+export const EmailCodeRequestSchema = z.object({
+  email: z.string().trim().email().max(255),
+});
+export type EmailCodeRequest = z.infer<typeof EmailCodeRequestSchema>;
+
+export const EmailCodeVerifySchema = z.object({
+  email: z.string().trim().email().max(255),
+  code: z.string().regex(/^\d{6}$/, "邮箱验证码必须是 6 位数字"),
+});
+export type EmailCodeVerifyRequest = z.infer<typeof EmailCodeVerifySchema>;
+
+export const EmailCodeSentSchema = z.object({
+  ok: z.boolean(),
+  cooldownSeconds: z.number().int().nonnegative(),
+  /** 仅开发/测试环境且 AUTH_EMAIL_DEBUG=true 时返回，生产不返回。 */
+  debugCode: z.string().optional(),
+});
+export type EmailCodeSent = z.infer<typeof EmailCodeSentSchema>;
 
 export const PublicUserSchema = z.object({
   id: z.string().min(1),
   username: z.string().min(1),
+  email: z.string().email().nullable().optional(),
   role: UserRoleSchema,
 });
 export type PublicUser = z.infer<typeof PublicUserSchema>;
@@ -439,6 +477,10 @@ export const ApiErrorCode = {
   VALIDATION_FAILED: "VALIDATION_FAILED",
   CONFLICT: "CONFLICT",
   USERNAME_TAKEN: "USERNAME_TAKEN",
+  EMAIL_TAKEN: "EMAIL_TAKEN",
+  CODE_INVALID: "CODE_INVALID",
+  CODE_EXPIRED: "CODE_EXPIRED",
+  TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
   ACCOUNT_DISABLED: "ACCOUNT_DISABLED",
   UNSUPPORTED_VIDEO: "UNSUPPORTED_VIDEO",
   VIDEO_TOO_LARGE: "VIDEO_TOO_LARGE",

@@ -122,3 +122,72 @@
     will-change: transform;
   }
 }
+
+/* 登录/注册增强：方式切换、图形验证码、邮箱验证码 */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(12, 24, 40, 0.36);
+}
+
+.auth-tabs button {
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.auth-tabs button.is-active {
+  color: var(--text);
+  background: var(--surface-strong, rgba(120, 190, 255, 0.16));
+  box-shadow: inset 0 0 0 1px rgba(120, 190, 255, 0.22);
+}
+
+.auth-captcha-row,
+.auth-code-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.auth-captcha-row input,
+.auth-code-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-captcha-image {
+  flex: 0 0 132px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #eef4fb;
+  cursor: pointer;
+}
+
+.auth-captcha-image img {
+  display: block;
+  width: 132px;
+  height: 40px;
+  object-fit: cover;
+}
+
+.auth-devtip {
+  margin: -2px 0 10px;
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.auth-devtip strong {
+  color: var(--accent);
+}

@@ -1,14 +1,21 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Optional } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "node:crypto";
-import { AuthLoginSchema, AuthRegisterSchema, type PublicUser } from "@fish/contracts";
+import {
+  AuthLoginSchema,
+  AuthRegisterSchema,
+  type PublicUser,
+} from "@fish/contracts";
 import { Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
-import { conflict, parseOrThrow, unauthorized } from "../common/api-error.js";
+import { badRequest, conflict, parseOrThrow, unauthorized } from "../common/api-error.js";
 import { loadEnv } from "../config/env.js";
 import { UserEntity } from "../users/user.entity.js";
 import type { AuthenticatedUser, JwtPayload } from "./auth.types.js";
+import { CaptchaService } from "./captcha.service.js";
+import { MailService } from "./mail.service.js";
+import { VerificationCodeService, normalizeEmail } from "./verification-code.service.js";
 
 @Injectable()
 export class AuthService {
@@ -18,47 +25,104 @@ export class AuthService {
   constructor(
     @InjectRepository(UserEntity) private readonly users: Repository<UserEntity>,
     jwt?: JwtService,
+    @Optional() private readonly captcha?: CaptchaService,
+    @Optional() private readonly codes?: VerificationCodeService,
+    @Optional() private readonly mailer?: MailService,
   ) {
     const env = loadEnv();
     this.jwt = jwt ?? new JwtService({ secret: env.jwtSecret });
     this.expiresInSeconds = env.jwtExpiresInSeconds;
   }
 
+  /** 发送注册邮箱验证码。邮箱已注册时返回 EMAIL_TAKEN，方便前端提示改邮箱。 */
+  async requestRegisterCode(emailInput: string) {
+    const email = normalizeEmail(emailInput);
+    const existing = await this.users.findOne({ where: { email } });
+    if (existing) {
+      throw conflict("EMAIL_TAKEN", "该邮箱已被注册");
+    }
+    if (!this.codes || !this.mailer) {
+      throw badRequest("EMAIL_UNAVAILABLE", "邮箱验证服务未配置");
+    }
+    const { code, cooldownSeconds } = this.codes.issue(email, "register");
+    await this.mailer.sendCode(email, code, "register");
+    return {
+      ok: true,
+      cooldownSeconds,
+      ...(this.mailer.debugCodeEnabled ? { debugCode: code } : {}),
+    };
+  }
+
   async register(input: unknown) {
     const request = parseOrThrow(AuthRegisterSchema, input);
-    const existing = await this.users.findOne({ where: { username: request.username } });
-    if (existing) {
-      throw conflict("USERNAME_TAKEN", "该用户名已被注册");
-    }
+    const email = normalizeEmail(request.email);
+    const [usernameTaken, emailTaken] = await Promise.all([
+      this.users.findOne({ where: { username: request.username } }),
+      this.users.findOne({ where: { email } }),
+    ]);
+    if (usernameTaken) throw conflict("USERNAME_TAKEN", "该用户名已被注册");
+    if (emailTaken) throw conflict("EMAIL_TAKEN", "该邮箱已被注册");
+    // 生产环境 Nest 会注入 codes；单元测试可省略以保持纯仓库测试。
+    this.codes?.verify(email, "register", request.emailCode);
 
     const user = this.users.create({
       id: randomUUID(),
       username: request.username,
+      email,
       passwordHash: await bcrypt.hash(request.password, 10),
       role: "USER",
       status: "ACTIVE",
     });
     await this.users.insert(user);
-
-    return { user: toPublicUser(user) };
+    return this.buildSession(user);
   }
 
   async login(input: unknown) {
     const request = parseOrThrow(AuthLoginSchema, input);
-    const user = await this.users.findOne({ where: { username: request.username } });
+    const env = loadEnv();
+    if (this.captcha && env.authCaptchaRequired) {
+      if (!this.captcha.verify(request.captchaId, request.captchaCode)) {
+        throw badRequest("CODE_INVALID", "图形验证码错误或已过期，请刷新重试");
+      }
+    }
+
+    const user = await this.findByLoginIdentifier(request.username);
     if (!user || !(await bcrypt.compare(request.password, user.passwordHash))) {
-      throw unauthorized("用户名或密码错误");
+      throw unauthorized("用户名/邮箱或密码错误");
     }
     if (user.status === "DISABLED") {
       throw unauthorized("账号已被禁用，请联系管理员");
     }
+    return this.buildSession(user);
+  }
 
-    const payload: JwtPayload = { sub: user.id, username: user.username, role: user.role };
+  /** 发送邮箱登录验证码。为避免邮箱枚举，未注册邮箱也返回同样的 ok。 */
+  async requestLoginCode(emailInput: string) {
+    const email = normalizeEmail(emailInput);
+    if (!this.codes || !this.mailer) {
+      throw badRequest("EMAIL_UNAVAILABLE", "邮箱验证服务未配置");
+    }
+    const { code, cooldownSeconds } = this.codes.issue(email, "login");
+    const user = await this.users.findOne({ where: { email } });
+    if (user && user.status !== "DISABLED") {
+      await this.mailer.sendCode(email, code, "login");
+    }
     return {
-      accessToken: await this.jwt.signAsync(payload, { expiresIn: this.expiresInSeconds }),
-      expiresIn: this.expiresInSeconds,
-      user: toPublicUser(user),
+      ok: true,
+      cooldownSeconds,
+      ...(this.mailer.debugCodeEnabled ? { debugCode: code } : {}),
     };
+  }
+
+  async loginWithEmailCode(emailInput: string, code: string) {
+    const email = normalizeEmail(emailInput);
+    if (!this.codes) throw badRequest("EMAIL_UNAVAILABLE", "邮箱验证服务未配置");
+    this.codes.verify(email, "login", code);
+    const user = await this.users.findOne({ where: { email } });
+    if (!user || user.status === "DISABLED") {
+      throw unauthorized("账号不可用，请联系管理员");
+    }
+    return this.buildSession(user);
   }
 
   /** JWT guard 每次请求都回查数据库，禁用账号立即失效。 */
@@ -82,8 +146,32 @@ export class AuthService {
     await this.users.update({ id: userId }, { passwordHash: await bcrypt.hash(newPassword, 10) });
     return { ok: true };
   }
+
+  private async findByLoginIdentifier(identifier: string): Promise<UserEntity | null> {
+    const normalized = identifier.trim();
+    if (normalized.includes("@")) {
+      return this.users.findOne({ where: { email: normalizeEmail(normalized) } });
+    }
+    return this.users.findOne({ where: { username: normalized } });
+  }
+
+  private async buildSession(user: UserEntity) {
+    const payload: JwtPayload = { sub: user.id, username: user.username, role: user.role };
+    return {
+      accessToken: await this.jwt.signAsync(payload, { expiresIn: this.expiresInSeconds }),
+      expiresIn: this.expiresInSeconds,
+      user: toPublicUser(user),
+    };
+  }
 }
 
-export function toPublicUser(user: Pick<UserEntity, "id" | "username" | "role">): PublicUser {
-  return { id: user.id, username: user.username, role: user.role };
+export function toPublicUser(
+  user: Pick<UserEntity, "id" | "username" | "role" | "email">,
+): PublicUser {
+  return {
+    id: user.id,
+    username: user.username,
+    role: user.role,
+    ...(user.email ? { email: user.email } : {}),
+  };
 }

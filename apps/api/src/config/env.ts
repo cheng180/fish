@@ -63,6 +63,16 @@ export type AppEnv = {
   seedAdminPassword: string;
   defaultModelVersion: string;
   workerLeaseSeconds: number;
+  authCaptchaRequired: boolean;
+  authEmailDebug: boolean;
+  smtp: {
+    host: string;
+    port: number;
+    secure: boolean;
+    user: string;
+    pass: string;
+    from: string;
+  };
 };
 
 function readInt(value: string | undefined, fallback: number, name: string): number {
@@ -115,5 +125,18 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     defaultModelVersion: source.DEFAULT_MODEL_VERSION?.trim() || "seg-002-fish10:v0.1",
     // worker 租约：超过这个时间没有心跳，任务会被回收为 FAILED，允许管理员重试。
     workerLeaseSeconds: readInt(source.WORKER_LEASE_SECONDS, 300, "WORKER_LEASE_SECONDS"),
+    // 认证：生产建议开启图形验证码；开发/测试可在 .env 关闭。
+    authCaptchaRequired: readBool(source.AUTH_CAPTCHA_REQUIRED, nodeEnv === "production"),
+    // 开发/测试允许把验证码返回给前端，生产必须关闭。
+    authEmailDebug:
+      readBool(source.AUTH_EMAIL_DEBUG, nodeEnv !== "production") && nodeEnv !== "production",
+    smtp: {
+      host: source.SMTP_HOST ?? "",
+      port: readInt(source.SMTP_PORT, 465, "SMTP_PORT"),
+      secure: readBool(source.SMTP_SECURE, true),
+      user: source.SMTP_USER ?? "",
+      pass: source.SMTP_PASS ?? "",
+      from: source.SMTP_FROM ?? source.SMTP_USER ?? "no-reply@fish.local",
+    },
   };
 }

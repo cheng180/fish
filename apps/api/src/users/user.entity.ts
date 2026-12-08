@@ -17,6 +17,10 @@ export class UserEntity {
   @Column({ type: "varchar", length: 64 })
   username!: string;
 
+  @Index("uq_users_email", { unique: true })
+  @Column({ type: "varchar", length: 255, nullable: true })
+  email!: string | null;
+
   @Column({ name: "password_hash", type: "varchar", length: 100 })
   passwordHash!: string;
 
