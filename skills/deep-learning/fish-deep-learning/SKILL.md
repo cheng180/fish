@@ -11,7 +11,7 @@ description: Use for fish dataset preparation, live/dead classification, ten-spe
 
 模型组成员的改动**直接从最新 `main` 开分支，PR 直接对 `main`**，不经过任何中转分支。
 
-- 分支名带模块代号：`train/cls-<短名>`（二分类）、`train/det-<短名>`（十类鱼种目标检测）、`train/seg-<短名>`（十二类鱼种实例分割）、`train/underwater-<短名>`（水下数据）；纯文档用 `docs/<短名>`。
+- 分支名带模块代号：`train/cls-<短名>`（二分类）、`train/det-<短名>`（十类鱼种目标检测）、`train/seg-<短名>`（十类鱼种实例分割）、`train/underwater-<短名>`（水下数据）；纯文档用 `docs/<短名>`。
 - `model/framework` 已**归档只读**，不再从它开分支，也不要往它推送。
 - 禁 force push；确需重写自己的实验分支，在 PR 里说明原因。
 
@@ -27,7 +27,7 @@ training/
 ├─ modules/
 │  ├─ classification/         # cls   二分类接口实现
 │  ├─ detection/              # det   十类鱼种目标检测接口实现
-│  ├─ segmentation/           # seg   十二类鱼种实例分割接口实现
+│  ├─ segmentation/           # seg   十类鱼种实例分割接口实现
 │  └─ underwater/             # underwater 水下数据（离线数据版本已实现）
 └─ control/run.py             # 控制程序：唯一跨模块调度入口
 ```
@@ -45,10 +45,10 @@ training/
 |---|---|---|---|---|
 | `cls` | 活鱼死鱼二分类 | `training/modules/classification/` | 姜瀚镇 | `task: detect`，基线 `modules/classification/configs/exp-001-ras-mortdb.yaml`；类别级指标、死鱼误报漏报 |
 | `det` | 十类淡水鱼种目标检测 | `training/modules/detection/` | 刘浩洋 | `task: detect`（矩形框，不做掩码），基线 `modules/detection/configs/exp-002-fish-species-detect.yaml`；类别级 mAP、易混品种与误检漏检 |
-| `seg` | 十二类鱼种实例分割 | `training/modules/segmentation/` | 刘浩洋（协作：潘禹恒） | `task: segment`，YOLO26-seg；Fish1 v1 12 类；box+mask 指标、mask 输出 |
+| `seg` | 十类鱼种实例分割 | `training/modules/segmentation/` | 刘浩洋（协作：潘禹恒） | `task: segment`，YOLO26-seg；Fish1 v1 源 12 类收敛为 10 类；box+mask 指标、mask 输出 |
 | `underwater` | 水下数据 | `training/modules/underwater/` | 潘禹恒 | `task: data`；离线数据版本已实现（`status: implemented`），只做清洗/增强/版本，不做训练 |
 
-**本项目同时使用 `task: detect`（cls/det）和 `task: segment`（seg）**。分割模块必须使用 `-seg` 权重；检测模块不要配分割权重。`underwater` 走数据接口，不做模型训练。三套类别体系（cls 活死、det 十类、seg 十二类）各自维护 `labels.py`，互不引用。
+**本项目同时使用 `task: detect`（cls/det）和 `task: segment`（seg）**。分割模块必须使用 `-seg` 权重；检测模块不要配分割权重。`underwater` 走数据接口，不做模型训练。三套类别体系（cls 活死、det 十类、seg 十类）各自维护 `labels.py`，互不引用。
 
 主责可变（以 Issue/PR 为准）。二分类基线代码和框架内核由刘浩洋提交，历史事实保留；主责变更只影响认领，不改写历史。
 
@@ -88,7 +88,7 @@ python training/control/run.py --module cls --action evaluate --weights runs/cls
 
 - 二分类模块（`cls`）优先评估带活鱼/死鱼标签的 RAS-MortDB；UAV 死鱼数据只作补充。
 - 检测模块（`det`）的十类鱼种数据来源由该模块负责人确定，登记到 docs/datasets/dataset-registry.md。
-- 分割模块（`seg`）使用 Fish1 v1（Roboflow，CC BY 4.0，2857 张、12 类、YOLO26 多边形）；原始数据只有 train，必须先跑 `prepare_fish12_seg.py` 做可复现切分，并登记数据集版本。
+- 分割模块（`seg`）使用 Fish1 v1（Roboflow，CC BY 4.0，2857 张、源 12 类收敛为 10 类、YOLO26 多边形）；原始数据只有 train，先跑 `make_fish10_source.py` 转十类，再跑 `prepare_fish12_seg.py` 做可复现切分，并登记数据集版本。
 - 团队自采视频是最终验证来源。
 - 标签至少区分 `LIVE`、`SUSPECTED_DEAD`、`UNCERTAIN`；静止、遮挡或跟踪丢失不能直接标成死亡。
 - 按视频、池塘或拍摄批次切分 train/val/test，防止相邻帧泄漏。
@@ -106,7 +106,7 @@ python training/control/run.py --module cls --action evaluate --weights runs/cls
 
 - 训练和 GPU 推理保留 Python/PyTorch；业务 API、任务编排和前端用 TypeScript。
 - 结果契约包含 `schemaVersion`、`jobId`、`attemptId`、`timestampMs`、类别、置信度、坐标、`trackId`、健康状态和大小单位。
-- **类别体系按模块解耦**：`cls` 是 `live_fish`=0 / `dead_fish`=1（活死判断）；`det` 是十类鱼种（id 0-9）；`seg` 是十二类鱼种（id 0-11，Fish1）。各自维护自己的 `labels.py`，互不引用、不要求一致。
+- **类别体系按模块解耦**：`cls` 是 `live_fish`=0 / `dead_fish`=1（活死判断）；`det` 是十类鱼种（id 0-9）；`seg` 是十类鱼种（id 0-9，Fish1 去掉 caoyu/xunyu）。各自维护自己的 `labels.py`，互不引用、不要求一致。
 - 输出：`cls`/`det` 是矩形框；`seg` 是框 + mask/多边形。mask 不等于健康状态，活死判断仍由 `cls` 负责。
 - 可变帧率视频用媒体真实时间戳；不能只用 `frameIndex / fps`。
 - 没有标定时只输出像素或相对大小；不输出厘米或真实体积。

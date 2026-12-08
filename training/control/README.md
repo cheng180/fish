@@ -17,7 +17,7 @@
 MODULES = {
     "cls": "modules.classification.api",      # 活鱼死鱼二分类（姜瀚镇）
     "det": "modules.detection.api",           # 十类鱼种目标检测（刘浩洋）
-    "seg": "modules.segmentation.api",        # 十二类鱼种实例分割（刘浩洋，潘禹恒协作）
+    "seg": "modules.segmentation.api",        # 十类鱼种实例分割（刘浩洋，潘禹恒协作）
     "underwater": "modules.underwater.api",   # 水下数据（潘禹恒，数据模块）
 }
 ```
@@ -38,7 +38,7 @@ python training/control/run.py --module seg --action describe
 python training/control/run.py --module seg --action dry-run     # 只解析并打印配置
 python training/control/run.py --module det --action train --config training/modules/detection/configs/exp-002-fish-species-detect.yaml
 python training/control/run.py --module seg --action train --override train.device=0
-python training/control/run.py --module seg --action evaluate --weights runs/seg/seg-001-fish12/weights/best.pt
+python training/control/run.py --module seg --action evaluate --weights training/modules/segmentation/weights/seg-002-fish10/best.pt
 python training/control/run.py --module cls --action export --weights runs/cls/exp-001/weights/best.pt
 ```
 
@@ -67,7 +67,7 @@ export(weights, output=None, **kwargs)          # -> dict
 
 - `control/run.py` **只负责调度训练/评估/导出**，不负责准备数据；
 - `seg` 训练前先运行：
-  `python training/modules/segmentation/src/prepare_fish12_seg.py --source <Fish1.v1i.yolo26> --out runs/seg/data/fish12-seg`
+  `python training/modules/segmentation/src/make_fish10_source.py --source <Fish1.v1i.yolo26> --out runs/seg/data/fish10-source --overwrite; then prepare_fish12_seg.py --source runs/seg/data/fish10-source --out runs/seg/data/fish10-seg`
 - `cls`/`det` 的数据准备工具在各自模块里，不通过 control 自动执行；
 - `underwater` 通过 `build_dataset_version` 产出数据版本，再由训练模块配置引用。
 

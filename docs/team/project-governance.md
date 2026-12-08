@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 程鹏炜 | 前端、后端、部署、测试、模型接口协调 | 负责模块接口契约、控制程序与任务状态约束，不单方面决定模型指标 | 页面/API、任务状态机、接口契约文档、联调和发布验收 |
 | 姜瀚镇 | `cls`：活鱼/死鱼二分类接口实现（配置、数据转换与校验、类别级指标、误报漏报、分层评估） | 二分类基线代码由刘浩洋提交；初始建议主责 `cls` | `cls` 模块 `api.py`、配置与评估、实验记录和工作报告 |
-| 刘浩洋 | `det` 十类鱼种检测 + `seg` 十二类鱼种实例分割 | 已提交 YOLO26 框架与二分类基线（EXP-001）；初始主责 `det`/`seg`，维护 `modules/detection/fish_train/` 与 `modules/segmentation/fish_train/` | `det`/`seg` 模块 `api.py`、框架与配置、评估、实验记录和工作报告 |
+| 刘浩洋 | `det` 十类鱼种检测 + `seg` 十类鱼种实例分割 | 已提交 YOLO26 框架与二分类基线（EXP-001）；初始主责 `det`/`seg`，维护 `modules/detection/fish_train/` 与 `modules/segmentation/fish_train/` | `det`/`seg` 模块 `api.py`、框架与配置、评估、实验记录和工作报告 |
 | 潘禹恒 | `underwater` 水下数据 + `seg` 协作 | 初始主责 `underwater`；协作 `seg` 的数据/训练规范 | 数据版本、manifest、对照实验、seg 协作记录和工作报告 |
 
 模型组三人各主责/协作模块，主责可变（以 Issue/PR 为准）。人工标注不作为单独岗位分工；团队只要求记录数据来源、已有标签格式、版本、划分和质量检查。
@@ -23,7 +23,7 @@
 模型训练/图像识别总模块
 ├─ cls        活鱼死鱼二分类    training/modules/classification/   （主责：姜瀚镇）
 ├─ det        十类鱼种目标检测  training/modules/detection/        （主责：刘浩洋）
-├─ seg        十二类鱼种实例分割 training/modules/segmentation/     （主责：刘浩洋，协作：潘禹恒）
+├─ seg        十类鱼种实例分割 training/modules/segmentation/     （主责：刘浩洋，协作：潘禹恒）
 ├─ underwater 水下数据          training/modules/underwater/       （主责：潘禹恒）
 │  (框架)     fish_train         各模块自带：cls/det/seg 各一份
 └─ control/   控制程序          training/control/run.py
@@ -33,7 +33,7 @@
 
 1. 每个模块只通过 `modules/<module>/api.py` 暴露 `describe`/`load_config`/`train`/`evaluate`/`export`；内部实现与目录自行决定。
 2. 模块之间**不互相 import**；跨模块动作由 `training/control/run.py` 调用接口完成，新增模块只改控制程序的 `MODULES` 注册表。
-3. 每个训练模块自带 `fish_train/`（`config.py`、`labels.py`、`seed.py`、`envinfo.py`、`engine/`、`datasets/`），分别维护；`cls`、`det`、`seg` 的**类别体系解耦**（活死二分类 / 十类鱼种 / 十二类鱼种），互不引用、不要求一致。
+3. 每个训练模块自带 `fish_train/`（`config.py`、`labels.py`、`seed.py`、`envinfo.py`、`engine/`、`datasets/`），分别维护；`cls`、`det`、`seg` 的**类别体系解耦**（活死二分类 / 十类鱼种 / 十类鱼种），互不引用、不要求一致。
 4. 模块之间只通过数据契约协作：`underwater` 产出数据集版本 + manifest，`cls`/`det`/`seg` 在配置里引用路径，不复制对方代码。
 
 ### 1.2 模块认领和变更
@@ -91,7 +91,7 @@ fish/
 
 - `main`：可交付分支，禁止直接推送。
 - `model/framework`：**已归档只读**。历史提交可查，但新工作不再从它开分支、也不向它推送。
-- `train/<module>-<short-name>`：模型组工作，直接从最新 `main` 开，PR 直接对 `main`。`module` 只允许 `cls`（活鱼死鱼二分类）、`det`（十类鱼种目标检测）、`seg`（十二类鱼种实例分割）、`underwater`（水下数据），例如 `train/cls-ras-mortdb-baseline`、`train/det-species-baseline`、`train/seg-fish12-baseline`、`train/underwater-color-jitter`。
+- `train/<module>-<short-name>`：模型组工作，直接从最新 `main` 开，PR 直接对 `main`。`module` 只允许 `cls`（活鱼死鱼二分类）、`det`（十类鱼种目标检测）、`seg`（十类鱼种实例分割）、`underwater`（水下数据），例如 `train/cls-ras-mortdb-baseline`、`train/det-species-baseline`、`train/seg-fish10-baseline`、`train/underwater-color-jitter`。
 - `develop`：集成分支；如果团队暂时不维护长期集成分支，则所有 PR 直接合并到 `main`，但必须保留 PR 审查。
 - `feat/<scope>-<short-name>`：新功能，例如 `feat/video-analysis-page`。
 - `fix/<scope>-<short-name>`：缺陷修复。

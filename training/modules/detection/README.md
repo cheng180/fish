@@ -95,4 +95,4 @@ modules/detection/
 ## 详细设计
 
 - [鱼种目标检测（det）](../../../docs/design/modules/fish-species-detection.md)
-- 本模块只做矩形框检测；十二类实例分割是独立的 `seg` 模块（`training/modules/segmentation/`），不共用类别字典、不输出 det 的 mask。
+- 本模块只做矩形框检测；十类实例分割是独立的 `seg` 模块（`training/modules/segmentation/`），不共用类别字典、不输出 det 的 mask。

@@ -57,7 +57,7 @@ Content-Type: application/json
       "jobId": "uuid",
       "attemptId": "uuid",
       "attemptNo": 1,
-      "modelVersion": "fish-yolo26-detect:v0.1",
+      "modelVersion": "seg-002-fish10:v0.1",
       "parameters": { "sampleFps": 5, "overlay": true },
       "video": {
         "videoId": "uuid",
@@ -71,6 +71,7 @@ Content-Type: application/json
 }
 ```
 
+- `modelVersion` 当前用于报告登记；后续模型选择功能会把用户选择的 modelId 写入这里，worker 按 modelId → ONNX 映射选择权重（见 `model-service-runtime.md` §11）。
 - 领取在事务里用 `SELECT ... FOR UPDATE SKIP LOCKED`，多 worker 并发不会重复拿同一任务。
 - 领取时同时回收租约过期的 `RUNNING` 任务：attempt 置 `FAILED`(`LEASE_EXPIRED`)，任务置 `FAILED`，交给管理员重试。
 - 只返回**相对** `storageKey`，worker 按自己的挂载点映射本地路径。

@@ -43,7 +43,7 @@ if sys.platform == "win32":
 MODULES: dict[str, str] = {
     "cls": "modules.classification.api",     # 活鱼死鱼二分类（姜瀚镇）
     "det": "modules.detection.api",          # 十类淡水鱼种目标检测（刘浩洋）
-    "seg": "modules.segmentation.api",       # 十二类鱼种实例分割（刘浩洋，潘禹恒协作）
+    "seg": "modules.segmentation.api",       # 十类鱼种实例分割（刘浩洋，潘禹恒协作）
     "underwater": "modules.underwater.api",  # 水下数据（潘禹恒，接口声明）
 }
 

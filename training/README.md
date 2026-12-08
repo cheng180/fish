@@ -18,7 +18,8 @@ training/
 │  ├─ segmentation/              # seg   十类鱼种实例分割（主责：刘浩洋，协作：潘禹恒）
 │  │  ├─ api.py                  #   模块接口
 │  │  ├─ fish_train/             #   本模块自带的 YOLO26-seg 框架副本
-│  │  ├─ configs/                #   seg-001/seg-002 基线 + seg-NNN
+│  │  ├─ configs/                #   seg-002 主基线 + seg-003/004 对照
+│  │  ├─ seg_pan/                #   潘宇恒水下退化增强支线 + 模型权重/模型卡
 │  │  └─ src/                    #   Fish1 数据校验/切分
 │  └─ underwater/                # underwater 水下数据（主责：潘禹恒）
 │     ├─ api.py
@@ -66,10 +67,10 @@ python training/control/run.py --module cls --action describe
 python training/control/run.py --module det --action dry-run
 python training/control/run.py --module seg --action dry-run
 python training/control/run.py --module seg --action train --override train.device=0
-python training/control/run.py --module seg --action evaluate --weights runs/seg/seg-001-fish12/weights/best.pt
+python training/control/run.py --module seg --action evaluate --weights training/modules/segmentation/weights/seg-002-fish10/best.pt
 ```
 
-- `seg` 数据准备：`python training/modules/segmentation/src/prepare_fish12_seg.py --source <Fish1.v1i.yolo26> --out runs/seg/data/fish12-seg`
+- `seg` 数据准备：先 `make_fish10_source.py` 转十类，再 `prepare_fish12_seg.py` 切分；当前基线配置 `seg-002-fish10-seg.yaml`
 - 数据准备工具（**不是**训练入口）：`python training/modules/classification/tools/prepare_ras_mortdb.py --help`
 - 测试：`python -m pytest training/tests`（有 pytest 时）或 `python training/tests/test_module_contract.py`（无 pytest 也能跑）
 
@@ -80,6 +81,8 @@ python training/control/run.py --module seg --action evaluate --weights runs/seg
 - `seg`（鱼种实例分割）：十类 `heiyu/jiyu/.../ziyu`（0-9），输出框 + 掩码；当前部署 `seg-002-fish10`。
 
 三套类别体系**解耦**，各自维护自己的 `fish_train/labels.py`，互不引用；类别顺序以各自 `labels.py` 为准，`data.yaml` 的 `names` 必须一致，禁止按字母序猜。
+
+**模型资产与选择**：`seg` 的默认 `seg-002-fish10` 有 pt/ONNX/model card；潘禹恒的 `seg_pan/seg_pan/weights/` 另有 E0/E1/L0 三个 pt + model card（E1 是水下退化增强候选，需导出 ONNX）。后端模型选择应扫描 `training/modules/**/weights/*/model.card.json`，展示指标/数据口径/限制；不要拿不同 test 集的数字直接比较。
 
 **任务**：
 
@@ -94,9 +97,9 @@ python training/control/run.py --module seg --action evaluate --weights runs/seg
 3. **结果**：`runs/<cls|det|seg|underwater>/<exp-id>/`，不要写进别人的 run 目录。
 4. **实验记录**：`docs/model/EXP-NNN-<短名>.md`，一实验一文件，写明模块代号。
 5. **优化路线**：`docs/model/model-optimization-playbook.md`（控制变量顺序、证据与回退线）。
-5. **数据版本**：`docs/datasets/dataset-registry.md` 只追加，不改已有条目。
-6. **跨模块改动**：先开 Issue 说明，由对方主责改，不直接 edit 对方的文件夹。
-7. **数据/权重不进 Git**：原始数据集、权重、run 产物和用户视频不提交；只提交代码、配置、文档和登记表。
+6. **数据版本**：`docs/datasets/dataset-registry.md` 只追加，不改已有条目。
+7. **跨模块改动**：先开 Issue 说明，由对方主责改，不直接 edit 对方的文件夹。
+8. **数据/权重不进 Git**：原始数据集、权重、run 产物和用户视频不提交；只提交代码、配置、文档和登记表。例外：用户明确要求入库的 `seg_pan` 权重/模型卡按模型卡规范登记，仍需写明来源、指标和限制。
 
 模块详细设计（`docs/design/modules/`）：
 

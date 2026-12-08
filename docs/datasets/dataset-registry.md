@@ -198,3 +198,24 @@
 
 说明：本数据集来自 Roboflow Universe 的第三方用户项目，本仓库只登记来源和用途，
 不提交原始图片/标签/压缩包；对外发布模型或报告时保留 CC BY 4.0 署名与来源链接。
+
+## 十类鱼种实例分割数据集（Fish1 v1，当前 SEG-002 / seg_pan）
+
+登记时间：2026-12-08。此条是当前生效的十类口径；上面的「十二类鱼种实例分割数据集（Fish1 v1）」保留为 SEG-001 历史记录。
+
+| 项 | 值 |
+|---|---|
+| 版本 | `fish10-seg-v1`（SEG-002 主基线）；`fish10-seg-grouped`（seg_pan 去重分组） |
+| 用途 | `seg` 十类训练、SEG-002 基线、潘禹恒 E0/E1 水下退化增强对照；当前部署 `seg-002-fish10` |
+| 来源 | Fish1 v1（Roboflow `yolov8-z3vfi/fish1-pv4ki`，CC BY 4.0） |
+| 本地原始目录 | `D:/deepfish/数据集/Fish1.v1i.yolo26`（只读，不入 Git） |
+| 类别 | 源 12 类去掉 `caoyu`（3 实例）/`xunyu`（18 实例）后重编号为 10 类：`heiyu, jiyu, lianyu, luofeiyu, luyu, nianyu, qingdaofu, xiahuyu, yongyu, ziyu` |
+| 规模 | 2,846 图 / 3,143 实例 / 640×640 / YOLO26 分割多边形 |
+| SEG-002 切分 | 按源图分组，train 2,278 / val 284 / test 284；test mask mAP50 0.933 / mask mAP50-95 0.871 |
+| seg_pan grouped 切分 | 先去重（154 组 / 326 张 / 172 张多余副本），再按源图分组，train 2,277 / val 283 / test 286；不能与 SEG-002 的随机 test 直接横向比较 |
+| 泄漏结论 | SEG-002 随机切分 test 约 10.6% 与训练同源；独立口径量化虚高约 1.1pp，SEG-002 的 0.933 基本可信 |
+| 生成命令 | `make_fish10_source.py`（12→10）→ `prepare_fish12_seg.py`（切分）；seg_pan 见 `seg_pan/scripts/dedupe_and_split.py` |
+| 已知限制 | 数据是网络图/标本照，不是养殖现场；原数据只有 train；合成退化不等于真实浑水；seg_pan 组内样本量翻倍因素未完全排除 |
+| 详细报告 | `seg_pan/seg_pan/docs/工作报告.md`、`docs/model/EXP-20261207-01-seg-fish10-baseline.md` |
+
+说明：`seg_pan` 权重已按用户要求入库，带 `model.card.json`；E1 候选只有 `best.pt`，接入 model-service 前需导出 ONNX。原始图片/标签仍不入库。
