@@ -16,21 +16,27 @@
 3. 阈值必须来自该模型对应 `cls-metrics.json` 的 `perClassOperatingPoint`，不是拍出来的。
 4. 没有本表记录、或没有对应 `model.card.json` 的权重，`model-service` 不得加载。
 
-## 存储布局（共享存储侧）
+## 存储布局
+
+单文件 < 20 MB 且需要长期可下载的权重，放模块内 `weights/<modelId>/` 并随仓库提交
+（与 `training/modules/detection/weights/det-002-ten-class/` 同一口径）：
 
 ```text
-fish_models/<modelId>/
-├─ best.pt            # 原始训练权重（sha256 与本表一致）
-├─ model.onnx         # 部署用 ONNX（opset 17，imgsz 416）
-├─ model.card.json    # 模型卡：类别、阈值、哈希、环境
-└─ cls-metrics.json   # 该权重的评估报告（含阈值与分层）
+training/modules/classification/weights/<modelId>/
+├─ best.pt                  # 原始训练权重
+├─ <modelId>.onnx           # 部署用 ONNX
+├─ <modelId>.card.json      # 模型卡：类别、阈值、哈希、环境
+└─ README.md                # 大小、sha256、实验、指标、用法、入库说明
 ```
+
+超过 20 MB 或不需要长期可下载的权重走 Release 附件或外部存储，**不提交到 Git**。
+`.gitignore` 仍默认排除 `*.pt/*.onnx`，入库需 `git add -f` 并在 PR 说明理由。
 
 ## 登记
 
 | 模型 ID | 实验 | 数据版本 | val mAP50-95 | test mAP50-95 | 权重 SHA256 | ONNX SHA256 | 存储位置 | dead/live 阈值 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| `cls-exp006-seed0` | EXP-006（重训，2026-12-08） | `ras-mortdb-grouped-seed0`（`42ce4c41…92fcad`） | 0.7093 | 0.6525 | `12793828…1bd1b4ec`（完整值见下方） | `2531059b…f7e5dae234` | `fish_models/cls-exp006-seed0/`（**待上传**） | 0.40 / 0.35 | 已导出：权重/ONNX/模型卡齐全，待上传共享存储 |
+| `cls-exp006-seed0` | EXP-006（重训，2026-12-08） | `ras-mortdb-grouped-seed0`（`42ce4c41…92fcad`） | 0.7093 | 0.6525 | `12793828…1bd1b4ec`（完整值见下方） | `2531059b…f7e5dae234` | `training/modules/classification/weights/cls-exp006-seed0/`（已入库） | 0.40 / 0.35 | **可部署**：权重/ONNX/模型卡/README 齐全，待 `model-service` 接入 |
 | `cls-exp006-seed1` | EXP-006 | 同上 | 0.7072 | 0.6546 | `9f09f075…` | 待导出 | **待上传** | 0.40 / 0.35 | 未部署：权重未保存，需重训补传 |
 | `cls-exp006-seed2` | EXP-006 | 同上 | 0.7078 | 0.6591 | `277d8057…` | 待导出 | **待上传** | 0.50 / 0.40 | 未部署：权重未保存，需重训补传 |
 
