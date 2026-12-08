@@ -30,14 +30,23 @@ fish_models/<modelId>/
 
 | 模型 ID | 实验 | 数据版本 | val mAP50-95 | test mAP50-95 | 权重 SHA256 | ONNX SHA256 | 存储位置 | dead/live 阈值 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| `cls-exp006-seed0` | EXP-006 | `ras-mortdb-grouped-seed0`（`42ce4c41…92fcad`） | 0.7087 | 0.6518 | `3e64aea4…`（完整值见 EXP-006 记录） | 待导出 | **待上传** | 0.55 / 0.40 | 未部署：权重未保存，需重训补传 |
+| `cls-exp006-seed0` | EXP-006（重训，2026-12-08） | `ras-mortdb-grouped-seed0`（`42ce4c41…92fcad`） | 0.7093 | 0.6525 | `12793828…1bd1b4ec`（完整值见下方） | `2531059b…f7e5dae234` | `fish_models/cls-exp006-seed0/`（**待上传**） | 0.40 / 0.35 | 已导出：权重/ONNX/模型卡齐全，待上传共享存储 |
 | `cls-exp006-seed1` | EXP-006 | 同上 | 0.7072 | 0.6546 | `9f09f075…` | 待导出 | **待上传** | 0.40 / 0.35 | 未部署：权重未保存，需重训补传 |
 | `cls-exp006-seed2` | EXP-006 | 同上 | 0.7078 | 0.6591 | `277d8057…` | 待导出 | **待上传** | 0.50 / 0.40 | 未部署：权重未保存，需重训补传 |
 
-> 说明：EXP-004/005 的权重同样只存在于当时的 Colab 运行内存盘，未保存到任何持久位置；
-> 这三个种子的 `best.pt` 也不在交付的 `exp006-seed*.zip` 里（包里只有评估产物）。
-> 因此**当前没有任何可部署的 cls 权重**，这也是 `model-service` 只跑检测模型、
-> 报告里 `health` 全为 `uncertain` 的原因（见 `docs/reports/2026-12-05-程鹏炜-活死分类状态核查/`）。
+完整哈希与校验（`cls-exp006-seed0`，2026-12-08 重训并导出）：
+
+- 权重 `best.pt`：`12793828399306d91ffefb205fca22219a87b82e405a4fc436049e510bd1b4ec`（5.2 MB）
+- ONNX：`2531059bde555d75b264a96805073b2cc965001e51ed7ac6138f53f7e5dae234`（9,756,225 字节，
+  opset 17，输入 `1×3×416×416`，输出 `1×6×3549`，metadata `names={0: live_fish, 1: dead_fish}`）
+- 模型卡：`docs/model/model-cards/cls-exp006-seed0.json`（含阈值、哈希、环境）
+- 评估：val mAP50-95 0.7093（live 0.6589 / dead 0.7597），test 0.6525（live 0.6403 / dead 0.6647）；
+  工作点 dead P 0.9450 / R 0.9347、误报 35（val）
+
+> 说明：EXP-004/005 与 EXP-006 的 seed1/seed2 权重只存在于当时的 Colab 运行内存盘，
+> 未保存到任何持久位置。`cls-exp006-seed0` 已在 2026-12-08 重训补齐；seed1/seed2 仍缺，
+> 如需要再跑一次约 55 分钟。`model-service` 在其余重下 `health` 全为 `uncertain` 的原因
+> 见 `docs/reports/2026-12-05-程鹏炜-活死分类状态核查/`。
 
 ## 下一步（解除阻塞）
 
