@@ -10,6 +10,7 @@ import { UserEntity } from "../users/user.entity.js";
 import { VideoEntity } from "../videos/video.entity.js";
 import { InitSchema1750000000000 } from "./migrations/1750000000000-init-schema.js";
 import { FarmsProfileV2Schema1750000001000 } from "./migrations/1750000001000-farms-profile-v2.js";
+import { AuthEmailSchema1750000002000 } from "./migrations/1750000002000-auth-email.js";
 
 export const ENTITIES = [
   UserEntity,
@@ -22,7 +23,11 @@ export const ENTITIES = [
   FarmPhotoEntity,
 ];
 
-export const MIGRATIONS = [InitSchema1750000000000, FarmsProfileV2Schema1750000001000];
+export const MIGRATIONS = [
+  InitSchema1750000000000,
+  FarmsProfileV2Schema1750000001000,
+  AuthEmailSchema1750000002000,
+];
 
 export function buildDataSourceOptions(env: AppEnv = loadEnv()): DataSourceOptions {
   return {

@@ -7,12 +7,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { AuthRegisterRequest } from "@fish/contracts";
+import type { AuthRegisterRequest, EmailCodeSent } from "@fish/contracts";
 import { apiClient, getAccessToken, setAccessToken } from "../api/client.js";
 
 export type AuthUser = {
   id: string;
   username: string;
+  email?: string;
   role: "USER" | "ADMIN";
 };
 
@@ -21,8 +22,15 @@ type AuthStatus = "loading" | "authenticated" | "anonymous";
 type AuthContextValue = {
   user?: AuthUser;
   status: AuthStatus;
-  login: (username: string, password: string) => Promise<AuthUser>;
-  register: (input: AuthRegisterRequest) => Promise<void>;
+  login: (
+    username: string,
+    password: string,
+    captcha?: { captchaId: string; captchaCode: string },
+  ) => Promise<AuthUser>;
+  register: (input: AuthRegisterRequest) => Promise<AuthUser>;
+  requestRegisterCode: (email: string) => Promise<EmailCodeSent>;
+  requestLoginCode: (email: string) => Promise<EmailCodeSent>;
+  loginWithEmailCode: (email: string, code: string) => Promise<AuthUser>;
   logout: () => void;
 };
 
@@ -78,16 +86,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (username: string, password: string) => {
-    const session = await apiClient.login({ username, password });
+  const login = useCallback(
+    async (
+      username: string,
+      password: string,
+      captcha?: { captchaId: string; captchaCode: string },
+    ) => {
+      const session = await apiClient.login({
+        username,
+        password,
+        ...(captcha ? { captchaId: captcha.captchaId, captchaCode: captcha.captchaCode } : {}),
+      });
+      const nextUser = session.user as AuthUser;
+      setUser(nextUser);
+      setStatus("authenticated");
+      return nextUser;
+    },
+    [],
+  );
+
+  const register = useCallback(async (input: AuthRegisterRequest) => {
+    const session = await apiClient.register(input);
     const nextUser = session.user as AuthUser;
     setUser(nextUser);
     setStatus("authenticated");
     return nextUser;
   }, []);
 
-  const register = useCallback(async (input: AuthRegisterRequest) => {
-    await apiClient.register(input);
+  const requestRegisterCode = useCallback((email: string) => apiClient.requestRegisterCode(email), []);
+  const requestLoginCode = useCallback((email: string) => apiClient.requestLoginCode(email), []);
+
+  const loginWithEmailCode = useCallback(async (email: string, code: string) => {
+    const session = await apiClient.loginWithEmailCode(email, code);
+    const nextUser = session.user as AuthUser;
+    setUser(nextUser);
+    setStatus("authenticated");
+    return nextUser;
   }, []);
 
   const logout = useCallback(() => {
@@ -97,8 +131,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, status, login, register, logout }),
-    [user, status, login, register, logout],
+    () => ({
+      user,
+      status,
+      login,
+      register,
+      requestRegisterCode,
+      requestLoginCode,
+      loginWithEmailCode,
+      logout,
+    }),
+    [
+      user,
+      status,
+      login,
+      register,
+      requestRegisterCode,
+      requestLoginCode,
+      loginWithEmailCode,
+      logout,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

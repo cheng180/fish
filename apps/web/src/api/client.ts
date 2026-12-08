@@ -3,8 +3,11 @@ import type {
   AnalysisJob,
   AnalysisJobCreateRequest,
   AnalysisJobPage,
+  AuthCaptcha,
   AuthLoginRequest,
   AuthRegisterRequest,
+  AuthResponse,
+  EmailCodeSent,
   Farm,
   FarmAdvice,
   FarmCreateRequest,
@@ -97,22 +100,43 @@ async function fetchBlobUrl(path: string): Promise<string | undefined> {
 
 export const apiClient = {
   // ---------------------------------------------------------------- 账号
-  register: (input: AuthRegisterRequest) =>
-    request<{ user: { id: string; username: string; role: string } }>("/auth/register", {
+  register: async (input: AuthRegisterRequest) => {
+    const result = await request<AuthResponse>("/auth/register", {
       method: "POST",
       body: JSON.stringify(input),
-    }),
-  login: async (input: AuthLoginRequest) => {
-    const result = await request<{
-      accessToken: string;
-      expiresIn: number;
-      user: { id: string; username: string; role: string };
-    }>("/auth/login", { method: "POST", body: JSON.stringify(input) });
+    });
     setAccessToken(result.accessToken);
     return result;
   },
+  login: async (input: AuthLoginRequest) => {
+    const result = await request<AuthResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    setAccessToken(result.accessToken);
+    return result;
+  },
+  loginWithEmailCode: async (email: string, code: string) => {
+    const result = await request<AuthResponse>("/auth/login/email-code/verify", {
+      method: "POST",
+      body: JSON.stringify({ email, code }),
+    });
+    setAccessToken(result.accessToken);
+    return result;
+  },
+  getCaptcha: () => request<AuthCaptcha>("/auth/captcha"),
+  requestRegisterCode: (email: string) =>
+    request<EmailCodeSent>("/auth/register/email-code", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+  requestLoginCode: (email: string) =>
+    request<EmailCodeSent>("/auth/login/email-code/request", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
   logout: () => setAccessToken(undefined),
-  me: () => request<{ user: { id: string; username: string; role: string } }>("/auth/me"),
+  me: () => request<{ user: { id: string; username: string; email?: string; role: string } }>("/auth/me"),
 
   // ---------------------------------------------------------------- 个人资料
   getProfile: () => request<UserProfile>("/users/me"),
