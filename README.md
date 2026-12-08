@@ -21,10 +21,10 @@
 
 - 业务应用：TypeScript monorepo；Web 前端和业务 API、任务编排、共享类型统一使用 TypeScript。
 - Agent（可选）：只有需要自然语言报告解读、问答或流程编排时，才增加独立 Java 21 + Spring Boot + Spring AI 服务。
-- 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种实例分割（seg-002-fish10）、照片批次逐张分割、掩码+鱼种标签叠加与结构化报告回填；活死分类、跟踪和 GPU 推理作为后续能力（健康状态仍以 `uncertain` + `limitations` 如实标注）。
+- 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种实例分割（seg-002-fish10）、照片批次逐张分割、掩码+鱼种标签叠加与结构化报告回填；活死分类权重已入库但运行时尚未接入，跟踪和 GPU 推理仍为后续能力（健康状态仍以 `uncertain` + `limitations` 如实标注）。
 - 认证：JWT + 用户名/密码 + 图形验证码；已实现邮箱验证码注册/登录，真实 SMTP 需在部署环境配置。
-- 模型资产：默认 `seg-002-fish10`（ONNX 可部署）；潘禹恒 `seg_pan` 提供 E0/E1 水下退化增强候选权重（pt + model card，E1 需先导出 ONNX）；det-008 为十类检测最终选型（需导出 ONNX）。
-- 模型选择（计划）：后端扫描 `model.card.json`，任务创建时选择 seg/det 模型并展示名称、指标、数据口径和限制；当前仍是单模型默认部署。
+- 模型资产：默认 `seg-002-fish10`（ONNX 可部署）；`cls-exp006-seed0` 活死分类（pt/ONNX/model card，运行时未接入）；潘禹恒 `seg_pan` 提供 E0/E1 水下退化增强候选权重（pt + model card，E1 需先导出 ONNX）；det-008 为十类检测最终选型（需导出 ONNX）。
+- 模型选择（计划）：后端扫描 `model.card.json`，任务创建时选择 seg/det/cls 模型并展示名称、指标、数据口径和限制；当前仍是单模型默认部署。
 - 训练：AutoDL + Conda + Python；深度学习训练和 GPU 推理保留 Python，不强行改成 TypeScript。
 - 详细报告：在检测/分割结果之上提供像素尺寸、相对画面长边/面积、按类别尺寸明细；没有相机标定或景深校正时不输出厘米/体重等物理尺寸。
 
@@ -165,7 +165,7 @@ $py = "D:\tools\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python
 ```
 
 - 模型权重：`training/modules/segmentation/weights/seg-002-fish10/best.onnx`（十类实例分割、640×640 输入；模型卡同目录）；
-- 报告契约：`report-1.0`，`health` 目前全部 `uncertain`（二分类权重未部署）、无跟踪（`trackCount=0` 并在 `counts.note` 说明）、尺寸只有 pixel；
+- 报告契约：`report-1.0`，`health` 目前全部 `uncertain`（`cls-exp006-seed0` 权重已入库，但 model-service 尚未接入）、无跟踪（`trackCount=0` 并在 `counts.note` 说明）、尺寸只有 pixel；
 - 详细说明：`services/model-service/README.md`、`services/model-service/EVIDENCE.md`、`docs/design/modules/model-service-runtime.md`；
 - 服务端单测：`cd services/model-service && python -m unittest discover -s tests -v`。
 
