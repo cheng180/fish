@@ -1,637 +1,220 @@
 # Phase 2（2026-12-03 — 2026-12-08）项目周报
 
 > 阶段：Phase 2（2026-12-03 ~ 2026-12-08）
-> 定位：阶段汇总/对外复盘稿（原始证据见 `docs/reports/`）
-> 周期：上周三（2026-12-03）至今天（2026-12-08）
-> 统计口径：`main` 分支本周期内的提交、合并 PR、`docs/reports/` 下的证据图片。
-> 图片去重：本周期 `docs/reports/` 自动扫描到 **102 条证据图片路径**，按字节 SHA256 去重后 **96 张唯一图片**，全部使用；完全重复的 6 条已合并。
-另：用户于 2026-12-08 手动补充 **4 张最新截图**（处理中界面、PR 记录、调试页面、报错），已复制到本报告 `images/` 并全部纳入，总计 **100 张唯一图片**。
-
-## 一、本周概览
-
-本周期共 **99 个提交**、**38 个合并 PR**，三条主线同时推进：
-
-1. **前端/产品交付**：3D 首页、登录/上传背景、分析等待页、记录脊柱、照片工作台、养殖场 V2、报告中心；
-2. **模型训练**：det 跨源泛化收尾、seg 十类分割从建模块到基线/增强对照、cls 三种子方差和导出交接；
-3. **后端与运行时**：模型 worker 联调、seg 推理与 mask 叠加、相对尺寸报告、照片补选修复、图形验证码/邮箱注册登录、模型优化 Playbook。
-
-| 成员 | 本周期提交 | 合并 PR（主要） | 报告证据图片 |
-|---|---|---:|---:|
-| 程鹏炜 | 69 | #54~#58、#60~#89、#92~#98、#100~#117 | 77 |
-| 刘浩洋 | 20 | #92、#100、#102、#106、#108、#110、#111、#112、#114、#116、#117 等模型相关 | 17 |
-| 姜瀚镇 | 10 | #91、#93、#94、#95、#97 | 2 |
-| 潘禹恒 | 无独立提交 | 以 seg/underwater 协作和评审为主 | 0（本周期无独立证据图） |
-| 手动补充 | — | 2026-12-08 最新 4 张截图 | 4 |
-
-## 二、关键结果
-
-### 2.1 det：跨源泛化完成选型
-
-- 基线 det-003：同源 mAP50-95 **0.7804**，跨源 **0.5654**；
-- det-005 FishDet-M 预训练初始化：跨源 mAP50-95 **0.5845（+0.019）**，同源不降，**采纳**；
-- det-007 mosaic 0.5：跨源 **0.5941（+0.010）**，处于噪声边缘，保留；
-- det-008 yolo26m：跨源 **0.6236（+0.030）**，最终选型；
-- det-006 960、det-009 yolo26l：无有效提升，**不采纳**。
-
-最终选型 det-008 相对基线跨源 **+0.052 mAP50 / +0.058 mAP50-95**，代价是权重 44MB、单张推理约 3.1×。
-
-### 2.2 seg：同源指标高，真实视频暴露域偏移
-
-- SEG-002 十类基线：test box mAP50 **0.929** / mask mAP50 **0.933**，mask mAP50-95 **0.871**；
-- 3.MP4 真实视频：448 帧、约 8 分 46 秒，607 个实例；空帧 15%、类别严重塌缩（鳙鱼约 60%），81 段低置信度/空帧风险；
-- SEG-003 裁剪数据：mAP 明显下降，**不成立**；
-- SEG-004 全增强：与基线差异落在种子噪声内（mask mAP50 ±0.02），**不成立**；
-- YOLO26 的 TTA 开关实际无效；真正可用的分割增强只有 11 个。
-
-结论：当前 seg 的主要问题不是“分割头失效”，而是**真实水下域偏移 + 多鱼/遮挡 + 类别先验塌缩**。下一步先补真实域数据、做混合尺度和分类 ROI，不要先盲调模型/加 TTA。
-
-### 2.3 cls：三种子方差与交接
-
-- EXP-006 三种子 40 epoch：val mAP50-95 **0.7079 ± 0.0008**，test **0.6552 ± 0.0037**；
-- val dead fish mAP50-95 **0.7609 ± 0.0021**，工作点 dead precision/recall **0.9556 / 0.9212**；
-- 修复 RAS-MortDB 类别重映射；补充分类别阈值与健康映射交接、固定样例预测、ONNX/模型卡；
-- 本周期仍**没有可部署的 cls 权重**，交接产物是流程与评估口径，不是生产模型。
-
-### 2.4 后端 / 运行时 / 认证
-
-- 模型 worker 与业务后端联调：视频、照片、报告、结果视频链路可用；
-- seg-002 接入 model-service：真实 ONNX 分割推理 → mask polygon → overlay；3.MP4 端到端跑通；
-- 报告 `size.method=mask`，相对长边/面积、按类别尺寸明细；
-- 新任务默认模型固定 `seg-002-fish10:v0.1`，旧库 det 默认模型不再回流；
-- 认证增强：图形验证码、邮箱验证码注册、邮箱/密码登录、邮箱验证码登录、SMTP 配置；本机完成开发环境 HTTP 实测，真实 SMTP 待配置；
-- 照片工作台修复“第二次选择不追加”的前端覆盖 bug；
-- 模型优化 Playbook 入库，明确控制变量顺序、回退线和负结果。
-
-## 三、按成员与工作流
-
-### 3.1 程鹏炜：前端、产品、后端与文档
-
-本周期主要交付：
-
-- **前端体验**：3D 首页鱼形体积展品、登录/上传页 3D 雪山背景、分析等待页、记录脊柱、养殖场 V2、照片工作台、报告中心、石头引导/粒子转场；
-- **模型服务与报告**：mask overlay、相对尺寸报告、seg 运行时、3.MP4 证据；
-- **认证与修复**：图形验证码/邮箱注册登录、照片追加 bug、默认 seg 模型；
-- **规范化**：control 四模块、模型优化 Playbook、PR 模板、报告证据。
-
-### 3.2 刘浩洋：det 与 seg
-
-- det-003~det-009 跨源实验，完成选型 det-008；
-- seg 模块从零建立，Fish1 12 类收敛到 10 类，SEG-002 权重/ONNX/模型卡入库；
-- SEG-003 裁剪集、SEG-004 全增强两组受控实验，均未超过基线，如实保留负结果；
-- 3.MP4 真实视频测试推动运行时切换到 seg-002。
-
-### 3.3 姜瀚镇：cls
-
-- EXP-006 种子方差（0/1/2），确认 +5pp 不是种子波动；
-- 修复类别重映射、补分类别阈值/健康映射、固定样例预测、ONNX+模型卡登记；
-- 当前无部署权重，下一阶段继续数据与工作点验证。
-
-### 3.4 潘禹恒
-
-- 本周期无独立代码提交和独立证据图片；主要参与 seg/underwater 协作、实验口径和评审。为避免虚报，本文不替其生成“照片”。
-
-## 四、完整证据图片
-
-> 以下按报告分组，覆盖本周期 `docs/reports/` 自动扫描的 96 张唯一证据图片。点击图片可查看原图；原始报告链接在每组标题下。完全重复的 6 条路径已合并，不重复展示。文末另有 4 张手动补充截图。
-
-### 程鹏炜 的证据
-
-#### 工作报告 · 3D 首页鱼形体积散点展品
-
-来源：[2026-12-04-程鹏炜-3D首页鱼形散点展品](<../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/工作报告.md>) · 8 张
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/01-exhibit-grass-carp.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/01-exhibit-grass-carp.png" alt="01 exhibit grass carp" width="320" loading="lazy"></a>
-
-<p><small>01 exhibit grass carp</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/02-exhibit-crucian-carp.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/02-exhibit-crucian-carp.png" alt="02 exhibit crucian carp" width="320" loading="lazy"></a>
-
-<p><small>02 exhibit crucian carp</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/03-exhibit-mandarin-fish.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/03-exhibit-mandarin-fish.png" alt="03 exhibit mandarin fish" width="320" loading="lazy"></a>
-
-<p><small>03 exhibit mandarin fish</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/04-login-after-3-clicks.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/04-login-after-3-clicks.png" alt="04 login after 3 clicks" width="320" loading="lazy"></a>
-
-<p><small>04 login after 3 clicks</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/05-clean-home-load.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/05-clean-home-load.png" alt="05 clean home load" width="320" loading="lazy"></a>
-
-<p><small>05 clean home load</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/06-nav-font-and-fish.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/06-nav-font-and-fish.png" alt="06 nav font and fish" width="320" loading="lazy"></a>
-
-<p><small>06 nav font and fish</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/07-login-3d-snow-bg.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/07-login-3d-snow-bg.png" alt="07 login 3d snow bg" width="320" loading="lazy"></a>
-
-<p><small>07 login 3d snow bg</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/08-upload-3d-snow-bg.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-3D%E9%A6%96%E9%A1%B5%E9%B1%BC%E5%BD%A2%E6%95%A3%E7%82%B9%E5%B1%95%E5%93%81/08-upload-3d-snow-bg.png" alt="08 upload 3d snow bg" width="320" loading="lazy"></a>
-
-<p><small>08 upload 3d snow bg</small></p>
-
-#### 工作报告 · 养殖场 V2 页面 + Python 模型服务联调
-
-来源：[2026-12-04-程鹏炜-养殖场V2页面与模型服务联调](<../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/工作报告.md>) · 11 张
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/01-farms.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/01-farms.png" alt="01 farms" width="320" loading="lazy"></a>
-
-<p><small>01 farms</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/02-farm-detail-summary.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/02-farm-detail-summary.png" alt="02 farm detail summary" width="320" loading="lazy"></a>
-
-<p><small>02 farm detail summary</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/03-farm-advice.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/03-farm-advice.png" alt="03 farm advice" width="320" loading="lazy"></a>
-
-<p><small>03 farm advice</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/04-farm-photos-reports.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/04-farm-photos-reports.png" alt="04 farm photos reports" width="320" loading="lazy"></a>
-
-<p><small>04 farm photos reports</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/05-upload-workspace.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/05-upload-workspace.png" alt="05 upload workspace" width="320" loading="lazy"></a>
-
-<p><small>05 upload workspace</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/06-report-center.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/06-report-center.png" alt="06 report center" width="320" loading="lazy"></a>
-
-<p><small>06 report center</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/07-task-detail-report.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/07-task-detail-report.png" alt="07 task detail report" width="320" loading="lazy"></a>
-
-<p><small>07 task detail report</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/08-profile.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/08-profile.png" alt="08 profile" width="320" loading="lazy"></a>
-
-<p><small>08 profile</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/09-admin-overview.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/09-admin-overview.png" alt="09 admin overview" width="320" loading="lazy"></a>
-
-<p><small>09 admin overview</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/10-home-team-intro.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/10-home-team-intro.png" alt="10 home team intro" width="320" loading="lazy"></a>
-
-<p><small>10 home team intro</small></p>
-
-<a href="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/12-worker-overlay-frame.png"><img src="../reports/2026-12-04-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%85%BB%E6%AE%96%E5%9C%BAV2%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1%E8%81%94%E8%B0%83/12-worker-overlay-frame.png" alt="12 worker overlay frame" width="320" loading="lazy"></a>
-
-<p><small>12 worker overlay frame</small></p>
-
-#### 工作报告 · 分析等待页 + 记录脊柱 + 模型 worker 自动启动
-
-来源：[2026-12-05-程鹏炜-分析等待页与记录脊柱](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/工作报告.md>) · 7 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/01-upload-page.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/01-upload-page.png" alt="01 upload page" width="320" loading="lazy"></a>
-
-<p><small>01 upload page</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/02-analysis-queued.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/02-analysis-queued.png" alt="02 analysis queued" width="320" loading="lazy"></a>
-
-<p><small>02 analysis queued</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/03-analysis-running.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/03-analysis-running.png" alt="03 analysis running" width="320" loading="lazy"></a>
-
-<p><small>03 analysis running</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/04-analysis-success.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/04-analysis-success.png" alt="04 analysis success" width="320" loading="lazy"></a>
-
-<p><small>04 analysis success</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/05-records-hero.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/05-records-hero.png" alt="05 records hero" width="320" loading="lazy"></a>
-
-<p><small>05 records hero</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/06-records-spine-focus.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/06-records-spine-focus.png" alt="06 records spine focus" width="320" loading="lazy"></a>
-
-<p><small>06 records spine focus</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/07-records-spine-mid.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E5%88%86%E6%9E%90%E7%AD%89%E5%BE%85%E9%A1%B5%E4%B8%8E%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1/07-records-spine-mid.png" alt="07 records spine mid" width="320" loading="lazy"></a>
-
-<p><small>07 records spine mid</small></p>
-
-#### 工作报告：照片批量分析模块（单图/多图/ZIP）
-
-来源：[2026-12-05-程鹏炜-照片批量分析](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/工作报告.md>) · 8 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-01-photo-workbench.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-01-photo-workbench.png" alt="evidence 01 photo workbench" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 photo workbench</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-02-analysis-waiting.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-02-analysis-waiting.png" alt="evidence 02 analysis waiting" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 analysis waiting</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-03-analysis-success.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-03-analysis-success.png" alt="evidence 03 analysis success" width="320" loading="lazy"></a>
-
-<p><small>evidence 03 analysis success</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-04-task-detail.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-04-task-detail.png" alt="evidence 04 task detail" width="320" loading="lazy"></a>
-
-<p><small>evidence 04 task detail</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-05-photo-gallery.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-05-photo-gallery.png" alt="evidence 05 photo gallery" width="320" loading="lazy"></a>
-
-<p><small>evidence 05 photo gallery</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-06-report.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-06-report.png" alt="evidence 06 report" width="320" loading="lazy"></a>
-
-<p><small>evidence 06 report</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-07-annotated-zip-first.jpg"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-07-annotated-zip-first.jpg" alt="evidence 07 annotated zip first" width="320" loading="lazy"></a>
-
-<p><small>evidence 07 annotated zip first</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-08-no-detection-note.jpg"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%85%A7%E7%89%87%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90/evidence-08-no-detection-note.jpg" alt="evidence 08 no detection note" width="320" loading="lazy"></a>
-
-<p><small>evidence 08 no detection note</small></p>
-
-#### 工作报告 · 登录/上传页卡片延迟入场与持续微浮动
-
-来源：[2026-12-05-程鹏炜-登录上传卡片动效](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%99%BB%E5%BD%95%E4%B8%8A%E4%BC%A0%E5%8D%A1%E7%89%87%E5%8A%A8%E6%95%88/工作报告.md>) · 3 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%99%BB%E5%BD%95%E4%B8%8A%E4%BC%A0%E5%8D%A1%E7%89%87%E5%8A%A8%E6%95%88/01-login-bg-card.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%99%BB%E5%BD%95%E4%B8%8A%E4%BC%A0%E5%8D%A1%E7%89%87%E5%8A%A8%E6%95%88/01-login-bg-card.png" alt="01 login bg card" width="320" loading="lazy"></a>
-
-<p><small>01 login bg card</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%99%BB%E5%BD%95%E4%B8%8A%E4%BC%A0%E5%8D%A1%E7%89%87%E5%8A%A8%E6%95%88/02-login-floating.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%99%BB%E5%BD%95%E4%B8%8A%E4%BC%A0%E5%8D%A1%E7%89%87%E5%8A%A8%E6%95%88/02-login-floating.png" alt="02 login floating" width="320" loading="lazy"></a>
-
-<p><small>02 login floating</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%99%BB%E5%BD%95%E4%B8%8A%E4%BC%A0%E5%8D%A1%E7%89%87%E5%8A%A8%E6%95%88/03-upload-bg-cards.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%99%BB%E5%BD%95%E4%B8%8A%E4%BC%A0%E5%8D%A1%E7%89%87%E5%8A%A8%E6%95%88/03-upload-bg-cards.png" alt="03 upload bg cards" width="320" loading="lazy"></a>
-
-<p><small>03 upload bg cards</small></p>
-
-#### 工作报告：石头引导 CLICK HERE 卡通字体与钻石/棒棒糖拆分
-
-来源：[2026-12-05-程鹏炜-石头引导字体与贴纸分类](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E5%AD%97%E4%BD%93%E4%B8%8E%E8%B4%B4%E7%BA%B8%E5%88%86%E7%B1%BB/工作报告.md>) · 3 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E5%AD%97%E4%BD%93%E4%B8%8E%E8%B4%B4%E7%BA%B8%E5%88%86%E7%B1%BB/evidence-01-before-font-split.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E5%AD%97%E4%BD%93%E4%B8%8E%E8%B4%B4%E7%BA%B8%E5%88%86%E7%B1%BB/evidence-01-before-font-split.png" alt="evidence 01 before font split" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 before font split</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E5%AD%97%E4%BD%93%E4%B8%8E%E8%B4%B4%E7%BA%B8%E5%88%86%E7%B1%BB/evidence-02-first-stone-diamond.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E5%AD%97%E4%BD%93%E4%B8%8E%E8%B4%B4%E7%BA%B8%E5%88%86%E7%B1%BB/evidence-02-first-stone-diamond.png" alt="evidence 02 first stone diamond" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 first stone diamond</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E5%AD%97%E4%BD%93%E4%B8%8E%E8%B4%B4%E7%BA%B8%E5%88%86%E7%B1%BB/evidence-03-second-stone-candy.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E5%AD%97%E4%BD%93%E4%B8%8E%E8%B4%B4%E7%BA%B8%E5%88%86%E7%B1%BB/evidence-03-second-stone-candy.png" alt="evidence 03 second stone candy" width="320" loading="lazy"></a>
-
-<p><small>evidence 03 second stone candy</small></p>
-
-#### 工作报告：石头引导箭头改用下载的 Comic Arrow 素材
-
-来源：[2026-12-05-程鹏炜-石头引导箭头素材替换](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E7%AE%AD%E5%A4%B4%E7%B4%A0%E6%9D%90%E6%9B%BF%E6%8D%A2/工作报告.md>) · 2 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E7%AE%AD%E5%A4%B4%E7%B4%A0%E6%9D%90%E6%9B%BF%E6%8D%A2/evidence-01-before-self-drawn-arrow.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E7%AE%AD%E5%A4%B4%E7%B4%A0%E6%9D%90%E6%9B%BF%E6%8D%A2/evidence-01-before-self-drawn-arrow.png" alt="evidence 01 before self drawn arrow" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 before self drawn arrow</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E7%AE%AD%E5%A4%B4%E7%B4%A0%E6%9D%90%E6%9B%BF%E6%8D%A2/evidence-03-comic-arrow-asset.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E7%AE%AD%E5%A4%B4%E7%B4%A0%E6%9D%90%E6%9B%BF%E6%8D%A2/evidence-03-comic-arrow-asset.png" alt="evidence 03 comic arrow asset" width="320" loading="lazy"></a>
-
-<p><small>evidence 03 comic arrow asset</small></p>
-
-#### 工作报告：首页石头引导层卡通贴纸与灰白箭头
-
-来源：[2026-12-05-程鹏炜-石头引导贴纸](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E8%B4%B4%E7%BA%B8/工作报告.md>) · 1 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E8%B4%B4%E7%BA%B8/evidence-01-before-simple-arrow.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E8%B4%B4%E7%BA%B8/evidence-01-before-simple-arrow.png" alt="evidence 01 before simple arrow" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 before simple arrow</small></p>
-
-#### 工作报告：石头点击关闭引导/露出 Close + 三击鱼粒子转场
-
-来源：[2026-12-05-程鹏炜-石头点击关闭与粒子转场](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E7%82%B9%E5%87%BB%E5%85%B3%E9%97%AD%E4%B8%8E%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA/工作报告.md>) · 3 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E7%82%B9%E5%87%BB%E5%85%B3%E9%97%AD%E4%B8%8E%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA/evidence-01-close-visible.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E7%82%B9%E5%87%BB%E5%85%B3%E9%97%AD%E4%B8%8E%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA/evidence-01-close-visible.png" alt="evidence 01 close visible" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 close visible</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E7%82%B9%E5%87%BB%E5%85%B3%E9%97%AD%E4%B8%8E%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA/evidence-02-fish-particles.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E7%82%B9%E5%87%BB%E5%85%B3%E9%97%AD%E4%B8%8E%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA/evidence-02-fish-particles.png" alt="evidence 02 fish particles" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 fish particles</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E7%82%B9%E5%87%BB%E5%85%B3%E9%97%AD%E4%B8%8E%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA/evidence-03-dissolving-up-right.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E7%82%B9%E5%87%BB%E5%85%B3%E9%97%AD%E4%B8%8E%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA/evidence-03-dissolving-up-right.png" alt="evidence 03 dissolving up right" width="320" loading="lazy"></a>
-
-<p><small>evidence 03 dissolving up right</small></p>
-
-#### 工作报告 · 记录脊柱 bridge 迁移 TypeScript
-
-来源：[2026-12-05-程鹏炜-记录脊柱Bridge-TS迁移](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1Bridge-TS%E8%BF%81%E7%A7%BB/工作报告.md>) · 4 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1Bridge-TS%E8%BF%81%E7%A7%BB/01-spine-overview.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1Bridge-TS%E8%BF%81%E7%A7%BB/01-spine-overview.png" alt="01 spine overview" width="320" loading="lazy"></a>
-
-<p><small>01 spine overview</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1Bridge-TS%E8%BF%81%E7%A7%BB/02-spine-video-playing.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1Bridge-TS%E8%BF%81%E7%A7%BB/02-spine-video-playing.png" alt="02 spine video playing" width="320" loading="lazy"></a>
-
-<p><small>02 spine video playing</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1Bridge-TS%E8%BF%81%E7%A7%BB/03-spine-mobile.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1Bridge-TS%E8%BF%81%E7%A7%BB/03-spine-mobile.png" alt="03 spine mobile" width="320" loading="lazy"></a>
-
-<p><small>03 spine mobile</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1Bridge-TS%E8%BF%81%E7%A7%BB/04-no-token-error.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1Bridge-TS%E8%BF%81%E7%A7%BB/04-no-token-error.png" alt="04 no token error" width="320" loading="lazy"></a>
-
-<p><small>04 no token error</small></p>
-
-#### 工作报告 · 记录脊柱移除自定义右上角胶囊
-
-来源：[2026-12-05-程鹏炜-记录脊柱移除自定义右上角](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E7%A7%BB%E9%99%A4%E8%87%AA%E5%AE%9A%E4%B9%89%E5%8F%B3%E4%B8%8A%E8%A7%92/工作报告.md>) · 1 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E7%A7%BB%E9%99%A4%E8%87%AA%E5%AE%9A%E4%B9%89%E5%8F%B3%E4%B8%8A%E8%A7%92/01-records-original-nav-scrollbar.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E7%A7%BB%E9%99%A4%E8%87%AA%E5%AE%9A%E4%B9%89%E5%8F%B3%E4%B8%8A%E8%A7%92/01-records-original-nav-scrollbar.png" alt="01 records original nav scrollbar" width="320" loading="lazy"></a>
-
-<p><small>01 records original nav scrollbar</small></p>
-
-#### 工作报告 · 记录脊柱改为 activetheory 镜像改造版
-
-来源：[2026-12-05-程鹏炜-记录脊柱镜像改造](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E9%95%9C%E5%83%8F%E6%94%B9%E9%80%A0/工作报告.md>) · 4 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E9%95%9C%E5%83%8F%E6%94%B9%E9%80%A0/01-spine-overview.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E9%95%9C%E5%83%8F%E6%94%B9%E9%80%A0/01-spine-overview.png" alt="01 spine overview" width="320" loading="lazy"></a>
-
-<p><small>01 spine overview</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E9%95%9C%E5%83%8F%E6%94%B9%E9%80%A0/02-spine-scrolled.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E9%95%9C%E5%83%8F%E6%94%B9%E9%80%A0/02-spine-scrolled.png" alt="02 spine scrolled" width="320" loading="lazy"></a>
-
-<p><small>02 spine scrolled</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E9%95%9C%E5%83%8F%E6%94%B9%E9%80%A0/03-spine-video-playing.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E9%95%9C%E5%83%8F%E6%94%B9%E9%80%A0/03-spine-video-playing.png" alt="03 spine video playing" width="320" loading="lazy"></a>
-
-<p><small>03 spine video playing</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E9%95%9C%E5%83%8F%E6%94%B9%E9%80%A0/04-mobile.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%AE%B0%E5%BD%95%E8%84%8A%E6%9F%B1%E9%95%9C%E5%83%8F%E6%94%B9%E9%80%A0/04-mobile.png" alt="04 mobile" width="320" loading="lazy"></a>
-
-<p><small>04 mobile</small></p>
-
-#### 工作报告 · 首页三鱼展品、点击鱼群转场、3D 点击箭头
-
-来源：[2026-12-05-程鹏炜-首页三鱼与点击转场](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E4%B8%89%E9%B1%BC%E4%B8%8E%E7%82%B9%E5%87%BB%E8%BD%AC%E5%9C%BA/工作报告.md>) · 4 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E4%B8%89%E9%B1%BC%E4%B8%8E%E7%82%B9%E5%87%BB%E8%BD%AC%E5%9C%BA/01-shark.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E4%B8%89%E9%B1%BC%E4%B8%8E%E7%82%B9%E5%87%BB%E8%BD%AC%E5%9C%BA/01-shark.png" alt="01 shark" width="320" loading="lazy"></a>
-
-<p><small>01 shark</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E4%B8%89%E9%B1%BC%E4%B8%8E%E7%82%B9%E5%87%BB%E8%BD%AC%E5%9C%BA/02-crucian.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E4%B8%89%E9%B1%BC%E4%B8%8E%E7%82%B9%E5%87%BB%E8%BD%AC%E5%9C%BA/02-crucian.png" alt="02 crucian" width="320" loading="lazy"></a>
-
-<p><small>02 crucian</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E4%B8%89%E9%B1%BC%E4%B8%8E%E7%82%B9%E5%87%BB%E8%BD%AC%E5%9C%BA/03-catfish.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E4%B8%89%E9%B1%BC%E4%B8%8E%E7%82%B9%E5%87%BB%E8%BD%AC%E5%9C%BA/03-catfish.png" alt="03 catfish" width="320" loading="lazy"></a>
-
-<p><small>03 catfish</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E4%B8%89%E9%B1%BC%E4%B8%8E%E7%82%B9%E5%87%BB%E8%BD%AC%E5%9C%BA/04-fish-swarm.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E4%B8%89%E9%B1%BC%E4%B8%8E%E7%82%B9%E5%87%BB%E8%BD%AC%E5%9C%BA/04-fish-swarm.png" alt="04 fish swarm" width="320" loading="lazy"></a>
-
-<p><small>04 fish swarm</small></p>
-
-#### 工作报告 · 首页动态文案下移/放大/加深
-
-来源：[2026-12-05-程鹏炜-首页动态文案调位](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E5%8A%A8%E6%80%81%E6%96%87%E6%A1%88%E8%B0%83%E4%BD%8D/工作报告.md>) · 1 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E5%8A%A8%E6%80%81%E6%96%87%E6%A1%88%E8%B0%83%E4%BD%8D/01-home-dynamic-text.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E5%8A%A8%E6%80%81%E6%96%87%E6%A1%88%E8%B0%83%E4%BD%8D/01-home-dynamic-text.png" alt="01 home dynamic text" width="320" loading="lazy"></a>
-
-<p><small>01 home dynamic text</small></p>
-
-#### 工作报告：首页最后一屏灰白颗粒鱼群
-
-来源：[2026-12-05-程鹏炜-首页粒子鱼群](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E7%B2%92%E5%AD%90%E9%B1%BC%E7%BE%A4/工作报告.md>) · 3 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E7%B2%92%E5%AD%90%E9%B1%BC%E7%BE%A4/evidence-01-before-solid-fish.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E7%B2%92%E5%AD%90%E9%B1%BC%E7%BE%A4/evidence-01-before-solid-fish.png" alt="evidence 01 before solid fish" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 before solid fish</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E7%B2%92%E5%AD%90%E9%B1%BC%E7%BE%A4/evidence-02-after-particle-school.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E7%B2%92%E5%AD%90%E9%B1%BC%E7%BE%A4/evidence-02-after-particle-school.png" alt="evidence 02 after particle school" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 after particle school</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E7%B2%92%E5%AD%90%E9%B1%BC%E7%BE%A4/evidence-03-after-particle-school-2.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%A6%96%E9%A1%B5%E7%B2%92%E5%AD%90%E9%B1%BC%E7%BE%A4/evidence-03-after-particle-school-2.png" alt="evidence 03 after particle school 2" width="320" loading="lazy"></a>
-
-<p><small>evidence 03 after particle school 2</small></p>
-
-#### 工作报告：三击鱼粒子转场可见性修复
-
-来源：[2026-12-05-程鹏炜-鱼粒子转场可见性修复](<../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA%E5%8F%AF%E8%A7%81%E6%80%A7%E4%BF%AE%E5%A4%8D/工作报告.md>) · 2 张
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA%E5%8F%AF%E8%A7%81%E6%80%A7%E4%BF%AE%E5%A4%8D/evidence-01-particle-fish.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA%E5%8F%AF%E8%A7%81%E6%80%A7%E4%BF%AE%E5%A4%8D/evidence-01-particle-fish.png" alt="evidence 01 particle fish" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 particle fish</small></p>
-
-<a href="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA%E5%8F%AF%E8%A7%81%E6%80%A7%E4%BF%AE%E5%A4%8D/evidence-02-drift-up-right.png"><img src="../reports/2026-12-05-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E8%BD%AC%E5%9C%BA%E5%8F%AF%E8%A7%81%E6%80%A7%E4%BF%AE%E5%A4%8D/evidence-02-drift-up-right.png" alt="evidence 02 drift up right" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 drift up right</small></p>
-
-#### 工作报告：工作台返回首页全屏修复 + 石头引导按块保留
-
-来源：[2026-12-06-程鹏炜-返回首页全屏与石头引导保留](<../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%BF%94%E5%9B%9E%E9%A6%96%E9%A1%B5%E5%85%A8%E5%B1%8F%E4%B8%8E%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E4%BF%9D%E7%95%99/工作报告.md>) · 2 张
-
-<a href="../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%BF%94%E5%9B%9E%E9%A6%96%E9%A1%B5%E5%85%A8%E5%B1%8F%E4%B8%8E%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E4%BF%9D%E7%95%99/evidence-01-home-fullscreen.png"><img src="../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%BF%94%E5%9B%9E%E9%A6%96%E9%A1%B5%E5%85%A8%E5%B1%8F%E4%B8%8E%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E4%BF%9D%E7%95%99/evidence-01-home-fullscreen.png" alt="evidence 01 home fullscreen" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 home fullscreen</small></p>
-
-<a href="../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%BF%94%E5%9B%9E%E9%A6%96%E9%A1%B5%E5%85%A8%E5%B1%8F%E4%B8%8E%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E4%BF%9D%E7%95%99/evidence-02-second-stone-hints-kept.png"><img src="../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E8%BF%94%E5%9B%9E%E9%A6%96%E9%A1%B5%E5%85%A8%E5%B1%8F%E4%B8%8E%E7%9F%B3%E5%A4%B4%E5%BC%95%E5%AF%BC%E4%BF%9D%E7%95%99/evidence-02-second-stone-hints-kept.png" alt="evidence 02 second stone hints kept" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 second stone hints kept</small></p>
-
-#### 工作报告：三击鱼粒子对比度与右上漂移加强
-
-来源：[2026-12-06-程鹏炜-鱼粒子对比度与右上漂移加强](<../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E5%AF%B9%E6%AF%94%E5%BA%A6%E4%B8%8E%E5%8F%B3%E4%B8%8A%E6%BC%82%E7%A7%BB%E5%8A%A0%E5%BC%BA/工作报告.md>) · 3 张
-
-<a href="../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E5%AF%B9%E6%AF%94%E5%BA%A6%E4%B8%8E%E5%8F%B3%E4%B8%8A%E6%BC%82%E7%A7%BB%E5%8A%A0%E5%BC%BA/evidence-01-fish-particle-hold.png"><img src="../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E5%AF%B9%E6%AF%94%E5%BA%A6%E4%B8%8E%E5%8F%B3%E4%B8%8A%E6%BC%82%E7%A7%BB%E5%8A%A0%E5%BC%BA/evidence-01-fish-particle-hold.png" alt="evidence 01 fish particle hold" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 fish particle hold</small></p>
-
-<a href="../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E5%AF%B9%E6%AF%94%E5%BA%A6%E4%B8%8E%E5%8F%B3%E4%B8%8A%E6%BC%82%E7%A7%BB%E5%8A%A0%E5%BC%BA/evidence-02-drift-up-right.png"><img src="../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E5%AF%B9%E6%AF%94%E5%BA%A6%E4%B8%8E%E5%8F%B3%E4%B8%8A%E6%BC%82%E7%A7%BB%E5%8A%A0%E5%BC%BA/evidence-02-drift-up-right.png" alt="evidence 02 drift up right" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 drift up right</small></p>
-
-<a href="../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E5%AF%B9%E6%AF%94%E5%BA%A6%E4%B8%8E%E5%8F%B3%E4%B8%8A%E6%BC%82%E7%A7%BB%E5%8A%A0%E5%BC%BA/evidence-03-drift-late.png"><img src="../reports/2026-12-06-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E9%B1%BC%E7%B2%92%E5%AD%90%E5%AF%B9%E6%AF%94%E5%BA%A6%E4%B8%8E%E5%8F%B3%E4%B8%8A%E6%BC%82%E7%A7%BB%E5%8A%A0%E5%BC%BA/evidence-03-drift-late.png" alt="evidence 03 drift late" width="320" loading="lazy"></a>
-
-<p><small>evidence 03 drift late</small></p>
-
-#### 工作报告：control 模块与 seg 能力同步
-
-来源：[2026-12-07-程鹏炜-control模块seg同步](<../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-control%E6%A8%A1%E5%9D%97seg%E5%90%8C%E6%AD%A5/工作报告.md>) · 1 张
-
-<a href="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-control%E6%A8%A1%E5%9D%97seg%E5%90%8C%E6%AD%A5/evidence-01-control-modules.png"><img src="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-control%E6%A8%A1%E5%9D%97seg%E5%90%8C%E6%AD%A5/evidence-01-control-modules.png" alt="evidence 01 control modules" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 control modules</small></p>
-
-#### 工作报告：seg 权重接入后端，上传视频改为实例分割
-
-来源：[2026-12-07-程鹏炜-seg后端接入与上传视频测试](<../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-seg%E5%90%8E%E7%AB%AF%E6%8E%A5%E5%85%A5%E4%B8%8E%E4%B8%8A%E4%BC%A0%E8%A7%86%E9%A2%91%E6%B5%8B%E8%AF%95/工作报告.md>) · 3 张
-
-<a href="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-seg%E5%90%8E%E7%AB%AF%E6%8E%A5%E5%85%A5%E4%B8%8E%E4%B8%8A%E4%BC%A0%E8%A7%86%E9%A2%91%E6%B5%8B%E8%AF%95/evidence-01-processing-3mp4.png"><img src="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-seg%E5%90%8E%E7%AB%AF%E6%8E%A5%E5%85%A5%E4%B8%8E%E4%B8%8A%E4%BC%A0%E8%A7%86%E9%A2%91%E6%B5%8B%E8%AF%95/evidence-01-processing-3mp4.png" alt="evidence 01 processing 3mp4" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 processing 3mp4</small></p>
-
-<a href="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-seg%E5%90%8E%E7%AB%AF%E6%8E%A5%E5%85%A5%E4%B8%8E%E4%B8%8A%E4%BC%A0%E8%A7%86%E9%A2%91%E6%B5%8B%E8%AF%95/evidence-02-result-frame-3mp4.png"><img src="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-seg%E5%90%8E%E7%AB%AF%E6%8E%A5%E5%85%A5%E4%B8%8E%E4%B8%8A%E4%BC%A0%E8%A7%86%E9%A2%91%E6%B5%8B%E8%AF%95/evidence-02-result-frame-3mp4.png" alt="evidence 02 result frame 3mp4" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 result frame 3mp4</small></p>
-
-<a href="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-seg%E5%90%8E%E7%AB%AF%E6%8E%A5%E5%85%A5%E4%B8%8E%E4%B8%8A%E4%BC%A0%E8%A7%86%E9%A2%91%E6%B5%8B%E8%AF%95/evidence-03-records-result-3mp4.png"><img src="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-seg%E5%90%8E%E7%AB%AF%E6%8E%A5%E5%85%A5%E4%B8%8E%E4%B8%8A%E4%BC%A0%E8%A7%86%E9%A2%91%E6%B5%8B%E8%AF%95/evidence-03-records-result-3mp4.png" alt="evidence 03 records result 3mp4" width="320" loading="lazy"></a>
-
-<p><small>evidence 03 records result 3mp4</small></p>
-
-#### 工作报告：报告相对尺寸/分类尺寸明细 + 分割能力说明更新
-
-来源：[2026-12-07-程鹏炜-报告相对尺寸与分割能力更新](<../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E6%8A%A5%E5%91%8A%E7%9B%B8%E5%AF%B9%E5%B0%BA%E5%AF%B8%E4%B8%8E%E5%88%86%E5%89%B2%E8%83%BD%E5%8A%9B%E6%9B%B4%E6%96%B0/工作报告.md>) · 1 张
-
-<a href="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E6%8A%A5%E5%91%8A%E7%9B%B8%E5%AF%B9%E5%B0%BA%E5%AF%B8%E4%B8%8E%E5%88%86%E5%89%B2%E8%83%BD%E5%8A%9B%E6%9B%B4%E6%96%B0/evidence-01-report-size-detail.png"><img src="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E6%8A%A5%E5%91%8A%E7%9B%B8%E5%AF%B9%E5%B0%BA%E5%AF%B8%E4%B8%8E%E5%88%86%E5%89%B2%E8%83%BD%E5%8A%9B%E6%9B%B4%E6%96%B0/evidence-01-report-size-detail.png" alt="evidence 01 report size detail" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 report size detail</small></p>
-
-#### 工作报告：石头项目页 website 外链被 iframe 拦截修复
-
-来源：[2026-12-07-程鹏炜-石头项目Website外链修复](<../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E9%A1%B9%E7%9B%AEWebsite%E5%A4%96%E9%93%BE%E4%BF%AE%E5%A4%8D/工作报告.md>) · 1 张
-
-<a href="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E9%A1%B9%E7%9B%AEWebsite%E5%A4%96%E9%93%BE%E4%BF%AE%E5%A4%8D/evidence-01-project-website-link.png"><img src="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%9F%B3%E5%A4%B4%E9%A1%B9%E7%9B%AEWebsite%E5%A4%96%E9%93%BE%E4%BF%AE%E5%A4%8D/evidence-01-project-website-link.png" alt="evidence 01 project website link" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 project website link</small></p>
-
-#### 工作报告：结果视频改为分割掩码 + 鱼种标签
-
-来源：[2026-12-07-程鹏炜-结果视频分割掩码展示](<../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%BB%93%E6%9E%9C%E8%A7%86%E9%A2%91%E5%88%86%E5%89%B2%E6%8E%A9%E7%A0%81%E5%B1%95%E7%A4%BA/工作报告.md>) · 1 张
-
-<a href="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%BB%93%E6%9E%9C%E8%A7%86%E9%A2%91%E5%88%86%E5%89%B2%E6%8E%A9%E7%A0%81%E5%B1%95%E7%A4%BA/evidence-01-mask-overlay-sample.png"><img src="../reports/2026-12-07-%E7%A8%8B%E9%B9%8F%E7%82%9C-%E7%BB%93%E6%9E%9C%E8%A7%86%E9%A2%91%E5%88%86%E5%89%B2%E6%8E%A9%E7%A0%81%E5%B1%95%E7%A4%BA/evidence-01-mask-overlay-sample.png" alt="evidence 01 mask overlay sample" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 mask overlay sample</small></p>
-
-### 刘浩洋 的证据
-
-#### 检测跨源泛化：预训练初始化与模型容量（DET-004 ~ DET-009）工作报告
-
-来源：[2026-12-05-刘浩洋-检测跨源泛化-预训练与容量](<../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/工作报告.md>) · 11 张
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-01-det-008-training-curves.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-01-det-008-training-curves.png" alt="evidence 01 det 008 training curves" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 det 008 training curves</small></p>
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-02-cross-source-pr-curve.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-02-cross-source-pr-curve.png" alt="evidence 02 cross source pr curve" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 cross source pr curve</small></p>
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-03-cross-source-confusion.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-03-cross-source-confusion.png" alt="evidence 03 cross source confusion" width="320" loading="lazy"></a>
-
-<p><small>evidence 03 cross source confusion</small></p>
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-04-det-007-training-curves.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-04-det-007-training-curves.png" alt="evidence 04 det 007 training curves" width="320" loading="lazy"></a>
-
-<p><small>evidence 04 det 007 training curves</small></p>
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-05-det-005-training-curves.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-05-det-005-training-curves.png" alt="evidence 05 det 005 training curves" width="320" loading="lazy"></a>
-
-<p><small>evidence 05 det 005 training curves</small></p>
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-06-det-009-training-curves.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-06-det-009-training-curves.png" alt="evidence 06 det 009 training curves" width="320" loading="lazy"></a>
-
-<p><small>evidence 06 det 009 training curves</small></p>
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-07-det-009-cross-source-pr.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-07-det-009-cross-source-pr.png" alt="evidence 07 det 009 cross source pr" width="320" loading="lazy"></a>
-
-<p><small>evidence 07 det 009 cross source pr</small></p>
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-08-cross-source-map50.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-08-cross-source-map50.png" alt="evidence 08 cross source map50" width="320" loading="lazy"></a>
-
-<p><small>evidence 08 cross source map50</small></p>
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-09-cross-source-map50-95.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-09-cross-source-map50-95.png" alt="evidence 09 cross source map50 95" width="320" loading="lazy"></a>
-
-<p><small>evidence 09 cross source map50 95</small></p>
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-10-training-time.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-10-training-time.png" alt="evidence 10 training time" width="320" loading="lazy"></a>
-
-<p><small>evidence 10 training time</small></p>
-
-<a href="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-11-per-class-heatmap.png"><img src="../reports/2026-12-05-%E5%88%98%E6%B5%A9%E6%B4%8B-%E6%A3%80%E6%B5%8B%E8%B7%A8%E6%BA%90%E6%B3%9B%E5%8C%96-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%AE%B9%E9%87%8F/evidence-11-per-class-heatmap.png" alt="evidence 11 per class heatmap" width="320" loading="lazy"></a>
-
-<p><small>evidence 11 per class heatmap</small></p>
-
-#### 工作报告：新增十二类鱼种实例分割模块 seg
-
-来源：[2026-12-07-刘浩洋-十二类鱼种实例分割seg模块](<../reports/2026-12-07-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%8D%81%E4%BA%8C%E7%B1%BB%E9%B1%BC%E7%A7%8D%E5%AE%9E%E4%BE%8B%E5%88%86%E5%89%B2seg%E6%A8%A1%E5%9D%97/工作报告.md>) · 1 张
-
-<a href="../reports/2026-12-07-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%8D%81%E4%BA%8C%E7%B1%BB%E9%B1%BC%E7%A7%8D%E5%AE%9E%E4%BE%8B%E5%88%86%E5%89%B2seg%E6%A8%A1%E5%9D%97/evidence-01-fish12-seg-samples.png"><img src="../reports/2026-12-07-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%8D%81%E4%BA%8C%E7%B1%BB%E9%B1%BC%E7%A7%8D%E5%AE%9E%E4%BE%8B%E5%88%86%E5%89%B2seg%E6%A8%A1%E5%9D%97/evidence-01-fish12-seg-samples.png" alt="evidence 01 fish12 seg samples" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 fish12 seg samples</small></p>
-
-#### 工作报告：十类分割基线 + 裁剪数据集与增强开关准备
-
-来源：[2026-12-08-刘浩洋-分割基线与增强准备](<../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%88%86%E5%89%B2%E5%9F%BA%E7%BA%BF%E4%B8%8E%E5%A2%9E%E5%BC%BA%E5%87%86%E5%A4%87/工作报告.md>) · 4 张
-
-<a href="../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%88%86%E5%89%B2%E5%9F%BA%E7%BA%BF%E4%B8%8E%E5%A2%9E%E5%BC%BA%E5%87%86%E5%A4%87/evidence-01-%E6%8C%87%E6%A0%87%E8%A1%A8.png"><img src="../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%88%86%E5%89%B2%E5%9F%BA%E7%BA%BF%E4%B8%8E%E5%A2%9E%E5%BC%BA%E5%87%86%E5%A4%87/evidence-01-%E6%8C%87%E6%A0%87%E8%A1%A8.png" alt="evidence 01 指标表" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 指标表</small></p>
-
-<a href="../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%88%86%E5%89%B2%E5%9F%BA%E7%BA%BF%E4%B8%8E%E5%A2%9E%E5%BC%BA%E5%87%86%E5%A4%87/evidence-02-%E8%A3%81%E5%89%AA%E5%AF%B9%E6%AF%94.png"><img src="../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%88%86%E5%89%B2%E5%9F%BA%E7%BA%BF%E4%B8%8E%E5%A2%9E%E5%BC%BA%E5%87%86%E5%A4%87/evidence-02-%E8%A3%81%E5%89%AA%E5%AF%B9%E6%AF%94.png" alt="evidence 02 裁剪对比" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 裁剪对比</small></p>
-
-<a href="../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%88%86%E5%89%B2%E5%9F%BA%E7%BA%BF%E4%B8%8E%E5%A2%9E%E5%BC%BA%E5%87%86%E5%A4%87/evidence-03-mask%E9%A2%84%E6%B5%8B%E6%A0%B7%E4%BE%8B.jpg"><img src="../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%88%86%E5%89%B2%E5%9F%BA%E7%BA%BF%E4%B8%8E%E5%A2%9E%E5%BC%BA%E5%87%86%E5%A4%87/evidence-03-mask%E9%A2%84%E6%B5%8B%E6%A0%B7%E4%BE%8B.jpg" alt="evidence 03 mask预测样例" width="320" loading="lazy"></a>
-
-<p><small>evidence 03 mask预测样例</small></p>
-
-<a href="../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%88%86%E5%89%B2%E5%9F%BA%E7%BA%BF%E4%B8%8E%E5%A2%9E%E5%BC%BA%E5%87%86%E5%A4%87/evidence-04-%E6%B7%B7%E6%B7%86%E7%9F%A9%E9%98%B5.png"><img src="../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E5%88%86%E5%89%B2%E5%9F%BA%E7%BA%BF%E4%B8%8E%E5%A2%9E%E5%BC%BA%E5%87%86%E5%A4%87/evidence-04-%E6%B7%B7%E6%B7%86%E7%9F%A9%E9%98%B5.png" alt="evidence 04 混淆矩阵" width="320" loading="lazy"></a>
-
-<p><small>evidence 04 混淆矩阵</small></p>
-
-#### 工作报告：裁剪数据集与全增强两组对照实验
-
-来源：[2026-12-08-刘浩洋-裁剪与全增强实验](<../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E8%A3%81%E5%89%AA%E4%B8%8E%E5%85%A8%E5%A2%9E%E5%BC%BA%E5%AE%9E%E9%AA%8C/工作报告.md>) · 1 张
-
-<a href="../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E8%A3%81%E5%89%AA%E4%B8%8E%E5%85%A8%E5%A2%9E%E5%BC%BA%E5%AE%9E%E9%AA%8C/evidence-01-%E5%AF%B9%E6%AF%94%E8%A1%A8.png"><img src="../reports/2026-12-08-%E5%88%98%E6%B5%A9%E6%B4%8B-%E8%A3%81%E5%89%AA%E4%B8%8E%E5%85%A8%E5%A2%9E%E5%BC%BA%E5%AE%9E%E9%AA%8C/evidence-01-%E5%AF%B9%E6%AF%94%E8%A1%A8.png" alt="evidence 01 对比表" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 对比表</small></p>
-
-### 姜瀚镇 的证据
-
-#### 工作报告：EXP-006 种子方差（同划分、40 epoch、种子 0/1/2）
-
-来源：[2026-12-06-姜瀚镇-EXP-006种子方差](<../reports/2026-12-06-%E5%A7%9C%E7%80%9A%E9%95%87-EXP-006%E7%A7%8D%E5%AD%90%E6%96%B9%E5%B7%AE/工作报告.md>) · 2 张
-
-<a href="../reports/2026-12-06-%E5%A7%9C%E7%80%9A%E9%95%87-EXP-006%E7%A7%8D%E5%AD%90%E6%96%B9%E5%B7%AE/evidence-01-exp006-curves-val.png"><img src="../reports/2026-12-06-%E5%A7%9C%E7%80%9A%E9%95%87-EXP-006%E7%A7%8D%E5%AD%90%E6%96%B9%E5%B7%AE/evidence-01-exp006-curves-val.png" alt="evidence 01 exp006 curves val" width="320" loading="lazy"></a>
-
-<p><small>evidence 01 exp006 curves val</small></p>
-
-<a href="../reports/2026-12-06-%E5%A7%9C%E7%80%9A%E9%95%87-EXP-006%E7%A7%8D%E5%AD%90%E6%96%B9%E5%B7%AE/evidence-02-exp006-curves-test.png"><img src="../reports/2026-12-06-%E5%A7%9C%E7%80%9A%E9%95%87-EXP-006%E7%A7%8D%E5%AD%90%E6%96%B9%E5%B7%AE/evidence-02-exp006-curves-test.png" alt="evidence 02 exp006 curves test" width="320" loading="lazy"></a>
-
-<p><small>evidence 02 exp006 curves test</small></p>
-
-### 手动补充截图（2026-12-08，4 张）
-
-> 这 4 张是用户今天手动放进 `docs/images-blog` 的最新截图，已复制到本报告 `images/`。
-> 截图内容反映的是 12-04/12-07 前后的开发与调试现场，作为周报补充证据，不重复计入上面的 96 张自动扫描图。
-
-<a href="images/%E8%A1%A5%E5%85%85-%E5%A4%84%E7%90%86%E7%AD%89%E5%BE%85%E7%AA%97%E5%8F%A3.png"><img src="images/%E8%A1%A5%E5%85%85-%E5%A4%84%E7%90%86%E7%AD%89%E5%BE%85%E7%AA%97%E5%8F%A3.png" alt="处理等待窗口" width="420" loading="lazy"></a>
-
-<p><small>处理等待窗口：3.MP4 分析中，15%、39/448 帧、已用时 58 秒，模型 seg-002-fish10:v0.1</small></p>
-
-<a href="images/%E8%A1%A5%E5%85%85-18%E4%B8%87%E8%A1%8C%E6%8F%90%E4%BA%A4.png"><img src="images/%E8%A1%A5%E5%85%85-18%E4%B8%87%E8%A1%8C%E6%8F%90%E4%BA%A4.png" alt="18万行提交/PR记录" width="420" loading="lazy"></a>
-
-<p><small>PR 记录：3D 首页鱼形体积展品，+172,809 / -156 行，151 个文件</small></p>
-
-<a href="images/%E8%A1%A5%E5%85%85-%E8%B0%83%E8%AF%95%E9%A1%B5%E9%9D%A2%E4%BB%A3%E7%A0%81.png"><img src="images/%E8%A1%A5%E5%85%85-%E8%B0%83%E8%AF%95%E9%A1%B5%E9%9D%A2%E4%BB%A3%E7%A0%81.png" alt="调试页面代码" width="420" loading="lazy"></a>
-
-<p><small>调试页面：首页 3D igloo/粒子资源加载与 DevTools 网络面板</small></p>
-
-<a href="images/%E8%A1%A5%E5%85%85-%E6%8A%A5%E9%94%99.png"><img src="images/%E8%A1%A5%E5%85%85-%E6%8A%A5%E9%94%99.png" alt="报错" width="420" loading="lazy"></a>
-
-<p><small>报错：首页 3D 资源 404（shattered_ring 贴图缺失）排查现场</small></p>
+> 仓库：[cheng180/fish](https://github.com/cheng180/fish)
+> 团队：程鹏炜、刘浩洋、姜瀚镇、潘禹恒
+> 关键词：3D 首页 · 养殖场 V2 · seg 实例分割 · det 跨源泛化 · 认证 · 模型 Playbook
 
 ---
 
-## 五、风险与待办
+## 0. 总结
 
-- **seg 真实域**：3.MP4 类别塌缩/漏检明显，SEG-003/004 均未证明有效；需补真实水下数据、混合尺度、copy_paste 和分类 ROI，不能把同源 test 0.871 当生产质量。
-- **det 弱类**：草鱼/鲢鱼/鲶鱼跨源指标低，需补真实场数据，单靠模型结构/超参边际收益低。
-- **cls 部署**：本周期无可部署 cls 权重；分类别阈值/健康映射已交接，但仍需固定样例和跨池验证。
-- **认证**：图形验证码/邮箱流程已实现并本地跑通；真实 SMTP 未验收，验证码存储为单实例内存，多实例部署需 Redis/DB。
-- **前端**：3D 首页/脊柱/贴纸等大量交互改动已完成；后续注意首页性能和移动端。
-- **评估统计**：det 多数实验为单 seed；seg 已量化噪声（mask mAP50 ±0.02）；后续实验必须多 seed，不以单次小波动为结论。
+本周完成 Phase 2 的主要闭环：应用侧从“能跑”推进到“可演示”，模型侧从单一 det 推进到 **det 选型 + seg 十类基线 + 分类口径** 三条线，同时补上认证、报告和模型优化规范。
 
-## 六、下周建议
+| 指标 | 本周数值 |
+|---|---|
+| 提交 | 99 commits（程鹏炜 69 / 刘浩洋 20 / 姜瀚镇 10） |
+| 合并 PR | 38 |
+| 原始工作报告 | 28 份 |
+| 模型结论 | det-008 定选；seg-002 基线；SEG-003/004 负结果 |
+| 应用交付 | 3D 首页、养殖场 V2、照片工作台、分析/记录页、报告中心 |
+| 认证 | 图形验证码 + 邮箱验证码 + 邮箱登录（SMTP 待实测） |
 
-1. 按优化 Playbook 执行：真实水下 domain test → 真实数据微调 → 多鱼增强 → seg/分类 ROI；
-2. 先做平躺鱼方向分层混淆矩阵，再决定方向归一化/TTA 和是否补平躺训练样本；
-3. det 弱类补数据，不先换更大模型；
-4. 配置真实 SMTP，完成邮箱注册/登录生产验收；
-5. 把 3.MP4 的错误分析反馈到数据集构建和分类器，不只看总体 mAP。
+本周没有把所有证据图原样堆进正文：每个任务只保留 1 张代表图并压缩尺寸，完整证据仍在 `docs/reports/` 对应报告中。
+
+<img src="images/weekly/01-3d-exhibit.jpg" alt="3D 首页鱼形展品" width="720" loading="lazy">
+
+---
+
+## 1. 本周目标与完成度
+
+| 目标 | 结果 | 状态 |
+|---|---|---|
+| 3D 首页：鱼形体积展品、登录/上传页 3D 背景 | 三件鱼形展品、点击 3 次进入登录、雪山背景 | 完成 |
+| 业务页面 V2：养殖场、照片、报告、个人/管理后台 | 养殖场 V2 + 照片工作台 + 分析等待页 + 报告中心 | 完成 |
+| seg 实例分割模块与基线 | 12 类收敛为 10 类，SEG-002 权重/ONNX/模型卡入库 | 完成 |
+| seg 真实场景可用性 | 3.MP4 跑通，但类别塌缩、漏检明显 | **未完成，暴露域偏移** |
+| det 跨源泛化 | det-005/008 采纳，最终选型 det-008 | 完成 |
+| cls 可复现性 | EXP-006 三种子，方差已量化 | 完成，无可部署权重 |
+| 认证增强 | 图形验证码、邮箱注册/登录，开发环境 HTTP 跑通 | 完成开发验收，SMTP 待配置 |
+| 潘宇恒 seg 权重/代码交接 | 仓库暂未检索到独立报告或权重目录 | **待补交/待合并** |
+
+---
+
+## 2. 分工与协作
+
+| 成员 | 本周主责 | 主要交付 |
+|---|---|---|
+| 程鹏炜 | 前端、业务后端、模型服务运行时、文档规范 | 3D 首页、V2 页面、照片工作台、报告/记录、seg 运行时、认证、Playbook |
+| 刘浩洋 | `det` 十类检测 + `seg` 实例分割 | det-003~009 跨源实验、seg 模块/基线/裁剪与全增强对照 |
+| 姜瀚镇 | `cls` 活鱼死鱼二分类 | EXP-006 三种子方差、类别重映射、阈值/健康映射、ONNX/模型卡 |
+| 潘禹恒 | `underwater` + `seg` 协作 | 与刘浩洋联调分割优化，准备 seg 代码/权重交接；本周仓库内尚未定位到新报告和权重 |
+
+协作规则仍然不变：一人一模块、主责可换、共享文件单独 PR、每项工作必须有报告和证据。本周把“阶段汇总放 `docs/summaries/`、原始工作报告放 `docs/reports/`”重新写入规范，避免再次混用。
+
+---
+
+## 3. 本周工作汇报
+
+### 3.1 程鹏炜：应用侧从演示到完整工作台
+
+**（1）3D 首页与登录/上传页**
+
+- 完成三件鱼形体积展品（草鱼/鲫鱼/鳜鱼），点击 3 次进入登录；
+- 登录、上传页改为与首页一致的 3D 雪山背景；
+- 修复粒子转场不可见、返回首页小屏、石头引导保留、资源 404 等问题；
+- 增加资源加载兜底和调试，避免 3D 场景阻塞主流程。
+
+<img src="images/weekly/02-login-bg.jpg" alt="登录页 3D 背景" width="720" loading="lazy">
+
+**（2）养殖场 V2 与照片工作台**
+
+- 新增养殖场列表/详情/建议/照片/报告页，接入后端和 worker；
+- 照片工作台支持多选、追加、去重、批量分析、标注 ZIP、报告查看；
+- 修复“第二次选择照片覆盖第一次”的前端 bug；
+- 分析等待页 + 记录脊柱 + worker 自动启动，任务状态、进度、结果视频可追踪。
+
+<img src="images/weekly/03-farms.jpg" alt="养殖场 V2" width="720" loading="lazy">
+
+<img src="images/weekly/04-photo-workbench.jpg" alt="照片工作台" width="720" loading="lazy">
+
+<img src="images/weekly/05-analysis.jpg" alt="分析等待页" width="720" loading="lazy">
+
+**（3）模型服务与报告**
+
+- model-service 切换到 `seg-002-fish10`，支持 YOLO-seg 双输出、mask polygon 解码；
+- 结果视频叠加 mask + 鱼种标签，框只作 fallback；
+- 报告增加相对长边/面积、按类别尺寸明细，明确“无相机标定不能输出厘米/体重”；
+- 用 3.MP4 完成真实视频端到端测试，记录处理 UI、结果帧和记录页证据。
+
+<img src="images/weekly/10-mask-overlay.jpg" alt="seg mask 叠加" width="720" loading="lazy">
+
+<img src="images/weekly/11-3mp4-processing.jpg" alt="3.MP4 处理页面" width="720" loading="lazy">
+
+**（4）认证与规范**
+
+- 新增图形验证码、邮箱验证码注册、邮箱/密码登录、邮箱验证码登录；
+- SMTP 通过环境变量配置，开发环境支持 debug code；真实 SMTP 尚未验收；
+- 整理模型控制变量 Playbook，明确“一次只改一个主变量、3 seed、回退线”；
+- 将阶段汇总规范落到 `docs/summaries/`，区分原始报告与对外周报。
+
+### 3.2 刘浩洋：det 跨源选型 + seg 十类基线
+
+**det：跨源泛化收尾**
+
+| 实验 | 唯一变量 | 同源 mAP50-95 | 跨源 mAP50-95 | 结论 |
+|---|---|---|---|---|
+| det-003 | 基线 | 0.7804 | 0.5654 | 基线 |
+| det-005 | FishDet-M 预训练初始化 | 0.7795 | **0.5845（+0.019）** | 采纳 |
+| det-006 | 640→960 | 0.7809 | 0.5858（+0.001） | 不采纳，推理慢 55% |
+| det-007 | mosaic 0→0.5 | 0.7846 | 0.5941（+0.010） | 噪声边缘，保留 |
+| det-008 | yolo26n→m | 0.8012 | **0.6236（+0.030）** | **最终选型** |
+| det-009 | yolo26m→l | 0.8063 | 0.6231（−0.0005） | 不采纳，容量到 m 见顶 |
+
+最终 det-008 相对基线跨源 **+0.052 mAP50 / +0.058 mAP50-95**；代价是权重 44MB、单张推理约 3.1×。草鱼/鲢鱼/鲶鱼三个弱类没有改善，下一步应补真实场景数据，而不是继续换模型。
+
+<img src="images/weekly/06-det-map50.jpg" alt="det 跨源 mAP50 对比" width="720" loading="lazy">
+
+**seg：十类基线 + 两组负结果**
+
+- 完成 Fish1 十类 SEG-002：test **box mAP50 0.929 / mask mAP50 0.933 / mask mAP50-95 0.871**；
+- SEG-003 把训练数据换成裁剪块：mask mAP50 降到 0.840/0.866，**不成立**；
+- SEG-004 全增强：mask mAP50 0.931/0.949，与基线差异落在种子噪声内，**不成立**；
+- 量化了 seg 噪声水平：mask mAP50 约 ±0.02；YOLO26 的 TTA 开关实际无效。
+
+真实 3.MP4 上，同一条 seg 权重仍能分鱼但类别严重塌缩：448 帧、约 8 分 46 秒、607 个实例、81 段低置信/空帧风险。结论是**域偏移**，不是分割头失效；下一步先补真实水下数据、混合尺度，再做分类 ROI。
+
+<img src="images/weekly/07-seg-baseline.jpg" alt="seg-002 指标" width="720" loading="lazy">
+
+<img src="images/weekly/08-seg-negative.jpg" alt="SEG-003/004 负结果" width="720" loading="lazy">
+
+### 3.3 姜瀚镇：cls 可复现与交接
+
+- EXP-006 三种子 40 epoch：val mAP50-95 **0.7079 ± 0.0008**，test **0.6552 ± 0.0037**；
+- val dead fish mAP50-95 **0.7609 ± 0.0021**，工作点 dead precision/recall **0.9556 / 0.9212**；
+- 修复 RAS-MortDB 类别重映射（源 0=Dead/1=Live → 团队 0=live_fish/1=dead_fish）；
+- 补充分类别阈值与健康状态映射、固定样例预测、ONNX + 模型卡登记；
+- 当前仍**没有可部署 cls 权重**，交接产物是流程和评估口径。
+
+<img src="images/weekly/09-cls-curves.jpg" alt="EXP-006 val 曲线" width="720" loading="lazy">
+
+### 3.4 潘禹恒：seg 联调与权重交接
+
+- 本周主要与刘浩洋联调分割优化，负责把训练代码/权重放到 `training/modules/segmentation/` 下的独立目录，目标是测试端和后端能直接切换到对应 seg 权重；
+- 同时为后续 det 多模型选择准备可选权重文件；
+- 截至本报告整理时（12-08 21:00），在 main、远程分支和 PR 中没有检索到对应的工作报告或新权重目录，因此本节不写未经核验的指标；
+- 下周需要补齐：独立报告、权重文件、模型卡/指标、统一命名，再由后端模型选择功能读取。
+
+### 3.5 规范、文档与模型优化方向
+
+- 新增 `docs/model/model-optimization-playbook.md`：整理 aaYolo 裂缝分割、flower-cv 花卉分类和本项目 det-001~009 的有效/无效策略；
+- 明确从 baseline 出发的控制变量顺序：固定评估口径 → 真实域 test → 真实数据 → 多鱼增强 → 输入尺寸 → 容量 → TTA；
+- 对平躺鱼分类问题，先做“朝向分层混淆矩阵”，再决定旋转/翻转 TTA、方向归一化和补平躺训练样本；
+- 认证增强的前后端、迁移和单测已完成。
+
+---
+
+## 4. 技术成果与数据一览
+
+| 层 | 成果 |
+|---|---|
+| 前端 | 3D 首页、登录/上传 3D 背景、养殖场 V2、照片工作台、分析等待页、记录脊柱、报告中心 |
+| 后端 | 模型 worker 联调、seg 运行时、mask overlay、相对尺寸报告、照片追加修复、验证码/邮箱认证 |
+| 模型 | det-008 选型；SEG-002 十类基线；SEG-003/004 负结果；cls EXP-006 三种子 |
+| 数据与评估 | 3.MP4 真实视频测试；跨源 det test；固定 seg test；噪声水平量化 |
+| 规范 | `docs/reports/` 原始报告 + `docs/summaries/` 阶段汇总；模型优化 Playbook |
+
+---
+
+## 5. 踩坑与修正
+
+| 坑 | 表现 | 修正 |
+|---|---|---|
+| 同源指标与真实场景脱节 | seg 白底 test 0.871，3.MP4 类别塌缩 | 建真实水下 test，先补数据再做模型结构 |
+| 单 seed 结论过强 | det 小波动当提升，seg 全增强看似有效 | 多 seed、量化噪声；SEG-004 回退 |
+| 增强开关误解 | `erasing`/`auto_augment` 对分割无效，TTA 对 YOLO26 无效 | 只保留真正生效的 11 个增强；TTA 换方案或推理层实现 |
+| 3D 资源 404 | 首页 `shattered_ring` 贴图缺失，场景断裂 | 补兜底/检查资源清单，网络面板定位 |
+| 认证只做“开发可用” | 无真实 SMTP，验证码存内存 | 生产配置 SMTP；多实例换 Redis/DB |
+| 周报写成证据堆 | 照片重复、内容空、没有计划 | 每个任务选 1 张代表图，正文按“目标—工作—数据—问题—下周计划”组织 |
+
+<img src="images/weekly/12-debug-404.jpg" alt="首页 3D 资源 404 排查" width="720" loading="lazy">
+
+---
+
+## 6. 下周计划
+
+### 6.1 前端
+
+- 首页加入**水下珊瑚、水下环境渲染**，与现有 3D 鱼形展品形成完整水下场景；
+- 补资源加载、性能与移动端适配，避免 3D 场景阻塞首屏；
+- 报告/模型选择 UI 接入。
+
+### 6.2 模型
+
+- **联合优化分割和识别准确率**：先从真实水下数据、多鱼/遮挡和分类 ROI 入手，不单独盲调分割头；
+- 收集**更清晰的水下视频**做固定测试集，建立逐类 recall/macro-F1 与混淆矩阵；
+- 接入潘宇恒的 seg 权重目录，统一模型卡和命名，支持测试端与后端无缝切换；
+- det 侧整理可选模型文件，弱类补真实数据；
+- 按 Playbook 继续控制变量实验，多 seed 验收。
+
+### 6.3 后端
+
+- 修一轮已知 bug，完善异常/边界处理；
+- **模型选择功能**：创建任务时让用户选择 seg/det 模型版本，展示模型名称、类型、指标简介和适用场景；
+- 读取 `training/modules/segmentation/` 与 `training/modules/detection/` 下的模型目录，建立模型清单；
+- 部署到服务器；
+- 完成真实 SMTP 邮箱功能验收（注册验证码、邮箱登录）。
+
+### 6.4 协作与验收
+
+- 潘宇恒补交 seg 代码、权重、报告；刘浩洋负责接口/指标对齐；
+- 模型切换后在固定清晰视频集上回归，确认不会因换模型导致报告/结果视频异常；
+- 周报按新规范输出：本周内容 + 数据 + 问题 + 下周计划 + 发布记录。
+
+---
+
+## 发布记录
+
+| 平台 | 位置 | 日期 | 状态 |
+|---|---|---|---|
+| CSDN | https://blog.csdn.net/cpw123_ | 2026-12-08 | 待发布 |
