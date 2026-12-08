@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "cls-model-card-1.0",
+  "modelId": "cls-exp006-seed0",
+  "task": "detect",
+  "classes": [
+    "live_fish",
+    "dead_fish"
+  ],
+  "imgsz": 416,
+  "thresholds": {
+    "dead": 0.4,
+    "live": 0.35,
+    "low": 0.1,
+    "source": "runs/exp-006-seed0-val/cls-eval/cls-metrics.json"
+  },
+  "onnx": {
+    "path": "/content/artifacts/cls-exp006-seed0.onnx",
+    "bytes": 9756225,
+    "sha256": "2531059bde555d75b264a96805073b2cc965001e51ed7ac6138f53f7e5dae234",
+    "opset": 17,
+    "dynamic": false
+  },
+  "weights": {
+    "path": "runs/exp-006-seed0/weights/best.pt",
+    "sha256": "12793828399306d91ffefb205fca22219a87b82e405a4fc436049e510bd1b4ec"
+  },
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "ultralytics": "8.4.230"
+  },
+  "healthStates": [
+    "LIVE",
+    "SUSPECTED_DEAD",
+    "UNCERTAIN"
+  ],
+  "note": "health 由 perClass 阈值决定；UNCERTAIN 需 needsReview=true，不并入确定死亡数",
+  "metrics": {
+    "path": "runs/exp-006-seed0-val/cls-eval/cls-metrics.json",
+    "sha256": "005ce549a66d55b4cfa823102c4bba5cc1a3d270d23831c4900905dda9a8bbdf"
+  }
+}
