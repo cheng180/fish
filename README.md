@@ -7,11 +7,14 @@
 - [产品需求文档](docs/requirements/product-requirements.md)
 - [详细设计文档](docs/design/technical-design.md)
 - [模型模块详细设计](docs/design/modules/model-image-understanding.md)
+- [十类鱼种实例分割设计](docs/design/modules/fish-species-segmentation.md)
 - [照片批量分析设计](docs/design/photo-analysis.md)
 - [团队协作与仓库规范](docs/team/project-governance.md)
 - [模型实验记录模板](docs/model/experiment-record-template.md)
+- [模型优化 Playbook](docs/model/model-optimization-playbook.md)
 - [死鱼数据集选择与维护规范](docs/datasets/dead-fish-dataset-selection.md)
 - [工作报告归档](docs/reports/README.md)
+- [阶段汇总/周报规范](docs/summaries/README.md)
 - [共享 skills 目录](skills/README.md)
 
 ## 当前范围
@@ -19,7 +22,10 @@
 - 业务应用：TypeScript monorepo；Web 前端和业务 API、任务编排、共享类型统一使用 TypeScript。
 - Agent（可选）：只有需要自然语言报告解读、问答或流程编排时，才增加独立 Java 21 + Spring Boot + Spring AI 服务。
 - 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种实例分割（seg-002-fish10）、照片批次逐张分割、掩码+鱼种标签叠加与结构化报告回填；活死分类、跟踪和 GPU 推理作为后续能力（健康状态仍以 `uncertain` + `limitations` 如实标注）。
-- 训练：AutoDL + Conda + Python 3.10；深度学习训练和 GPU 推理保留 Python，不强行改成 TypeScript。
+- 认证：JWT + 用户名/密码 + 图形验证码；已实现邮箱验证码注册/登录，真实 SMTP 需在部署环境配置。
+- 模型资产：默认 `seg-002-fish10`（ONNX 可部署）；潘禹恒 `seg_pan` 提供 E0/E1 水下退化增强候选权重（pt + model card，E1 需先导出 ONNX）；det-008 为十类检测最终选型（需导出 ONNX）。
+- 模型选择（计划）：后端扫描 `model.card.json`，任务创建时选择 seg/det 模型并展示名称、指标、数据口径和限制；当前仍是单模型默认部署。
+- 训练：AutoDL + Conda + Python；深度学习训练和 GPU 推理保留 Python，不强行改成 TypeScript。
 - 详细报告：在检测/分割结果之上提供像素尺寸、相对画面长边/面积、按类别尺寸明细；没有相机标定或景深校正时不输出厘米/体重等物理尺寸。
 
 当前仓库已经包含前后端可运行的基础框架 + 可本地联调的 Python 推理 worker：上传视频或照片批次、创建分析任务后，worker 会领取任务并回填真实检测报告与带标注视频/逐张标注图；没有部署 worker 时任务会停在 `QUEUED`，不会伪造推理结果。
@@ -214,7 +220,7 @@ pnpm typecheck
 pnpm build
 ```
 
-目前已提供：共享 Zod 契约、JWT 登录注册改密、视频上传落盘与 Range 下载、分析任务状态机与 attempt、报告查询、管理员接口（用户/任务/模型版本/系统摘要）、Python worker 内部协议（领取、探测、进度、结果）。模型推断仍由后续 `services/model-service` 实现，协议见 [docs/design/model-service-protocol.md](docs/design/model-service-protocol.md)。
+目前已提供：共享 Zod 契约、JWT 登录注册改密、图形验证码/邮箱验证码认证、视频上传落盘与 Range 下载、分析任务状态机与 attempt、报告查询、管理员接口（用户/任务/模型版本/系统摘要）、Python worker 内部协议（领取、探测、进度、结果）。模型推断已由 `services/model-service` 实现，协议见 [docs/design/model-service-protocol.md](docs/design/model-service-protocol.md)；模型选择/多模型路由、cls 部署和跟踪仍属于后续能力。
 
 ## 第三方参考素材说明
 
