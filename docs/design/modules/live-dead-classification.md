@@ -157,9 +157,11 @@ detections[]: { class, score, box, trackId?, health, healthConfidence, needsRevi
 3. `model.card.json`：`cli export-model` 生成，含类别顺序、分类别阈值、权重/ONNX 哈希、环境版本；
 4. 该权重的 `cls-metrics.json`（阈值来源）。
 
-**权重与 ONNX 不进 Git**（`.gitignore` 已屏蔽）：产物放团队共享存储
-`fish_models/<modelId>/`，仓库只提交模型卡与登记表行。没有登记行或模型卡的权重，
-`model-service` 不得加载——这是 EXP-004/005/006 权重丢失后立下的规则。
+**权重与 ONNX 默认不进 Git**（`.gitignore` 排除 `*.pt/*.pth/*.onnx`）。单文件 < 20 MB 且
+需要长期可下载时，按 `training/modules/detection/weights/det-002-ten-class/` 的先例，
+经维护者同意后可放模块内 `weights/<modelId>/`（含 README、哈希与 `git add -f` 说明）；
+更大的权重走 Release 附件或外部存储。没有登记行或模型卡的权重，`model-service` 不得加载
+——这是 EXP-004/005/006 权重丢失后立下的规则。
 
 ## 7. 评估要求
 

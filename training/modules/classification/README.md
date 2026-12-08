@@ -61,6 +61,9 @@ modules/classification/
 ```
 
 - 结果目录：`runs/cls/<exp-id>/`，评估报告在 `runs/cls/<exp-id>-<split>/cls-eval/`（不入库）
+- 部署权重：`weights/<modelId>/`（`best.pt` + `.onnx` + `.card.json` + README；单文件 < 20 MB
+  经维护者同意入库，见 `docs/model/model-registry.md`）
+  - 现有：`weights/cls-exp006-seed0/`（val mAP50-95 0.7093，阈值 dead 0.40 / live 0.35）
 - 实验记录：`docs/model/EXP-NNN-<短名>.md`，写明模块代号 `cls`
 - 分支：`train/cls-<短名>`，直接从最新 `main` 开，PR 直对 `main`
 
