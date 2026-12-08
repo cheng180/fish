@@ -107,6 +107,13 @@ done
 
 工作报告：[`docs/reports/2026-12-06-姜瀚镇-EXP-006种子方差/`](../reports/2026-12-06-姜瀚镇-EXP-006种子方差/工作报告.md)。
 
+**部署权重**：本文三个种子训练时的 `best.pt` 未保存到持久位置（只在当时的 Colab 内存盘）。
+仓库入库的是 **2026-12-08 用 `cls-006-seed0` 配置重训的版本**——
+sha256 `12793828399306d91ffefb205fca22219a87b82e405a4fc436049e510bd1b4ec`，
+val mAP50-95 0.7093 / test 0.6525，分类别阈值 dead 0.40、live 0.35，
+位于 `training/modules/classification/weights/cls-exp006-seed0/`，
+登记见 `docs/model/model-registry.md`。seed1 / seed2 的权重仍未保存。
+
 ### 5.3 与 EXP-005（单种子、同配置）对照
 
 EXP-005 报的 val mAP50-95 是 0.7012、test 0.6499；本实验三种子均值 0.7079 / 0.6552，
