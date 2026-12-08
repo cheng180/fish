@@ -74,6 +74,18 @@ python training/control/run.py --module seg --action evaluate --weights training
 | `best.onnx` | 部署权重，opset 12 / imgsz 640，10.6 MB，sha256 `3bbff7de…0fe030` |
 | `model.card.json` | 类别表（含中文名）、输入规格、双份哈希、val/test 指标、输出契约 |
 
+### 其他模型资产（模型选择用）
+
+| 目录 | modelId | 文件 | 用途 |
+|---|---|---|---|
+| `weights/seg-002-fish10/` | `seg-002-fish10` | pt + onnx + card | 当前线上默认，十类 |
+| `seg_pan/seg_pan/weights/exp22-fish1-E0-grouped/` | `exp22-fish1-E0-grouped` | pt + card | 潘禹恒去重分组基线 |
+| `seg_pan/seg_pan/weights/exp22-fish1-E1-grouped-uw06/` | `exp22-fish1-E1-grouped-uw06` | pt + card | 水下退化增强候选；需导出 ONNX |
+| `seg_pan/seg_pan/weights/exp22-fish1-L0-lhy-random/` | `exp22-fish1-L0-lhy-random` | pt + card | 复现上游随机切分，不是候选 |
+
+详细指标、可比性禁令和复现命令见 [`seg_pan/seg_pan/weights/INDEX.md`](seg_pan/seg_pan/weights/INDEX.md) 与 [`seg_pan/seg_pan/docs/工作报告.md`](seg_pan/seg_pan/docs/工作报告.md)。
+后端模型选择计划：扫描 `training/modules/**/weights/*/model.card.json`，任务创建时按 modelId 选择并展示模型介绍/指标/限制。
+
 ## 数据准备
 
 ```powershell

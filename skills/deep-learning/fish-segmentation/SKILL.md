@@ -1,9 +1,9 @@
 ---
 name: fish-segmentation
-description: Use for Fish1 v1 twelve-class fish instance segmentation: dataset validation/splitting, YOLO26-seg configs, mask/box metrics, ONNX export, experiment records, and the segmentation module contract. Load when working on the seg module (owner Liu Haoyang, collaborator Pan Yuheng).
+description: Use for Fish1 v1 ten-class fish instance segmentation: dataset validation/splitting, YOLO26-seg configs, mask/box metrics, ONNX export, experiment records, and the segmentation module contract. Load when working on the seg module (owner Liu Haoyang, collaborator Pan Yuheng).
 ---
 
-# 十二类鱼种实例分割（`seg`）工作说明
+# 十类鱼种实例分割（`seg`）工作说明
 
 本 skill 只负责 **实例分割模块**，不要用它替代检测（`det`）或活死二分类（`cls`）。
 主责：**刘浩洋**；协作：**潘禹恒**。主责可变，以 Issue/PR 为准。
@@ -14,8 +14,9 @@ description: Use for Fish1 v1 twelve-class fish instance segmentation: dataset v
 training/modules/segmentation/
 ├─ api.py                     # 唯一对外入口
 ├─ fish_train/                # 本模块自带的 YOLO26-seg 框架副本
-├─ configs/seg-001-fish12-seg.yaml
-├─ src/prepare_fish12_seg.py  # Fish1 数据校验/切分
+├─ configs/seg-002-fish10-seg.yaml
+├─ src/make_fish10_source.py + prepare_fish12_seg.py  # 12→10 类校验/切分
+├─ seg_pan/seg_pan/             # 潘禹恒水下退化增强支线与权重
 ├─ README.md
 ```
 
@@ -30,7 +31,7 @@ training/modules/segmentation/
 - 配置：`modules/segmentation/configs/seg-NNN-*.yaml`，一实验一文件；
 - 结果：`runs/seg/<exp-id>/`（不入库）；
 - 实验记录：`docs/model/EXP-NNN-<短名>.md`，写模块代号 `seg`；
-- 数据版本登记：`docs/datasets/dataset-registry.md` 只追加。
+- 数据版本登记：`docs/datasets/dataset-registry.md` 只追加；当前 10 类切分见新条目。
 
 ## 3. 数据集：Fish1 v1
 
@@ -39,22 +40,25 @@ training/modules/segmentation/
 - 本地原始目录：`D:/deepfish/数据集/Fish1.v1i.yolo26`；
 - 2857 张 640×640，3164 个实例，YOLO26 分割多边形格式；
 - **原始只有 train，没有官方 val/test**；必须用模块脚本切分，不能拿 train 当 val；
-- 数据、权重、run 产物不得提交 Git。
+- 数据、权重、run 产物默认不得提交 Git；用户明确要求入库的 `seg_pan` 权重/模型卡按 `model.card.json` 规范登记为特例。
 
-### 12 类（顺序固定）
+### 10 类（顺序固定）
 
-`caoyu, heiyu, jiyu, lianyu, luofeiyu, luyu, nianyu, qingdaofu, xiahuyu, xunyu, yongyu, ziyu`
-（草鱼 / 黑鱼 / 鲫鱼 / 鲢鱼 / 罗非鱼 / 鲈鱼 / 鲶鱼 / 清道夫 / 虾虎鱼 / 鲟鱼 / 鳙鱼 / 鲻鱼）
+`heiyu, jiyu, lianyu, luofeiyu, luyu, nianyu, qingdaofu, xiahuyu, yongyu, ziyu`
+（黑鱼 / 鲫鱼 / 鲢鱼 / 罗非鱼 / 鲈鱼 / 鲶鱼 / 清道夫 / 虾虎鱼 / 鳙鱼 / 鲻鱼）
 
 类别顺序以 `fish_train/labels.py` 和切分后的 `data.yaml` 为准，禁止按字母序重排。
-0 类 caoyu 只有 3 个实例、9 类 xunyu 只有 18 个；val/test 可能没有这两类覆盖。
+源 12 类中的 caoyu（3 实例）/xunyu（18 实例）已被剔除；不能把它们当 0 分。
 
 ## 4. 数据准备
 
 ```powershell
-python training/modules/segmentation/src/prepare_fish12_seg.py `
+python training/modules/segmentation/src/make_fish10_source.py `
   --source "D:/deepfish/数据集/Fish1.v1i.yolo26" `
-  --out runs/seg/data/fish12-seg --overwrite
+  --out runs/seg/data/fish10-source --overwrite
+python training/modules/segmentation/src/prepare_fish12_seg.py `
+  --source runs/seg/data/fish10-source `
+  --out runs/seg/data/fish10-seg --overwrite
 ```
 
 脚本会：
@@ -69,7 +73,7 @@ python training/modules/segmentation/src/prepare_fish12_seg.py `
 
 ## 5. 配置与训练
 
-基线：`configs/seg-001-fish12-seg.yaml`
+基线：`configs/seg-002-fish10-seg.yaml`
 
 ```powershell
 python training/control/run.py --module seg --action describe
@@ -133,7 +137,7 @@ python training/control/run.py --module seg --action train --override train.devi
 | 直接拿 train 当 val | 跑 prepare 脚本切分；记录 seed/manifest |
 | 类别顺序按字母序猜 | 以 `labels.py` 和 `data.yaml` 为准，顺序不一致直接报错 |
 | 检测权重 `yolo26n.pt` 配 `task: segment` | 用 `yolo26n-seg.pt`；配置会校验 |
-| 只看总体 mAP | 必须按 12 类分别看 box/mask |
+| 只看总体 mAP | 必须按 10 类分别看 box/mask |
 | caoyu/xunyu 指标为 0 就下结论 | 先看 val/test 是否有覆盖；没有就写“无覆盖” |
 | 提交数据集/权重/runs | 数据集只登记；权重和 runs 不入库 |
 | 直接改 det/cls 的框架 | 只改 seg 自己的 `fish_train`；跨模块先开 Issue |
@@ -142,7 +146,7 @@ python training/control/run.py --module seg --action train --override train.devi
 ## 9. 验收清单
 
 - [ ] 分支 `train/seg-*`，Issue/PR 写明主责刘浩洋、协作潘禹恒；
-- [ ] 12 类顺序与 `fish_train/labels.py`、`data.yaml` 完全一致；
+- [ ] 10 类顺序与 `fish_train/labels.py`、`data.yaml` 完全一致；
 - [ ] prepare 脚本 dry-run/正式切分通过，manifest 有统计；
 - [ ] `python training/control/run.py --module seg --action dry-run` 通过；
 - [ ] `test_module_contract.py` 与 seg 单测通过；

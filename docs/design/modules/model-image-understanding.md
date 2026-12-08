@@ -19,10 +19,11 @@ training/
 │  │  ├─ fish_train/          #   本模块自带框架（十类）
 │  │  ├─ configs/
 │  │  └─ src/
-│  ├─ segmentation/           # seg 十二类鱼种实例分割（主责：刘浩洋，协作：潘禹恒）
+│  ├─ segmentation/           # seg 十类鱼种实例分割（主责：刘浩洋，协作：潘禹恒）
 │  │  ├─ api.py
-│  │  ├─ fish_train/          #   本模块自带框架（十二类 + YOLO26-seg）
+│  │  ├─ fish_train/          #   本模块自带框架（十类 + YOLO26-seg）
 │  │  ├─ configs/
+│  │  ├─ seg_pan/             #   潘禹恒水下退化增强支线（权重/报告）
 │  │  └─ src/
 │  └─ underwater/             # underwater 水下数据（主责：潘禹恒）
 │     ├─ api.py
@@ -38,14 +39,14 @@ training/
 |---|---|---|---|---|---|
 | `cls` | 活鱼死鱼二分类 | `modules/classification/` | 姜瀚镇 | `live_fish`/`dead_fish` 两类检测、类别级指标 | [live-dead-classification.md](./live-dead-classification.md) |
 | `det` | 十类鱼种目标检测 | `modules/detection/` | 刘浩洋 | 十类鱼种矩形框检测、类别级 mAP、误检漏检 | [fish-species-detection.md](./fish-species-detection.md) |
-| `seg` | 十二类鱼种实例分割 | `modules/segmentation/` | 刘浩洋 / 潘禹恒 | Fish1 v1 十二类分割、box+mask 指标、mask 输出约定 | [fish-species-segmentation.md](./fish-species-segmentation.md) |
+| `seg` | 十类鱼种实例分割 | `modules/segmentation/` | 刘浩洋 / 潘禹恒 | Fish1 v1 十类分割（源 12 类收敛）、box+mask 指标、mask 输出约定 | [fish-species-segmentation.md](./fish-species-segmentation.md) |
 | `underwater` | 水下数据 | `modules/underwater/` | 潘禹恒 | 清洗、增强算法、数据集版本与 manifest | [underwater-data-processing.md](./underwater-data-processing.md) |
 
 **类别体系解耦**：
 
 - `cls`：`live_fish` / `dead_fish`；
 - `det`：十类鱼种（0-9，见 det `labels.py`）；
-- `seg`：十二类鱼种（0-11，见 seg `labels.py`，Fish1 v1）。
+- `seg`：十类鱼种（0-9，见 seg `labels.py`；Fish1 v1 去掉 caoyu/xunyu）。
 
 三套 `labels.py` 各自维护、互不引用、不要求一致；需要组合使用时由推理服务在结果层组合，不在训练层耦合。
 
@@ -78,7 +79,7 @@ python training/control/run.py --module seg --action describe
 python training/control/run.py --module seg --action dry-run
 python training/control/run.py --module det --action train --config training/modules/detection/configs/exp-002-fish-species-detect.yaml
 python training/control/run.py --module seg --action train --override train.device=0
-python training/control/run.py --module seg --action evaluate --weights runs/seg/seg-001-fish12/weights/best.pt
+python training/control/run.py --module seg --action evaluate --weights training/modules/segmentation/weights/seg-002-fish10/best.pt
 ```
 
 注册表在 `control/run.py` 的 `MODULES`；新增模块只改这张表，不动调度逻辑。
@@ -140,6 +141,6 @@ python training/control/run.py --module seg --action evaluate --weights runs/seg
 
 - [活鱼死鱼二分类（cls）](./live-dead-classification.md)
 - [十类鱼种目标检测（det）](./fish-species-detection.md)
-- [十二类鱼种实例分割（seg）](./fish-species-segmentation.md)
+- [十类鱼种实例分割（seg）](./fish-species-segmentation.md)
 - [水下数据（underwater）](./underwater-data-processing.md)
 - [模型训练策略](./model-training-strategy.md)

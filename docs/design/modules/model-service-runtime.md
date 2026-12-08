@@ -197,11 +197,12 @@ $py = "D:\tools\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python
 
 - **权重来源**：训练侧 `training/control/run.py --module det --action export --weights ...` 导出
   ONNX；本服务只消费 `MODEL_PATH` 指向的 ONNX，不加载 `.pt`（误配时报 `MODEL_LOAD_FAILED` 并提示先导出）。
-- **类别字典**：运行时镜像 `training/modules/detection/fish_train/labels.py` 的 `CLASSES/CLASSES_ZH`；
-  训练侧改类别顺序必须同步 `model_service/labels.py`，否则报告标签错位。两模块不互相 import（独立部署、独立依赖）。
+- **类别字典**：运行时以 `model_service/labels.py` 为准（当前与 `seg-002-fish10` 十类一致）；训练侧改类别顺序必须同步该文件，否则报告标签错位。两模块不互相 import（独立部署、独立依赖）。
 - **模型版本映射**：当前默认部署 seg-002-fish10 一套 ONNX。任务登记 `modelVersion` 会写入报告；
-  若与本地 `MODEL_VERSION` 不同，会追加一条 limitation 说明"版本→权重映射由部署配置决定"，
-  不在运行时做多权重路由（后续可在 `Settings` 增加版本映射表）。
+  若与本地 `MODEL_VERSION` 不同，会追加一条 limitation 说明"版本→权重映射由部署配置决定"。
+- **模型选择（待实现）**：后端扫描 `training/modules/**/weights/*/model.card.json` 生成模型清单，
+  任务创建时选择 modelId（seg/det），展示名称、类型、指标、数据口径和限制；worker 按 modelId → ONNX
+  映射选择权重。当前单模型部署暂不启用多权重路由。
 - **不做的事**：不在运行时训练/微调/评估，不读训练数据，不写 `runs/`，不改训练模块代码。
 
 ## 12. 安全

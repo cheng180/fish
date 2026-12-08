@@ -1,9 +1,9 @@
-"""十二类鱼种实例分割模块（``seg``）的接口实现。
+"""十类鱼种实例分割模块（``seg``）的接口实现。
 
 本文件是该模块**唯一对外入口**：其它模块不 import 这里，只有
 ``training/control/run.py`` 会按模块代号加载并调用下列函数。
 
-任务：**十二类鱼种实例分割**（YOLO26 segmentation，输出框 + 掩码/多边形）。
+任务：**十类鱼种实例分割**（YOLO26 segmentation，输出框 + 掩码/多边形）。
 类别与检测模块（``det``）、活死二分类（``cls``）**完全解耦**，各自维护自己的
 ``labels.py``，互不引用。
 
@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 MODULE = "seg"
-TITLE = "十二类鱼种实例分割"
+TITLE = "十类鱼种实例分割"
 OWNER = "刘浩洋"
 COLLABORATORS = ("潘禹恒",)
 TASK = "segment"
@@ -88,7 +88,7 @@ def load_config(
 
 
 def train(config: Any) -> dict[str, Any]:
-    """训练十二类实例分割模型，返回 run 目录、权重哈希和指标摘要。"""
+    """训练十类实例分割模型，返回 run 目录、权重哈希和指标摘要。"""
     _, _, train_fn, _ = _framework()
     return train_fn(config)
 
