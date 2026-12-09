@@ -61,6 +61,16 @@ var wpml_cookies = {"wp-wpml_current_language":{"value":"en","expires":1,"path":
 <style>.cmplz-hidden {
 display: none !important;
 }</style>
+<style id="fish-brand-icon-style">
+  .fish-brand-logo{height:34px!important;width:auto!important;max-width:170px;display:block;object-fit:contain}
+  .fish-loader-logo{height:54px!important;width:auto!important;max-width:190px;object-fit:contain}
+  .fish-enter-logo{width:92px!important;height:auto!important}
+  .header__logo{filter:drop-shadow(0 2px 12px rgba(0,0,0,.2))}
+  .fish-brand-mark{display:inline-flex!important;align-items:center;gap:10px!important;white-space:nowrap}
+  .fish-brand-word{color:#eafaff;font:600 12px/1 "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+  .hud{display:none!important}
+  @media(max-width:700px){.fish-brand-word{display:none}}
+</style>
 </head>
 <body
 class="home wp-singular page-template-default page page-id-7 wp-embed-responsive wp-theme-bmf webgl-page"
@@ -152,7 +162,7 @@ class="home wp-singular page-template-default page page-id-7 wp-embed-responsive
 <div class="site-loader__content__inner d-flex items-center justify-center flex-column">
 <div class="site-loader__content__logo mb-2">
 <div class="aspect aspect--loader-logo">
-<svg class="aspect__child"><use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#loader-enter-site-logo"></use></svg>
+<svg class="aspect__child fish-enter-logo" viewBox="0 0 220 90"><image href="/assets/fish-vision-icon.svg" width="220" height="90"/></svg>
 </div>
 </div>
 <div class="d-flex items-center justify-center flex-column mb-1 mb-2@sm | js-site-loader-enter-text-container">
@@ -198,9 +208,7 @@ Let's Begin
 </div>
 <div class="page-loader | js-page-loader">
 <div class="page-loader-content t-center | js-page-loader-content">
-<svg class="page-loader__logo" aria-hidden="true">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#bmf-shield"></use>
-</svg>
+<img class="page-loader__logo fish-loader-logo" src="/assets/fish-vision-icon.svg" alt="Fish Vision" />
 <div class="page-loader__text">
 Loading
 <span class="page-loader__dot">.</span>
@@ -209,39 +217,9 @@ Loading
 </div>
 </div>
 </div>		<header class="header d-flex justify-between  js-header" >
-<a href="https://www.bluemarinefoundation.com/the-sea-we-breathe/" class="no-underline z-1">
-<span class="sr">Return to homepage</span>
-<svg class="header__logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 719 251">
-<g class="opacity-0 visibility-hidden | js-logo-text js-reveal-on-load">
-<path class="cls-1" d="M351.49,63.9c0-9.22-5.6-16.85-13.33-19.39,6-2.14,10.93-8.56,10.93-17.38,0-14.7-10.27-22.33-27.33-22.33h-35.06v82.08h37.6c17.07,0,27.2-8.15,27.2-22.99ZM307.09,22.46h12.27c6.27,0,9.6,2.27,9.6,7.35s-3.33,7.49-9.6,7.49h-12.27v-14.84ZM307.09,69.25v-15.91h14.4c6,0,9.33,3.08,9.33,8.02,0,4.68-3.33,7.89-9.33,7.89h-14.4Z"/>
-<path class="cls-1" d="M418.92,68.31h-36.66V4.81h-21.46v82.09h58.12v-18.58Z"/>
-<path class="cls-1" d="M456.92,88.23c21.6,0,35.6-12.3,35.6-34.76V4.81h-21.33v46.65c0,11.63-5.33,17.65-14.26,17.65s-14.4-6.01-14.4-17.65V4.81h-21.33v48.53c0,22.59,14.13,34.89,35.73,34.89h-.01Z"/>
-<path class="cls-1" d="M562.77,68.31h-37.46v-14.17h34.26v-18.05h-34.26v-12.83h37.46V4.81h-58.53v82.09h58.53v-18.58Z"/>
-<path class="cls-1" d="M328.95,139.83l-22.4-33.42h-19.86v82.08h20.93v-47.06l21.07,29.41h.53l20.93-29.41v47.06h21.06v-82.08h-19.73l-22.53,33.42Z"/>
-<path class="cls-1" d="M407.7,106.41l-31.2,82.08h21.2l5.73-15.91h29.73l5.87,15.91h21.73l-31.2-82.08h-21.86ZM409.96,154.94l8.4-23.13,8.4,23.13h-16.8Z"/>
-<path class="cls-1" d="M532.54,134.35c0-17.91-12.14-27.94-29.73-27.94h-36.8v82.08h21.2v-27.14h7.47l17.07,27.14h23.73l-19.2-29.41c10-3.75,16.27-12.3,16.27-24.74h0ZM500.54,144.24h-13.33v-19.78h13.33c7.6,0,11.07,3.88,11.07,9.89s-3.46,9.89-11.07,9.89Z"/>
-<path class="cls-1" d="M563.5,106.41h-21.47v82.08h21.47v-82.08Z"/>
-<path class="cls-1" d="M627.33,151.6l-31.6-45.18h-20v82.08h20.67v-47.99l34.26,47.99h17.33v-82.08h-20.66v45.18Z"/>
-<path class="cls-1" d="M719,124.86v-18.44h-58.53v82.08h58.53v-18.58h-37.46v-14.17h34.26v-18.05h-34.26v-12.83h37.46Z"/>
-<path class="cls-1" d="M286.5,245.74h5.68v-10.56h11.73v-5.01h-11.73v-7.01h12.65v-5.04h-18.33v27.62Z"/>
-<path class="cls-1" d="M327.33,217.7c-7.66,0-13.01,6.03-13.01,14.25s5.32,14.24,13.01,14.24,13.04-6,13.04-14.24-5.39-14.25-13.04-14.25ZM327.33,241.03c-4.34,0-7.18-3.75-7.18-9.12s2.81-9.12,7.18-9.12,7.27,3.75,7.27,9.12-2.93,9.12-7.27,9.12Z"/>
-<path class="cls-1" d="M368.54,234.04c0,4.71-2.03,6.96-5.68,6.96s-5.71-2.25-5.71-6.96v-15.93h-5.74v16.49c0,7.62,4.54,11.58,11.46,11.58s11.43-3.96,11.43-11.58v-16.49h-5.74v15.93h0Z"/>
-<path class="cls-1" d="M404.34,235.58l-12.17-17.45h-5.39v27.62h5.51v-18.39l13.01,18.39h4.54v-27.62h-5.5v17.45Z"/>
-<path class="cls-1" d="M432.31,218.12h-9.72v27.62h9.72c8.35,0,13.58-5.37,13.58-13.79s-5.23-13.83-13.58-13.83ZM432.1,240.64h-3.8v-17.48h3.8c5.23,0,8.1,3.39,8.1,8.76s-2.87,8.73-8.1,8.73Z"/>
-<path class="cls-1" d="M464.22,218.12l-10.55,27.62h5.74l2.42-6.66h10.32l2.48,6.66h5.83l-10.56-27.62h-5.68ZM463.65,234.23l3.35-9.18,3.35,9.18h-6.7Z"/>
-<path class="cls-1" d="M485.72,223.16h8.85v22.58h5.78v-22.58h8.88v-5.04h-23.51v5.04Z"/>
-<path class="cls-1" d="M525.44,218.12h-5.74v27.62h5.74v-27.62Z"/>
-<path class="cls-1" d="M549.76,217.7c-7.66,0-13.01,6.03-13.01,14.25s5.32,14.24,13.01,14.24,13.04-6,13.04-14.24-5.39-14.25-13.04-14.25ZM549.76,241.03c-4.34,0-7.18-3.75-7.18-9.12s2.81-9.12,7.18-9.12,7.27,3.75,7.27,9.12-2.93,9.12-7.27,9.12Z"/>
-<path class="cls-1" d="M591.81,235.58l-12.17-17.45h-5.39v27.62h5.5v-18.39l13.01,18.39h4.55v-27.62h-5.5v17.45Z"/>
-</g>
-<g class="opacity-0 visibility-hidden | js-logo-shield js-reveal-on-load-mobile">
-<path class="cls-1" d="M110.43,251c8.01-14.95,31.46-19.71,53.66-28.55,25.7-10.58,44.7-27.49,57.26-46.79-.3.24-.49.38-.49.38-31.31,21.15-62.42,23.47-77.45,19.49-17.48-4.62-36.28-16.93-51.86-22.55-15.57-5.62-37.32-2.61-53.61,4.14-8.28,3.34-21.72,8.63-29.37,11.6,8.04,15.74,23.26,29.12,51.91,37.83,28.36,8.84,45.63,13.58,49.95,24.46Z"/>
-<path class="cls-1" d="M78.26,74.02c19.97-6.2,39.58-21.15,67.33-20.11,14.33.56,31.09,9.76,40.44,13.42,9.35,3.66,19.46,7.13,32.05,6.36,5.69-.35,10.35-1.03,13.93-1.7C211.09,19.15,154.22-2.51,128.32.23c10.48,6.8,13.57,15.32,13.57,23.48,0,10.87-7.3,21.76-24.56,21.76-25.29,0-36.27-9.79-49.18-9.7,7.69,8.86.33,29.71-38.53,29.71H0v16.62h15.28c31.86,0,45.76-2.73,62.97-8.07h0Z"/>
-<path class="cls-1" d="M208.51,109.49c-13.76,1.61-24.48-2.69-32.14-6.23-9.11-3.83-18.75-11.01-31.47-15.32-12.72-4.31-30.72-9.08-58.91,4.98-9.52,4.75-13.81,6.72-25.4,11.68C40.48,113.04,8.65,113.4.01,113.34v21.81s29.26.5,50.6-9.17c21.76-9.86,34.76-23.92,61.95-23.92,15.87,0,30.52,7.39,41.37,12.98,10.85,5.59,30.06,17.28,44.95,17.28,21.72,0,40.07-19.21,40.97-20.16-.11-5.07-.51-9.96-1.18-14.67-4.28,2.6-16.4,10.38-30.16,11.99Z"/>
-<path class="cls-1" d="M59.5,97.67c19.3-6.81,27.54-12.16,35.03-15.4,7.49-3.24,20.67-10.57,36.51-10.29,14.39.25,26.69,7.39,36.53,12.08,9.84,4.69,26.97,13.42,42.24,12.4,12.59-.84,22.68-5.14,27.33-7.46-.8-3.66-1.74-7.21-2.85-10.63-3.79,1.3-9.1,2.74-14.85,3.09-14.15.62-24.15-1.89-33.61-5.5-8.67-2.98-20.98-9.06-33.08-12.41-12.09-3.36-20.27-3.51-31.13-.99-12.22,2.84-42.5,19.78-64.39,23.89-18.19,3.41-48.48,2.97-57.23,2.97v14.3c8.83.27,40.2.75,59.5-6.06h0Z"/>
-<path class="cls-1" d="M205.32,148.24c-15.92,4.08-30.93.5-41.01-4.73-10.05-4.73-28.65-17.05-42.68-22.38-14.02-5.33-27.4-4.96-39.22-1.73-9.89,2.7-27.98,14.5-40.42,20.49-14.62,7.04-35.08,8.03-41.92,8.15.21,10.63,1.29,21.05,4.43,30.81,5.34-1.65,12.35-3.63,21.79-8.29,14.45-7.14,35.17-26.17,60.45-25.16,22.35.88,37.97,13.36,56.16,21.29,18.2,7.92,47.28,14.76,77.24-4.33,5.87-3.89,10.16-7.79,13.27-11.11,3.09-8.62,5.05-17.37,5.93-25.98-9.8,12.46-25.96,21.11-34.03,22.96h0Z"/>
-</g>
-</svg>
+<a href="/" class="no-underline z-1">
+<span class="sr">Fish Vision home</span>
+<span class="fish-brand-mark"><img class="header__logo fish-brand-logo" src="/assets/fish-vision-icon.svg" alt="Fish Vision" /><span class="fish-brand-word">FISH VISION</span></span>
 </a>
 <div class="d-flex items-center">
 <div class="lang-selector lang-selector--mob mr-1 d-none@md | js-site-loader-lang">
@@ -731,7 +709,7 @@ Dive In
 <div class="modal__title-section d-flex flex-column  items-center items-start@lg">
 <div>
 <h2 class="t-center t-left@lg mb-2 mb-auto@md mt-1 mt-auto@md  | js-modal-title">
-<span class="t-subtitle t-10 t-14@md t-base@md t-500 t-ls-0.12 t-uppercase t-ui-blue b-block">Blue marine foundation is</span>
+<span class="t-subtitle t-10 t-14@md t-base@md t-500 t-ls-0.12 t-uppercase t-ui-blue b-block">Fish Vision is</span>
 <span class="t-title t-600 t-25 t-46@sm t-56@md t-70@xl t-uppercase t-light-blue d-block t-lh-1 ">working to revive ocean life</span>
 </h2>
 </div>
@@ -803,10 +781,10 @@ Dive In
 </div>
 <div class="modal__copy-col user-content user-content--modal w-1/1 w-1/2@lg order-1 order-0@lg t-light-blue | js-modal-user-content" >
 <p><span style="font-weight: 400;">The remote South Atlantic island of St Helena is home to a third of all the endemic species in British territories including 11 species of fish found nowhere else in the world. </span></p>
-<h2><span style="font-weight: 400;">Blue Marine&#8217;s work</span></h2>
-<p><span style="font-weight: 400;">St Helena’s waters were designated an IUCN Category VI marine protected area in 2016, allowing only sustainable use. Blue Marine is working alongside the community to ensure that the area – all 444,916 square kilometres of it – is indeed protected and that the local islanders benefit from their exceptional natural resource. </span></p>
+<h2><span style="font-weight: 400;">Fish Vision&#8217;s work</span></h2>
+<p><span style="font-weight: 400;">St Helena’s waters were designated an IUCN Category VI marine protected area in 2016, allowing only sustainable use. Fish Vision is working alongside the community to ensure that the area – all 444,916 square kilometres of it – is indeed protected and that the local islanders benefit from their exceptional natural resource. </span></p>
 <h2><span style="font-weight: 400;">Fun fact</span></h2>
-<p><span style="font-weight: 400;">Endangered Whale sharks migrate to St Helena every year, and are even seen swimming amid the shallow moorings in Jamestown harbour. Arriving in equal numbers of males and females, anecdotal reports of whale sharks mating in the MPA &#8211; have resulted in St Helena’s waters receiving great interest from the global science community, as this has never been seen anywhere else in the world. Blue Marine is working hard to gather this mating evidence and to understand the breeding habits of these gentle giants to ensure they &#8211; and their aggregation grounds &#8211; receive the protection they require.  </span></p>
+<p><span style="font-weight: 400;">Endangered Whale sharks migrate to St Helena every year, and are even seen swimming amid the shallow moorings in Jamestown harbour. Arriving in equal numbers of males and females, anecdotal reports of whale sharks mating in the MPA &#8211; have resulted in St Helena’s waters receiving great interest from the global science community, as this has never been seen anywhere else in the world. Fish Vision is working hard to gather this mating evidence and to understand the breeding habits of these gentle giants to ensure they &#8211; and their aggregation grounds &#8211; receive the protection they require.  </span></p>
 </div>
 <div class="modal__copy-col w-1/1 w-1/2@lg order-3 order-0@lg" >
 <h4 class="t-subtitle t-500 t-16 t-22@sm t-uppercase t-light-blue mb-1.5 | js-modal-subtitle">Key Statistics</h4>
@@ -957,7 +935,7 @@ Learn more about the St Helena project
 <div class="modal__title-section d-flex flex-column  items-center items-start@lg">
 <div>
 <h2 class="t-center t-left@lg mb-2 mb-auto@md mt-1 mt-auto@md  | js-modal-title">
-<span class="t-subtitle t-10 t-14@md t-base@md t-500 t-ls-0.12 t-uppercase t-ui-blue b-block">Blue marine foundation is</span>
+<span class="t-subtitle t-10 t-14@md t-base@md t-500 t-ls-0.12 t-uppercase t-ui-blue b-block">Fish Vision is</span>
 <span class="t-title t-600 t-25 t-46@sm t-56@md t-70@xl t-uppercase t-light-blue d-block t-lh-1 ">Rethinking the way we fish</span>
 </h2>
 </div>
@@ -1027,8 +1005,8 @@ Learn more about the St Helena project
 <h2>An incredible underwater world</h2>
 <h4>Located on the southeast coast of Scotland, Berwickshire&#8217;s waters are unique. Cold and warm currents converge, enabling a diversity of marine life rarely found elsewhere in the UK, from whales and dolphins to wolffish and kelp forests.</h4>
 <p>Unfortunately, the majority of the Marine Protected Area (MPA) in Berwickshire is open to bottom towed trawling and dredging with reports of unlawful fishing from trawlers being common.</p>
-<h4>The work of Blue Marine</h4>
-<p>Blue Marine is calling on the Scottish Government to protect its rich biodiversity for the benefit of all users.</p>
+<h4>The work of Fish Vision</h4>
+<p>Fish Vision is calling on the Scottish Government to protect its rich biodiversity for the benefit of all users.</p>
 <p><span data-contrast="none">To reshape marine management, we are</span><span data-contrast="none"> focussed on:</span><span data-ccp-props="{&quot;335559739&quot;:0}"> </span></p>
 <ul>
 <li aria-setsize="-1" data-leveltext="" data-font="Symbol" data-listid="1" data-list-defn-props="{&quot;335552541&quot;:1,&quot;335559685&quot;:720,&quot;335559991&quot;:360,&quot;469769226&quot;:&quot;Symbol&quot;,&quot;469769242&quot;:[8226],&quot;469777803&quot;:&quot;left&quot;,&quot;469777804&quot;:&quot;&quot;,&quot;469777815&quot;:&quot;hybridMultilevel&quot;}" data-aria-posinset="1" data-aria-level="1"><span data-contrast="none">Strategic political engagement to secure sustainable fisheries and marine protection.</span><span data-ccp-props="{&quot;335559739&quot;:0}"> </span></li>
@@ -1235,7 +1213,7 @@ Learn about the Berwickshire Marine Reserve
 <div class="modal__title-section d-flex flex-column  items-center items-start@lg">
 <div>
 <h2 class="t-center t-left@lg mb-2 mb-auto@md mt-1 mt-auto@md  | js-modal-title">
-<span class="t-subtitle t-10 t-14@md t-base@md t-500 t-ls-0.12 t-uppercase t-ui-blue b-block">Blue marine foundation is</span>
+<span class="t-subtitle t-10 t-14@md t-base@md t-500 t-ls-0.12 t-uppercase t-ui-blue b-block">Fish Vision is</span>
 <span class="t-title t-600 t-25 t-46@sm t-56@md t-70@xl t-uppercase t-light-blue d-block t-lh-1 ">Protecting the Maldives</span>
 </h2>
 </div>
@@ -1305,7 +1283,7 @@ Learn about the Berwickshire Marine Reserve
 <h2>The Maldives is 99% ocean</h2>
 <p>The future of the Maldives and its people are entirely reliant on the protection of their marine and coastal environment.</p>
 <p>Yet, overfishing, tourism, pollution and coastal development are degrading the country’s reefs, seagrass meadows and mangroves. These habitats are losing their capacity to support the people who depend on them.</p>
-<h2>Blue Marine&#8217;s work</h2>
+<h2>Fish Vision&#8217;s work</h2>
 <p><span data-contrast="none">In collaboration with </span><span data-contrast="none">Maldives Resilient Reefs</span><span data-contrast="none"> (MRR)</span><span data-contrast="none">, we launched the #SeagrassIndustryLeaders Circle in 2025, following the success of our #ProtectMaldivesSeagrass campaign in 2019. </span><span data-contrast="none">Th</span><span data-contrast="none">is project calls on resorts to stop removing the seagrass around their islands to make clear lagoons for their guests. </span><span data-ccp-props="{&quot;335559738&quot;:240,&quot;335559739&quot;:240}"> </span></p>
 <p><span data-contrast="none">So far, 17 resorts have pledged to protect their meadows and champion the importance of seagrass as an asset for the tourism industry. </span><span data-contrast="none">MRR is working with the resorts to monitor progress</span><span data-contrast="none"> and engage with the Tourism and Environment Ministry. </span><span data-ccp-props="{&quot;335559738&quot;:240,&quot;335559739&quot;:240}"> </span></p>
 </div>
