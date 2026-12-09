@@ -3320,5 +3320,41 @@ cookie_flags:'secure;samesite=none',
 })();
 </script>
 
+
+<style id="bmf-auto-transition-style">
+  html.bmf-auto .header,html.bmf-auto .js-header,html.bmf-auto .hud-container,html.bmf-auto .js-hud,
+  html.bmf-auto .audio-btn-container,html.bmf-auto .js-audio-btn,html.bmf-auto .journey-progress-container,
+  html.bmf-auto .js-project-nav,html.bmf-auto .js-custom-cursor-container,html.bmf-auto .js-cursor-controller,
+  html.bmf-auto .js-site-loader,html.bmf-auto .js-page-loader,html.bmf-auto .page-loader,html.bmf-auto .site-loader,
+  html.bmf-auto .site-loader__square-container,html.bmf-auto #fv-mpa-flow{display:none!important;visibility:hidden!important;pointer-events:none!important}
+  html.bmf-auto main,html.bmf-auto [data-router-wrapper]{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+  html.bmf-auto #gl,html.bmf-auto canvas{display:block!important;opacity:1!important;visibility:visible!important}
+  html.bmf-auto body{overflow:hidden!important}
+</style>
+<script id="bmf-auto-transition">
+(function(){
+  var p=new URLSearchParams(location.search);
+  var target=p.get('autoTransition');
+  if(!target) return;
+  document.documentElement.classList.add('bmf-auto');
+  // 自动触发 BMF 原站的 journeyToJourney 转场：只点击页面里本来就有的带 data-transition 的链接。
+  var tries=0;
+  var t=setInterval(function(){
+    var enter=document.querySelector('.js-enter-site');
+    if(enter && tries<30){try{enter.click()}catch(e){}}
+    var links=document.querySelectorAll('a[data-transition]');
+    for(var i=0;i<links.length;i++){
+      var href=links[i].getAttribute('href')||'';
+      if(href.indexOf(target)>=0){
+        clearInterval(t);
+        try{links[i].click()}catch(e){}
+        return;
+      }
+    }
+    if(++tries>120) clearInterval(t);
+  },300);
+})();
+</script>
+
 </body>
 </html><!-- WP Fastest Cache file was created in 0.361 seconds, on 15 December 2025 @ 7:47 pm --><!-- via php -->

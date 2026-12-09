@@ -26,10 +26,15 @@
   .tunnel{position:fixed;inset:0;z-index:60;display:none;background:#01162b}.tunnel.on{display:block}.tunnel canvas{width:100%;height:100%}.tunnel span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 11px "IBM Plex Mono",monospace;letter-spacing:.35em;color:#dff7ff;text-transform:uppercase}
   @media(max-width:700px){.title{top:13vh}.fishlabels{bottom:18vh;gap:30px}.sub{font-size:10px}}
 </style>
+<style id="bmf-gallery-transition-style">
+#bmf-transition{position:fixed;inset:0;z-index:99999;display:none;background:#021a2d;opacity:0;transition:opacity .25s}
+#bmf-transition.on{display:block;opacity:1}
+#bmf-transition iframe{width:100%;height:100%;border:0;display:block}
+</style>
 </head>
 <body>
 <div class="fallback"></div>
-<iframe id="bg" class="bg-frame" src="/the-sea-we-breathe/journeys/blue-carbon-habitats/?bg=1" title="BMF blue carbon background" tabindex="-1"></iframe>
+<iframe id="bg" class="bg-frame" src="/the-sea-we-breathe/journeys/marine-protected-areas/?bg=1&section=1" title="BMF blue carbon background" tabindex="-1"></iframe>
 <div class="veil"></div>
 <canvas id="stage"></canvas>
 <header><div>Fish Vision / Model Gallery / Blue Carbon</div><a href="/the-sea-we-breathe/journeys/">Back to currents</a></header>
@@ -41,7 +46,6 @@
 <div class="fishlabels"><div><b>FISH</b>鲫鱼 · model</div><div><b>KOI</b>锦鲤 · model</div><div><b>MANDARIN</b>鳜鱼 · model</div></div>
 <div class="hint"><b>CLICK THE FISH ×3</b> · enter the system</div>
 <div class="tunnel" id="tunnel"><canvas id="tc"></canvas><span>Entering the system …</span></div>
-<script type="module" src="/fish-swarm.js"></script>
 <script type="module">
 import * as THREE from "/assets/lib/three.module.js";
 import { parseGLB, buildGeometry } from "/assets/gallery-fish.js";
@@ -93,15 +97,22 @@ function size(){tc.width=innerWidth*devicePixelRatio;tc.height=innerHeight*devic
 stage.addEventListener("click",()=>{
   clicks++;
   if(clicks<3){ stage.style.filter=`brightness(${1+clicks*.08})`; return; }
-  // 复用旧前端未改时的三击粒子转场：fish-swarm.js 自己会把点云散开并跳转 /login。
-  window.dispatchEvent(new CustomEvent("fish-swarm", { detail: { url: "/login" } }));
-  setTimeout(function(){ location.href = "/login"; }, 5000);
-  return;
+  // 三次点击后播放 BMF 镜像页原生的 journeyToJourney 海洋转场，再进入登录。
+  var overlay=document.getElementById("bmf-transition");
+  var frame=document.getElementById("bmf-transition-frame");
+  if(overlay && frame){
+    frame.src="/the-sea-we-breathe/journeys/marine-protected-areas/?autoTransition="+encodeURIComponent("blue-carbon-habitats");
+    overlay.classList.add("on");
+    setTimeout(function(){ location.href="/login"; }, 4200);
+    return;
+  }
+  location.href="/login"; return;
   /* 旧的自绘隧道保留作代码参考，不再作为主转场执行。 */
   tunnel.classList.add("on"); const ps=[],start=performance.now();
   for(let i=0;i<220;i++)ps.push({a:Math.random()*6.283,r:Math.random()*Math.max(innerWidth,innerHeight)*.7,s:1+Math.random()*3,c:Math.random()>.55?"#dff7ff":"#69d8ff",z:.4+Math.random()});
   function f(now){const q=Math.min(1,(now-start)/2200);x.fillStyle=`rgba(1,22,43,${.1+q*.14})`;x.fillRect(0,0,innerWidth,innerHeight);x.globalCompositeOperation="lighter";ps.forEach(p=>{p.r+=(110+p.z*170)/60;const xx=innerWidth/2+Math.cos(p.a)*p.r,yy=innerHeight/2+Math.sin(p.a)*p.r*.7;x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-p.r/(Math.max(innerWidth,innerHeight)*.82));x.beginPath();x.arc(xx,yy,p.s*(.6+q),0,6.283);x.fill()});x.globalAlpha=1;x.globalCompositeOperation="source-over";if(q<1)requestAnimationFrame(f);else setTimeout(()=>location.href="/login",120)}requestAnimationFrame(f)
 });
 </script>
+<div id="bmf-transition"><iframe id="bmf-transition-frame" title="BMF ocean transition"></iframe></div>
 </body>
 </html>
