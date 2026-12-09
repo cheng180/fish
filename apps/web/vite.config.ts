@@ -16,17 +16,27 @@ import react from "@vitejs/plugin-react";
 function serve3dHome(): Plugin {
   // 镜像改造：BMF homepage 完整复用，文案/品牌改为 Fish Vision；原 igloo 页面仍保留在 /home.html。
   const homeHtml = resolve(import.meta.dirname, "public/the-sea-we-breathe/index.html");
+  const journeysHtml = resolve(
+    import.meta.dirname,
+    "public/the-sea-we-breathe/journeys/index.html",
+  );
   return {
     name: "fish-serve-3d-home",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? "/").split("?")[0];
-        if (url !== "/" && url !== "/index.html") {
+        const page =
+          url === "/" || url === "/index.html"
+            ? homeHtml
+            : url === "/the-sea-we-breathe/journeys" || url === "/the-sea-we-breathe/journeys/"
+              ? journeysHtml
+              : null;
+        if (!page) {
           next();
           return;
         }
         try {
-          const html = readFileSync(homeHtml, "utf8");
+          const html = readFileSync(page, "utf8");
           res.statusCode = 200;
           res.setHeader("Content-Type", "text/html; charset=utf-8");
           res.setHeader("Cache-Control", "no-store");

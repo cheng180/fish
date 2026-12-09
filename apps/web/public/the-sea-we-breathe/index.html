@@ -1614,14 +1614,31 @@ cookie_flags:'secure;samesite=none',
 });
 </script>		
 
+
+<style id="fish-home-brand">
+  #fish-home-brand{position:fixed;left:clamp(20px,4vw,64px);bottom:clamp(21px,5vh,56px);z-index:30;max-width:360px;pointer-events:none;color:#e5faff;font-family:"Rajdhani","Trebuchet MS",sans-serif;text-shadow:0 2px 18px rgba(0,20,40,.45)}
+  #fish-home-brand .k{font:600 9px/1.7 "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:rgba(229,250,255,.62)}
+  #fish-home-brand h2{margin:10px 0 8px;font:600 clamp(25px,3vw,42px)/.9 "Rajdhani",sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+  #fish-home-brand p{margin:0 0 8px;max-width:330px;font-size:12px;line-height:1.55;color:rgba(229,250,255,.72);letter-spacing:.02em}
+  #fish-home-brand .team{font:500 9px/1.7 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(229,250,255,.52)}
+  @media(max-width:800px){#fish-home-brand{bottom:90px;max-width:280px}#fish-home-brand h2{font-size:25px}#fish-home-brand p{font-size:10px}}
+</style>
+<div id="fish-home-brand" aria-hidden="true">
+  <div class="k">// Fish Vision · Aquaculture Intelligence</div>
+  <h2>See the farm<br>beneath the surface.</h2>
+  <p>Upload farm video or photos, get ten-class instance segmentation, counts, relative size and traceable risk reports.</p>
+  <div class="team">程鹏炜 · 姜瀚镇 · 刘浩洋 · 潘禹恒 / Cheng · Jiang · Liu · Pan</div>
+</div>
 <script>
 (function(){
-  if(!new URLSearchParams(location.search).has('autoplay')) return;
-  var tries=0,t=setInterval(function(){
+  // 首页只保留一个 Dive In：自动完成 BMF 的 Let's Begin，进入海洋场景。
+  var tries=0, t=setInterval(function(){
     var b=document.querySelector('.js-enter-site');
-    if(b){try{b.click()}catch(e){};clearInterval(t)}
-    if(++tries>80)clearInterval(t);
-  },400);
+    if(b){ try{b.click()}catch(e){}; clearInterval(t); }
+    if(++tries>120) clearInterval(t);
+  },300);
+  // 如果用户在自动进入前看到 loader，也不要求第二次点击。
+  setTimeout(function(){ var l=document.querySelector('.js-site-loader'); if(l) l.style.pointerEvents='none'; }, 500);
 })();
 </script>
 

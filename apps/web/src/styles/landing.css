@@ -112,8 +112,10 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  /* 视频出第一帧之前用纯雪原色过渡，不放截图（否则会先闪一张静态图） */
-  background: linear-gradient(180deg, #f6f8fc 0%, #eef3f9 42%, #e4eaf3 100%);
+  /* BMF 视频第一帧之前的深海兜底 */
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(47, 154, 190, 0.5), transparent 55%),
+    linear-gradient(180deg, #0a547e 0%, #063852 48%, #021927 100%);
 }
 
 .scene-bg__frame {
@@ -122,8 +124,10 @@
   height: 100%;
   border: 0;
   pointer-events: none;
-  /* 场景是浅色雪原，轻微降饱和避免和表单抢注意力 */
-  filter: saturate(0.95);
+  object-fit: cover;
+  opacity: 0.92;
+  /* BMF 水下视频偏深，压一点亮度避免抢表单 */
+  filter: saturate(0.9) brightness(0.86);
 }
 
 .scene-bg audio {
@@ -134,8 +138,10 @@
 .scene-bg__veil {
   position: absolute;
   inset: 0;
-  /* 极淡的一层雾，让文字区域更干净，但雪山冰屋依然清楚 */
-  background: linear-gradient(180deg, rgba(246, 248, 252, 0.28) 0%, rgba(238, 243, 249, 0.12) 45%, rgba(228, 234, 243, 0.34) 100%);
+  /* 深色薄雾保证白色认证卡片在海底视频上仍然清晰 */
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(2, 14, 26, 0.02) 18%, rgba(2, 14, 26, 0.42) 100%),
+    linear-gradient(180deg, rgba(2, 15, 28, 0.12) 0%, rgba(2, 15, 28, 0.04) 45%, rgba(2, 15, 28, 0.34) 100%);
   pointer-events: none;
 }
 

@@ -47,3 +47,7 @@ target/
 .vscode/
 # 首页背景视频（本站自己的资源，需要随仓库分发）
 !apps/web/public/scene-bg.mp4
+
+# BMF 镜像改造：潜水背景视频是镜像资源，需要随分支本地对照
+!apps/web/public/assets/videos/bmf/*.mp4
+!apps/web/public/the-sea-we-breathe/**/*.mp4
