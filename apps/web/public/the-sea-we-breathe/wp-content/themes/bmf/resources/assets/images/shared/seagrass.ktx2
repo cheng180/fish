@@ -13,31 +13,31 @@
 <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
 <meta name="msapplication-TileColor" content="#00aba9">
 <meta name="theme-color" content="#083d63">
-<link rel="preload" as="script" href="/bmf/scripts/manifest.js">
-<link rel="preload" as="script" href="/bmf/scripts/vendor.js">
-<link rel="preload" as="script" href="/bmf/scripts/theme.js">
+<link rel="preload" as="script" href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/manifest.js">
+<link rel="preload" as="script" href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/vendor.js">
+<link rel="preload" as="script" href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/theme.js">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="font" href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public//fonts/ttlakes-medium.woff2" crossorigin="">
 <link rel="preload" as="font" href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public//fonts/ttlakes-condensed-medium.woff2" crossorigin="">
 <meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />
 <style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
 <!-- This site is optimized with the Yoast SEO plugin v26.4 - https://yoast.com/wordpress/plugins/seo/ -->
-<title>Blue Carbon Habitats - The Sea We Breathe</title>
-<meta name="description" content="Blue carbon habitats include saltmarsh, seagrass and mangroves and are powerful natural solutions in our fight against climate change." />
-<link rel="canonical" href="https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/" />
+<title>Home - The Sea We Breathe</title>
+<meta name="description" content="The ocean is a powerful natural defense against climate change. Learn how blue carbon, stored in marine habitats and wildlife, helps protect our planet." />
+<link rel="canonical" href="https://www.bluemarinefoundation.com/the-sea-we-breathe/" />
 <meta property="og:locale" content="en_US" />
-<meta property="og:type" content="article" />
-<meta property="og:title" content="Blue Carbon Habitats - The Sea We Breathe" />
-<meta property="og:description" content="Blue carbon habitats include saltmarsh, seagrass and mangroves and are powerful natural solutions in our fight against climate change." />
-<meta property="og:url" content="https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Home - The Sea We Breathe" />
+<meta property="og:description" content="The ocean is a powerful natural defense against climate change. Learn how blue carbon, stored in marine habitats and wildlife, helps protect our planet." />
+<meta property="og:url" content="https://www.bluemarinefoundation.com/the-sea-we-breathe/" />
 <meta property="og:site_name" content="The Sea We Breathe" />
-<meta property="article:modified_time" content="2023-04-19T15:04:48+00:00" />
+<meta property="article:modified_time" content="2025-10-20T08:46:54+00:00" />
 <meta property="og:image" content="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/uploads/2021/10/Facebook-OG-Image.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:type" content="image/jpeg" />
 <meta name="twitter:card" content="summary_large_image" />
-<script type="application/ld+json" class="yoast-schema-graph">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/","url":"https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/","name":"Blue Carbon Habitats - The Sea We Breathe","isPartOf":{"@id":"https://www.bluemarinefoundation.com/the-sea-we-breathe/#website"},"datePublished":"2021-03-05T16:01:48+00:00","dateModified":"2023-04-19T15:04:48+00:00","description":"Blue carbon habitats include saltmarsh, seagrass and mangroves and are powerful natural solutions in our fight against climate change.","breadcrumb":{"@id":"https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/#breadcrumb"},"inLanguage":"en-US","potentialAction":[{"@type":"ReadAction","target":["https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/"]}]},{"@type":"BreadcrumbList","@id":"https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluemarinefoundation.com/the-sea-we-breathe/"},{"@type":"ListItem","position":2,"name":"Journeys","item":"https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/"},{"@type":"ListItem","position":3,"name":"Blue Carbon Habitats"}]},{"@type":"WebSite","@id":"https://www.bluemarinefoundation.com/the-sea-we-breathe/#website","url":"https://www.bluemarinefoundation.com/the-sea-we-breathe/","name":"The Sea We Breathe","description":"","potentialAction":[{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.bluemarinefoundation.com/the-sea-we-breathe/?s={search_term_string}"},"query-input":{"@type":"PropertyValueSpecification","valueRequired":true,"valueName":"search_term_string"}}],"inLanguage":"en-US"}]}</script>
+<script type="application/ld+json" class="yoast-schema-graph">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.bluemarinefoundation.com/the-sea-we-breathe/","url":"https://www.bluemarinefoundation.com/the-sea-we-breathe/","name":"Home - The Sea We Breathe","isPartOf":{"@id":"https://www.bluemarinefoundation.com/the-sea-we-breathe/#website"},"datePublished":"2021-03-05T15:47:55+00:00","dateModified":"2025-10-20T08:46:54+00:00","description":"The ocean is a powerful natural defense against climate change. Learn how blue carbon, stored in marine habitats and wildlife, helps protect our planet.","breadcrumb":{"@id":"https://www.bluemarinefoundation.com/the-sea-we-breathe/#breadcrumb"},"inLanguage":"en-US","potentialAction":[{"@type":"ReadAction","target":["https://www.bluemarinefoundation.com/the-sea-we-breathe/"]}]},{"@type":"BreadcrumbList","@id":"https://www.bluemarinefoundation.com/the-sea-we-breathe/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home"}]},{"@type":"WebSite","@id":"https://www.bluemarinefoundation.com/the-sea-we-breathe/#website","url":"https://www.bluemarinefoundation.com/the-sea-we-breathe/","name":"The Sea We Breathe","description":"","potentialAction":[{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.bluemarinefoundation.com/the-sea-we-breathe/?s={search_term_string}"},"query-input":{"@type":"PropertyValueSpecification","valueRequired":true,"valueName":"search_term_string"}}],"inLanguage":"en-US"}]}</script>
 <!-- / Yoast SEO plugin. -->
 <link rel='dns-prefetch' href='//ajax.googleapis.com' />
 <style id='classic-theme-styles-inline-css'>
@@ -51,7 +51,7 @@
 :root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
 </style>
 <link rel='stylesheet' id='cmplz-general-css' href='https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/plugins/complianz-gdpr-premium/assets/css/cookieblocker.min.css' media='all' />
-<link rel='stylesheet' id='theme-styles-css' href='/bmf/css/style.css' media='all' />
+<link rel='stylesheet' id='theme-styles-css' href='https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public//css/style.css' media='all' />
 <script id="wpml-cookie-js-extra">
 var wpml_cookies = {"wp-wpml_current_language":{"value":"en","expires":1,"path":"\/"}};
 var wpml_cookies = {"wp-wpml_current_language":{"value":"en","expires":1,"path":"\/"}};
@@ -63,8 +63,8 @@ display: none !important;
 }</style>
 </head>
 <body
-class="wp-singular page page-id-9 page-child parent-pageid-12 wp-embed-responsive wp-theme-bmf webgl-page page-template-bch"
-data-bg-audio="bg.underwater,bg.loop"	>
+class="home wp-singular page-template-default page page-id-7 wp-embed-responsive wp-theme-bmf webgl-page"
+>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K5Q4G4W3"  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
@@ -259,25 +259,25 @@ EN
 English
 </li>
 <li>
-<a data-short="ES" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/es/journeys/blue-carbon-habitats/">Español</a>
+<a data-short="ES" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/es/">Español</a>
 </li>
 <li>
-<a data-short="PT" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/pt-pt/journeys/blue-carbon-habitats/">Português</a>
+<a data-short="PT" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/pt-pt/">Português</a>
 </li>
 <li>
-<a data-short="IT" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/it/journeys/blue-carbon-habitats/">Italiano</a>
+<a data-short="IT" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/it/">Italiano</a>
 </li>
 <li>
-<a data-short="TR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/tr/journeys/blue-carbon-habitats/">Türkçe</a>
+<a data-short="TR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/tr/">Türkçe</a>
 </li>
 <li>
-<a data-short="FR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/fr/journeys/blue-carbon-habitats/">Français</a>
+<a data-short="FR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/fr/">Français</a>
 </li>
 <li>
-<a data-short="AR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/ar/journeys/blue-carbon-habitats/">العربية</a>
+<a data-short="AR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/ar/">العربية</a>
 </li>
 <li>
-<a data-short="EL" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/el/journeys/blue-carbon-habitats/">Ελληνικά</a>
+<a data-short="EL" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/el/">Ελληνικά</a>
 </li>
 </ul>
 </div>
@@ -323,7 +323,7 @@ English
 </svg>
 </button>
 <div class="header__share__links">
-<a href="https://www.facebook.com/sharer/sharer.php?u=https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/" target="_blank" class="btn btn--cutout btn--social mr-1 mr-0@md | js-secondary-btn">
+<a href="https://www.facebook.com/sharer/sharer.php?u=https://www.bluemarinefoundation.com/the-sea-we-breathe/" target="_blank" class="btn btn--cutout btn--social mr-1 mr-0@md | js-secondary-btn">
 <span class="btn__text">
 <span class="btn__text-default fill-light-blue | js-btn-text">
 <span class="sr">Share the current page on facebook</span>
@@ -343,7 +343,7 @@ English
 <span class="btn__fill-inner absolute fill bg-ui-blue"></span>
 </span>
 </a>
-<a href="https://twitter.com/intent/tweet?url=https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/" target="_blank" class="btn btn--cutout btn--social  | js-secondary-btn">
+<a href="https://twitter.com/intent/tweet?url=https://www.bluemarinefoundation.com/the-sea-we-breathe/" target="_blank" class="btn btn--cutout btn--social  | js-secondary-btn">
 <span class="btn__text">
 <span class="btn__text-default fill-light-blue | js-btn-text">
 <span class="sr">Share the current page on twitter</span>
@@ -380,25 +380,25 @@ EN
 English
 </li>
 <li>
-<a data-short="ES" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/es/journeys/blue-carbon-habitats/">Español</a>
+<a data-short="ES" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/es/">Español</a>
 </li>
 <li>
-<a data-short="PT" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/pt-pt/journeys/blue-carbon-habitats/">Português</a>
+<a data-short="PT" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/pt-pt/">Português</a>
 </li>
 <li>
-<a data-short="IT" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/it/journeys/blue-carbon-habitats/">Italiano</a>
+<a data-short="IT" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/it/">Italiano</a>
 </li>
 <li>
-<a data-short="TR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/tr/journeys/blue-carbon-habitats/">Türkçe</a>
+<a data-short="TR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/tr/">Türkçe</a>
 </li>
 <li>
-<a data-short="FR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/fr/journeys/blue-carbon-habitats/">Français</a>
+<a data-short="FR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/fr/">Français</a>
 </li>
 <li>
-<a data-short="AR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/ar/journeys/blue-carbon-habitats/">العربية</a>
+<a data-short="AR" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/ar/">العربية</a>
 </li>
 <li>
-<a data-short="EL" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/el/journeys/blue-carbon-habitats/">Ελληνικά</a>
+<a data-short="EL" data-router-disabled href="https://www.bluemarinefoundation.com/the-sea-we-breathe/el/">Ελληνικά</a>
 </li>
 </ul>
 </div>
@@ -409,7 +409,7 @@ English
 <hr class="footer__rule footer__rule--light mb-1.5">
 <div class="t-uppercase t-8 t-center t-white px-2 t-ls-0.2 t-lh-1.6 | js-header-share-intro">Spread the word by sharing this experience with your friends &amp; family.</div>
 <div class="mt-1 d-flex justify-center overflow-hidden | js-header-share-links">
-<a href="https://www.facebook.com/sharer/sharer.php?u=https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/" target="_blank" class="btn btn--cutout btn--social mr-1 mr-0@md | js-secondary-btn">
+<a href="https://www.facebook.com/sharer/sharer.php?u=https://www.bluemarinefoundation.com/the-sea-we-breathe/" target="_blank" class="btn btn--cutout btn--social mr-1 mr-0@md | js-secondary-btn">
 <span class="btn__text">
 <span class="btn__text-default fill-light-blue | js-btn-text">
 <span class="sr">Share the current page on facebook</span>
@@ -429,7 +429,7 @@ English
 <span class="btn__fill-inner absolute fill bg-ui-blue"></span>
 </span>
 </a>
-<a href="https://twitter.com/intent/tweet?url=https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/blue-carbon-habitats/" target="_blank" class="btn btn--cutout btn--social  | js-secondary-btn">
+<a href="https://twitter.com/intent/tweet?url=https://www.bluemarinefoundation.com/the-sea-we-breathe/" target="_blank" class="btn btn--cutout btn--social  | js-secondary-btn">
 <span class="btn__text">
 <span class="btn__text-default fill-light-blue | js-btn-text">
 <span class="sr">Share the current page on twitter</span>
@@ -609,103 +609,41 @@ class="btn btn--audio is-active | js-audio-btn "
 <div data-router-wrapper asscroll-container>
 <main
 class="z-1 opacity-0 visibility-hidden  | js-reveal-on-load"
-data-router-view="journey"
-data-journey="bch"			>
-<div class="journey-progress-container">
-<div class="journey-progress d-none d-block@sm | js-journey-progress">
-<svg class="journey-progress__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 43 445">
-<g id="path">
-<path class="js-journey-progress-path" stroke="#fff" d="M35.6 438.8C43 387 5 339.3 8.3 302.3c4.1-46.2 22.5-49.6 25.5-78.9 3-29.3-24.9-87.9-19.8-122.8 5-34.9 20.6-42.9 15.6-95.8" opacity=".3" fill="none"/>
-</g>
-<circle cx="29.5" cy="3.9" r="3.9" fill="#94e6fb" id="end"/>
-<g id="start" stroke="#94e6fb">
-<circle cx="36.1" cy="438.8" r="2.2" fill="#94e6fb"/>
-<circle cx="36.1" cy="438.8" r="5.5" fill="none"/>
-</g>
-</svg>
-<div class="journey-progress__arrow z-30 | js-journey-progress-arrow">
-<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M10.8743 11.2072C10.6874 11.3783 10.5147 11.3503 10.2955 11.2716C8.96111 10.7247 7.62669 10.1777 6.31898 9.60632C6.09985 9.52767 5.90036 9.5241 5.67066 9.59472C4.28536 10.1179 2.90359 10.5914 1.51829 11.1146C1.28858 11.1852 1.05887 11.2558 0.873497 11.0532C0.714819 10.8262 0.682579 10.5765 0.826651 10.3051C1.17172 9.66367 1.51679 9.02223 1.88502 8.4061C3.29199 5.81589 4.72566 3.20125 6.13263 0.611032C6.18955 0.512416 6.25 0.364047 6.33009 0.290755C6.59708 0.0464472 6.91595 0.126878 7.04088 0.477832C7.36025 1.25571 7.65292 2.05802 7.97229 2.83589C8.99287 5.345 9.98674 7.87854 10.9841 10.3623C11.1589 10.7142 11.1146 10.9874 10.8743 11.2072Z" fill="#94E6FB"/>
-</svg>
-</div>
-</div></div>
-<div class="project-nav-container">
-<div class="project-nav pointer-events-auto justify-between d-flex d-none@sm project-nav--hide | js-project-nav">
-<div class="mr-0.5 mr-2@sm">
-<a href="https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/sustainable-fisheries/" class="project-link no-underline d-flex items-center">
-<svg class="mr-0.5" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle r="9.5" transform="matrix(-1 0 0 1 10 10)" stroke="#94E6FB"/>
-<path d="M8.08153 10.305L7.90475 10.1282L7.91252 10.1204L7.90496 10.1129L8.08174 9.9361L10.4934 7.5244L10.6702 7.34762L10.847 7.5244L11.0674 7.7448L11.2442 7.92158L11.0674 8.09835L9.04511 10.1206L11.0661 12.1416L11.2429 12.3184L11.0661 12.4952L10.8457 12.7156L10.6689 12.8924L10.4921 12.7156L8.08153 10.305Z" fill="#94E6FB" stroke="#94E6FB" stroke-width="0.5"/>
-</svg>
-<span class="t-body t-ui-blue t-uppercase t-10 t-12@sm t-600 t-ls-0.1">Previous</span>
-</a>
-</div>
-<div class="ml-0.5 ml-2@sm">
-<a href="https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/marine-protected-areas/" class="project-link no-underline d-flex items-center">
-<span class="t-body t-ui-blue t-uppercase t-10 t-12@sm t-600 t-ls-0.1">Next</span>
-<svg class="ml-0.5" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle cx="10" cy="10" r="9.5" stroke="#94E6FB"/>
-<path d="M11.9185 10.305L12.0953 10.1282L12.0875 10.1204L12.095 10.1129L11.9183 9.9361L9.50656 7.5244L9.32978 7.34762L9.153 7.5244L8.9326 7.7448L8.75582 7.92158L8.9326 8.09835L10.9549 10.1206L8.93392 12.1416L8.75714 12.3184L8.93392 12.4952L9.15433 12.7156L9.3311 12.8924L9.50788 12.7156L11.9185 10.305Z" fill="#94E6FB" stroke="#94E6FB" stroke-width="0.5"/>
-</svg>
-</a>
-</div>
-</div></div>
-<div class="scroll-prompt-container center-x">
-<div class="scroll-prompt | js-scroll-prompt">
-<svg class="scroll-prompt__svg | js-scroll-prompt-svg" width="55" height="55" viewBox="0 0 55 55" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle class="js-scroll-prompt-dashed-line" opacity="0.5" cx="27.5" cy="27.5" r="26.5" stroke="#E5FAFF" stroke-dasharray="1 3"/>
-<path class="scroll-prompt__arrow | js-scroll-prompt-arrow" d="M34.1,23.5L27.5,17l0,0l0,0l-6.5,6.5l0.8,0.8l5.8-5.8l5.8,5.8L34.1,23.5z" fill="#94E6FB"/>
-<path class="scroll-prompt__arrow | js-scroll-prompt-arrow" d="M34.1,30.5L27.5,24l0,0l0,0l-6.5,6.5l0.8,0.8l5.8-5.8l5.8,5.8L34.1,30.5z" fill="#94E6FB"/>
-<path class="scroll-prompt__arrow | js-scroll-prompt-arrow" d="M34.1,37.5L27.5,31l0,0l0,0l-6.5,6.5l0.8,0.8l5.8-5.8l5.8,5.8L34.1,37.5z" fill="#94E6FB"/>
-</svg>
-<span class="scroll-prompt__text">
-<span class="js-scroll-prompt-text t-8 t-12@md" data-text="Scroll to explore">Scroll to explore</span>
-</span>
-</div>
-</div>
-<div
-class="section opacity-0 visibility-hidden | js-ui js-site-loader-enter-alt"
-data-ui-id="0"     data-narration="bch.bch-n-title"     data-narration-delay="1000"
+data-router-view="home"
 >
-<div class="section__inner">
-<div class="js-site-loader-enter-container">
-<div class="d-flex items-center justify-center flex-column | js-site-loader-enter-text-container">
-<p class="t-subtitle t-10 t-14@sm t-base@md t-uppercase t-ls-0.12 t-lh-1.1 mb-1@sm mb-1.5@md t-ui-blue  d-block overflow-hidden">
-<span class="d-block | js-site-loader-enter-tag" data-no-leave>
-<span class="t-subtitle t-10 t-14@sm t-base@md t-uppercase t-ls-0.12 t-lh-1.1 mb-1 mb-1.5@md t-ui-blue  t-500">A Journey by </span><span class="t-subtitle t-10 t-14@sm t-base@md t-uppercase t-ls-0.12 t-lh-1.1 mb-1 mb-1.5@md t-ui-blue  t-600">Blue Marine Foundation</span>
-</span>
-</p>
-<h1 class="t-title t-uppercase t-36 t-40@xs t-75@sm t-94@md t-124@lg t-center t-ls-0.02 t-lh-0.9 mb-0.5 mb-1@md">
-<span class="d-block overflow-hidden t-overflow-fix"><span class="t-outline t-light-blue d-block | js-site-loader-enter-title">Rainforests</span></span>
-<span class="d-block overflow-hidden t-overflow-fix "><span class="t-600 t-ui-blue d-block | js-site-loader-enter-title">of the sea</span></span>
-</h1>
-<h2 class="relative t-10 t-14@sm t-16@md t-500 t-subtitle t-uppercase t-light-blue t-lh-1.6 t-center t-ls-0.12 mb-1 mb-2@sm">
-<span class="d-block overflow-hidden">
-<span class="d-block opacity-0 visibility-hidden | js-site-loader-enter-tag">
-We use audio to enhance your experience.
-</span>
-</span>
-<span class="d-block overflow-hidden top absolute center-x t-nowrap">
-<span class="d-block | js-site-loader-enter-tag-after">
-Coastal ecosystems teeming with marine life.
-</span>
-</span>
-</h2>
-<div class="justify-center d-flex d-none@sm t-center" style="max-width: 200px;">
-<p class="t-copy t-500 t-12 t-ui-blue mb-1.5 opacity-0 visibility-hidden | js-cookie-notice">
-<!-- This website uses cookies. For full details view our <a href="/terms-conditions/" target="_blank">Terms & Conditions</a> -->
-</p>
+<div class="central-text section section--xsm flex-column | js-ui">
+<div class="d-flex items-center justify-center t-uppercase t-light-blue t-500 mb-2 | js-breathe-text">
+<span>Inhale</span>
+<span class="absolute">Exhale</span>
 </div>
-<button
-data-audio-enter="ui.hover-alt" data-audio-click="ui.click-alt"
-class="btn btn--action  opacity-0 visibility-hidden  | js-enter-site"
+<div class="section__inner relative d-flex justify-center items-center mb-2">
+<div>
+<h1 class="t-title t-uppercase t-22 t-36@sm t-50@md t-500 t-lh-1.1 t-500 mb-0 t-light-blue t-center | js-narration-text" data-audio="general.intro-1">Take a minute to relax and breathe in time with the rolling waves.</h1>
+</div>
+<div class="absolute">
+<p class="t-title t-uppercase t-22 t-36@sm t-50@md t-500 t-lh-1.1 t-500 mb-0 t-light-blue t-center | js-narration-text" data-audio="general.intro-2">The ocean’s health affects every one of us, it impacts all life on earth.</p>
+</div>
+<div class="absolute">
+<p class="t-title t-uppercase t-22 t-36@sm t-50@md t-500 t-lh-1.1 t-500 mb-0 t-light-blue t-center | js-narration-text" data-audio="general.intro-3">It sustains us, producing over half the oxygen we breathe.</p>
+</div>
+<div class="absolute">
+<p class="t-title t-uppercase t-22 t-36@sm t-50@md t-500 t-lh-1.1 t-500 mb-0 t-light-blue t-center | js-narration-text" data-audio="general.intro-4">We must protect our ocean to secure our future.</p>
+</div>
+<div class="absolute">
+<p class="t-title t-uppercase t-22 t-36@sm t-50@md t-500 t-lh-1.1 t-500 mb-0 t-light-blue t-center | js-narration-text" data-audio="general.intro-5">Now take a deep breath as we dive into your journey to a healthy ocean.</p>
+</div>
+</div>
+<a
+href='https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/'
+data-transition='homeToJourneys'     data-audio-enter="ui.hover-alt" data-audio-click="ui.click-alt"
+class="btn btn--action  | js-home-enter-btn"
 >
 <span class="btn__text">
 <span class="btn__text-default | js-btn-text">
-Enter Site
+Dive Deeper
 </span>
 <span class="btn__text-hover | js-btn-text-hover" aria-hidden="true">
-Enter Site
+Dive Deeper
 </span>
 </span>
 <div class="btn__line btn__line--top-left js-btn-corner-top-left"></div>
@@ -716,1627 +654,7 @@ Enter Site
 <div class="btn__corner btn__corner--top-right"></div>
 <div class="btn__corner btn__corner--bottom-right"></div>
 <div class="btn__corner btn__corner--bottom-left"></div>
-</button>
-</div>
-</div>
-</div>
-</div>
-<div class="central-text section section--sm | js-ui"
-data-animation-in="centralTextIn" 		data-ui-id="1"
-data-narration="bch.bch-n-1" >
-<div class="section__inner relative d-flex justify-center items-center">
-<h2 class="js-central-text t-title t-uppercase t-22 t-36@sm t-50@md t-500 t-lh-1.1 t-500 mb-0 t-light-blue t-center">Mangrove forests, tidal marshes and seagrass meadows make up these underwater forests, known as <span class="t-600 t-ui-blue">‘Blue Carbon Habitats’</span>.</h2>
-</div>
-</div>
-<div
-class="section relative w-1/1 | js-ui"
-data-animation-in="textImageIn"
-data-ui-id="2"
->
-<div class="section__inner w-1/1">
-<div class="text-image text-image--image-right d-flex w-1/1">
-<div class="text-image__content w-1/1 w-2/3@sm w-1/2@md d-flex | js-text-container" >
-<div class="mt-0.25 ">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--yellow | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--info | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#info"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>
-</div>
-<div class="pl-1.5">
-<h3 class="t-title t-24 t-40@sm  t-50@md  t-500 t-uppercase t-lh-1.1 t-light-blue mb-1 mb-2@md | js-text-image-title"  data-highlight-start="2" data-highlight-end="3" >
-What is ‘Blue Carbon’?
-</h3>
-<p class="t-body t-400 t-12 t-base@sm t-19@md t-light-blue mb-0 | js-text-image-paragraph">
-Just like forests on land, these coastal wetlands and marine habitats absorb carbon dioxide and trap it in the soil below for thousands of years. This is important because too much <span>CO<span style="vertical-align: sub;" class="t-9">2</span></span> in our atmosphere traps heat and drives climate change. ‘Blue carbon’ is what we call the carbon captured and locked away by these ocean habitats.
-</p>
-<div class="mt-1 mt-1.5@sm mt-2@md">
-<button class="btn btn--cutout btn--modal | js-modal-btn" data-modal='#modal--the-maldives' aria-controls='modal-container' data-audio-enter="ui.hover-alt" data-audio-click="ui.click-alt">
-<span class="d-block overflow-hidden">
-<span class="btn__text | js-btn-text">
-<span class="btn__text-default">
-Project Info
-</span>
-<span class="btn__text-hover | js-btn-text-hover" aria-hidden="true">
-Project Info
-</span>
-</span>
-</span>
-<svg class="btn__icon absolute z-10 | js-btn-icon" width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<rect x="3.5" width="1" height="8" rx="0.5" fill="#94E6FB"/>
-<rect x="8" y="3.5" width="1" height="8" rx="0.5" transform="rotate(90 8 3.5)" fill="#94E6FB"/>
-</svg>
-<span class="btn__border absolute fill | js-btn-border" aria-hidden="true"></span>
-<span class="btn__fill absolute fill | js-btn-fill" aria-hidden="true">
-<span class="btn__fill-inner absolute fill bg-ui-blue | js-btn-fill-inner"></span>
-</span>
-</button>
-</div>
-</div>
-</div>
-<div class="text-image__card w-1/1 w-1/2@md pt-4 pt-0@md d-none d-block@md">
-<div class="relative">
-<div class="cutout-card cutout-card--right  relative | js-card js-card-right">
-<div class="cutout-card__corner-wrapper absolute fill">
-<div class="absolute fill | js-card-corners">
-<div class="absolute fill w-1/1 | js-card-top-corner">
-<svg class="cutout-card__corner cutout-card__corner--top absolute z-30 overflow-visible" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M23.9,3.6L23.9,3.6l-20.2,0l0,19.3v0"
-class="js-card-top-corner-start"/>
-<path
-d="M155,9.6l0-6L3.7,3.6l0,152.4l5.7,0"
-class="js-card-top-corner-mid visibility-hidden"/>
-<path
-d="M155,9.6l-5.7-6L3.7,3.6l0,146.2l5.7,6.2"
-class="js-card-top-corner-end visibility-hidden"/>
-</svg>
-</div>
-<div class="absolute fill w-1/1 | js-card-bottom-corner">
-<svg class="cutout-card__corner cutout-card__corner--bottom absolute bottom right z-30" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M197.9,200.6L197.9,200.6L197.9,200.6l5.8-5.8l0,0l0,0"
-class="js-card-bottom-corner-start"/>
-<path
-d="M147.5,251L147.5,251L147.5,251L251,147.5l0,0l0,0"
-class="js-card-bottom-corner-one visibility-hidden"/>
-<path
-d="M2.9,245v6h144.6L251,147.5l0.3-144.7l-6,0"
-class="js-card-bottom-corner-two visibility-hidden"/>
-<path
-d="M-2.1,239l10.7,12h138.9L251,147.5L251.3,9l-12-11.2"
-class="js-card-bottom-corner-end visibility-hidden"/>
-</svg>
-</div>
-</div>
-</div>
-<div class="cutout-card__inner absolute fill z-20 | js-card-inner">
-<div class="cutout-card__border-wrapper">
-<div class="cutout-card__border cutout-card__border--bottom-left | js-border-bottom-left">
-<div class="absolute fill"></div>
-</div>
-<div class="cutout-card__border cutout-card__border--top-right | js-border-top-right">
-<div class="absolute fill"></div>
-</div>
-</div>
-<div class="cutout-card__img d-block z-10">
-<img src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/bch/UI-3-BCH.jpg" alt="">
-</div>
-</div>
-<div class="flex-column justify-between relative absolute@md d-flex fill z-30 | js-card-content">
-<div class="cutout-card__content " >
-</div>
-</div>
-</div>
-<div class="caption caption--card d-block">
-<div class="caption__inner d-flex items-center">
-<div class="overflow-hidden | js-caption">
-<div class="caption__marker d-flex items-center h-1/1 overflow-hidden | js-caption-inner">
-<div class="glow-marker"></div>
-</div>
-</div>
-<p class="t-9 t-copy mb-0 ml-0.5 t-lh-1 t-light-blue t-600 t-ls-0.2 t-uppercase | js-scramble-text" data-scramble-text="Mangrove Forest"></p>
-</div>
-</div>	
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="section section--sm | js-ui"
-data-animation-in="pinnedContentIn"
-data-ui-id="3"
-data-narration="bch.bch-n-2"      >
-<div class="pinned-content pinned-content--fact pinned-content--large d-flex" >
-<div class="js-pinned-content-marker ">
-<div class="marker marker--large relative | js-large-marker">
-<svg class="marker__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 86" enable-background="new 0 0 86 86">
-<g class="marker__inner marker__inner--yellow | js-marker-inner">
-<path class="js-marker-inner-line" d="M63.9,62.9C59,67.7,52.4,70.8,45,71.1v2C60.8,72.6,73.6,59.8,74.1,44h-1.9C71.8,51.4,68.8,58.1,63.9,62.9z"/>
-<path class="js-marker-inner-line" d="M24.2,62.9C19.4,58.1,16.3,51.4,16,44h-2c0.5,15.8,13.3,28.6,29.1,29.1v-1.9C35.7,70.9,29,67.8,24.2,62.9z"/>
-<path class="js-marker-inner-line" d="M24.2,23.2c4.8-4.8,11.5-7.9,18.9-8.2v-2C27.3,13.5,14.5,26.2,14,42.1h1.9C16.2,34.7,19.2,28,24.2,23.2z"/>
-<path class="js-marker-inner-line" d="M63.9,23.2c4.8,4.8,7.9,11.5,8.2,18.9H74C73.5,26.2,60.8,13.5,45,13v1.9C52.4,15.2,59,18.2,63.9,23.2z"/>
-</g>
-<circle class="marker__inner-dotted | js-inner-dotted" opacity="0.5" cx="44" cy="43" r="34" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g>
-<circle class="marker__outer-full | js-marker-outer-full" cx="43" cy="44" r="40" opacity=".3" fill="none" stroke="#94e6fb" enable-background="new"/>
-</g>
-<path class="marker__outer-half | js-marker-outer-half" d="M44 3c22.1 0 40 17.9 40 40S66.1 83 44 83" fill="none" stroke="#94e6fb" stroke-width="2"/>
-</svg>
-<svg class="marker__icon marker__icon--looking-glass absolute top left fill">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#looking-glass"></use>
-</svg>
-</div>
-</div>
-<div class="pinned-content__body ml-1 ml-2@sm ml-4@md | js-pinned-content-body">
-<p class="pinned-content__subtitle t-uppercase t-ui-blue t-10 t-14@sm t-base@md t-subtitle t-ls-0.12 t-500 t-lh-1 mb-1 t-overflow-split-fix | js-pinned-content-subtitle">
-Mangroves connect the land to our ocean
-</p>
-<h3 class="t-title t-30 t-36@sm t-50@md t-uppercase t-500 t-light-blue t-lh-1 mb-1  t-overflow-split-fix--top t-overflow-split-fix--top--fr | js-pinned-content-title"  data-highlight-start="0" data-highlight-end="1" >
-Mangrove forests prevent coastal erosion, store large quantities of carbon and are a perfect nursery for marine life.
-</h3>
-</div>
-</div>
-</div>
-<div class="video section section--sm h-100vh | js-ui" data-ui-id="4" data-webgl-component="Video" data-webgl-fixed-position  data-full-screen="true">
-<div class="section__inner">
-<div class="narration | js-narration">
-<div class="narration__section relative t-20@sm t-16 t-26@md t-subtitle t-uppercase t-center | js-narration-section" data-sprite="bch.BCH-1" >
-<div class="js-narration-original">Marine life is vital for mitigating climate change. Mangrove forests store more carbon than  rainforests, while creating homes for thousands of marine species.</div>
-<div class="absolute top left w-1/1 t-white" aria-hidden="true">Marine life is vital for mitigating climate change. Mangrove forests store more carbon than  rainforests, while creating homes for thousands of marine species.</div>
-</div>
-<div class="narration__section relative t-20@sm t-16 t-26@md t-subtitle t-uppercase t-center | js-narration-section" data-sprite="bch.BCH-2" >
-<div class="js-narration-original">Coastal salt marshes also sequester vast amounts of carbon. They reduce the impact of floods and storms, help control pollution and support entire food webs, from fish to shorebirds.</div>
-<div class="absolute top left w-1/1 t-white" aria-hidden="true">Coastal salt marshes also sequester vast amounts of carbon. They reduce the impact of floods and storms, help control pollution and support entire food webs, from fish to shorebirds.</div>
-</div>
-<div class="narration__section relative t-20@sm t-16 t-26@md t-subtitle t-uppercase t-center | js-narration-section" data-sprite="bch.BCH-3" >
-<div class="js-narration-original">Seagrass acts as a nursery for some of the world’s largest fisheries and provides food for iconic species like sea turtles.</div>
-<div class="absolute top left w-1/1 t-white" aria-hidden="true">Seagrass acts as a nursery for some of the world’s largest fisheries and provides food for iconic species like sea turtles.</div>
-</div>
-</div>
-</div>
-<div class="w-1/1 t-center absolute bottom mb-4">
-<button
-data-audio-enter="ui.hover-alt" data-audio-click="ui.click-alt"
-class="btn btn--action  | js-skip-section"
->
-<span class="btn__text">
-<span class="btn__text-default | js-btn-text">
-Skip Video
-</span>
-<span class="btn__text-hover | js-btn-text-hover" aria-hidden="true">
-Skip Video
-</span>
-</span>
-<div class="btn__line btn__line--top-left js-btn-corner-top-left"></div>
-<div class="btn__line btn__line--top-right js-btn-corner-top-right"></div>
-<div class="btn__line btn__line--bottom-right js-btn-corner-bottom-right"></div>
-<div class="btn__line btn__line--bottom-left js-btn-corner-bottom-left"></div>
-<div class="btn__corner btn__corner--top-left"></div>
-<div class="btn__corner btn__corner--top-right"></div>
-<div class="btn__corner btn__corner--bottom-right"></div>
-<div class="btn__corner btn__corner--bottom-left"></div>
-</button>
-</div>
-<video
-style="width: 0; height: 0;" class="absolute" loop muted playsinline lazy
-data-src-desktop="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/videos/bch/desktop.mp4"
-data-src-mobile="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/videos/bch/mobile.mp4"
-></video>
-</div>
-<div class="section section--sm | js-ui"
-data-animation-in="pinnedContentIn"
-data-ui-id="5"
-data-narration="bch.bch-n-3"      >
-<div class="pinned-content pinned-content--fact pinned-content--large d-flex" >
-<div class="js-pinned-content-marker ">
-<div class="marker marker--large relative | js-large-marker">
-<svg class="marker__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 86" enable-background="new 0 0 86 86">
-<g class="marker__inner marker__inner--yellow | js-marker-inner">
-<path class="js-marker-inner-line" d="M63.9,62.9C59,67.7,52.4,70.8,45,71.1v2C60.8,72.6,73.6,59.8,74.1,44h-1.9C71.8,51.4,68.8,58.1,63.9,62.9z"/>
-<path class="js-marker-inner-line" d="M24.2,62.9C19.4,58.1,16.3,51.4,16,44h-2c0.5,15.8,13.3,28.6,29.1,29.1v-1.9C35.7,70.9,29,67.8,24.2,62.9z"/>
-<path class="js-marker-inner-line" d="M24.2,23.2c4.8-4.8,11.5-7.9,18.9-8.2v-2C27.3,13.5,14.5,26.2,14,42.1h1.9C16.2,34.7,19.2,28,24.2,23.2z"/>
-<path class="js-marker-inner-line" d="M63.9,23.2c4.8,4.8,7.9,11.5,8.2,18.9H74C73.5,26.2,60.8,13.5,45,13v1.9C52.4,15.2,59,18.2,63.9,23.2z"/>
-</g>
-<circle class="marker__inner-dotted | js-inner-dotted" opacity="0.5" cx="44" cy="43" r="34" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g>
-<circle class="marker__outer-full | js-marker-outer-full" cx="43" cy="44" r="40" opacity=".3" fill="none" stroke="#94e6fb" enable-background="new"/>
-</g>
-<path class="marker__outer-half | js-marker-outer-half" d="M44 3c22.1 0 40 17.9 40 40S66.1 83 44 83" fill="none" stroke="#94e6fb" stroke-width="2"/>
-</svg>
-<svg class="marker__icon marker__icon--looking-glass absolute top left fill">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#looking-glass"></use>
-</svg>
-</div>
-</div>
-<div class="pinned-content__body ml-1 ml-2@sm ml-4@md | js-pinned-content-body">
-<p class="pinned-content__subtitle t-uppercase t-ui-blue t-10 t-14@sm t-base@md t-subtitle t-ls-0.12 t-500 t-lh-1 mb-1 t-overflow-split-fix | js-pinned-content-subtitle">
-Here's a fact for you...
-</p>
-<h3 class="t-title t-30 t-36@sm t-50@md t-uppercase t-500 t-light-blue t-lh-1 mb-1  t-overflow-split-fix--top t-overflow-split-fix--top--fr | js-pinned-content-title"  data-highlight-start="1" data-highlight-end="2" >
-Some seagrass meadows can bury carbon 35x faster than the same area of rainforest.
-</h3>
-</div>
-</div>
-</div>
-<div
-class="section relative w-1/1 | js-ui"
-data-animation-in="textImageIn"
-data-ui-id="6"
-data-narration="bch.bch-n-4"         >
-<div class="section__inner w-1/1">
-<div class="text-image text-image--image-right d-flex w-1/1">
-<div class="text-image__content w-1/1 w-2/3@sm w-1/2@md d-flex | js-text-container" >
-<div class="mt-0.25 ">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--red | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--alert | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#alert"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>
-</div>
-<div class="pl-1.5">
-<h3 class="t-title t-24 t-40@sm  t-50@md  t-500 t-uppercase t-lh-1.1 t-light-blue mb-1 mb-2@md | js-text-image-title"  data-highlight-start="3" data-highlight-end="4" >
-These Ecosystems are under threat.
-</h3>
-<p class="t-body t-400 t-12 t-base@sm t-19@md t-light-blue mb-0 | js-text-image-paragraph">
-Blue carbon habitats are threatened by coastal development, unsustainable fishing, climate change, deforestation and pollution.
-</p>
-<div class="mt-1 mt-1.5@sm mt-2@md">
-</div>
-</div>
-</div>
-<div class="text-image__card w-1/1 w-1/2@md pt-4 pt-0@md d-none d-block@md">
-<div class="relative">
-<div class="cutout-card cutout-card--right  relative | js-card js-card-right">
-<div class="cutout-card__corner-wrapper absolute fill">
-<div class="absolute fill | js-card-corners">
-<div class="absolute fill w-1/1 | js-card-top-corner">
-<svg class="cutout-card__corner cutout-card__corner--top absolute z-30 overflow-visible" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M23.9,3.6L23.9,3.6l-20.2,0l0,19.3v0"
-class="js-card-top-corner-start"/>
-<path
-d="M155,9.6l0-6L3.7,3.6l0,152.4l5.7,0"
-class="js-card-top-corner-mid visibility-hidden"/>
-<path
-d="M155,9.6l-5.7-6L3.7,3.6l0,146.2l5.7,6.2"
-class="js-card-top-corner-end visibility-hidden"/>
-</svg>
-</div>
-<div class="absolute fill w-1/1 | js-card-bottom-corner">
-<svg class="cutout-card__corner cutout-card__corner--bottom absolute bottom right z-30" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M197.9,200.6L197.9,200.6L197.9,200.6l5.8-5.8l0,0l0,0"
-class="js-card-bottom-corner-start"/>
-<path
-d="M147.5,251L147.5,251L147.5,251L251,147.5l0,0l0,0"
-class="js-card-bottom-corner-one visibility-hidden"/>
-<path
-d="M2.9,245v6h144.6L251,147.5l0.3-144.7l-6,0"
-class="js-card-bottom-corner-two visibility-hidden"/>
-<path
-d="M-2.1,239l10.7,12h138.9L251,147.5L251.3,9l-12-11.2"
-class="js-card-bottom-corner-end visibility-hidden"/>
-</svg>
-</div>
-</div>
-</div>
-<div class="cutout-card__inner absolute fill z-20 | js-card-inner">
-<div class="cutout-card__border-wrapper">
-<div class="cutout-card__border cutout-card__border--bottom-left | js-border-bottom-left">
-<div class="absolute fill"></div>
-</div>
-<div class="cutout-card__border cutout-card__border--top-right | js-border-top-right">
-<div class="absolute fill"></div>
-</div>
-</div>
-<div class="cutout-card__img d-block z-10">
-<img src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/bch/UI-7-BCH.jpg" alt="">
-</div>
-</div>
-<div class="flex-column justify-between relative absolute@md d-flex fill z-30 | js-card-content">
-<div class="cutout-card__content " >
-</div>
-</div>
-</div>
-<div class="caption caption--card d-block">
-<div class="caption__inner d-flex items-center">
-<div class="overflow-hidden | js-caption">
-<div class="caption__marker d-flex items-center h-1/1 overflow-hidden | js-caption-inner">
-<div class="glow-marker"></div>
-</div>
-</div>
-<p class="t-9 t-copy mb-0 ml-0.5 t-lh-1 t-light-blue t-600 t-ls-0.2 t-uppercase | js-scramble-text" data-scramble-text="A seagrass meadow that has been destroyed by human activity (left)"></p>
-</div>
-</div>	
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="central-text section section--sm | js-ui"
-data-animation-in="centralTextIn" 	 data-webgl-component="BCHThreat" 	data-ui-id="7"
-data-narration="bch.bch-n-5" >
-<div class="section__inner relative d-flex justify-center items-center">
-<div class="absolute">
-<h2
-class="js-central-text t-title t-uppercase t-22 t-36@sm t-50@md t-500 t-lh-1.1 t-500 mb-0 t-light-blue t-center"
-data-duration="6" 											>Their <span class="t-600 t-ui-blue">destruction releases stored carbon</span> back into the ocean and atmosphere, speeding up climate change.</h2>
-</div>
-<div class="absolute">
-<h2
-class="js-central-text t-title t-uppercase t-22 t-36@sm t-50@md t-500 t-lh-1.1 t-500 mb-0 t-light-blue t-center"
-data-narration="bch.bch-n-6" 					><span class="t-600 t-ui-blue">We must act now</span> or risk losing more of these valuable ecosystems.</h2>
-</div>
-</div>
-<div class="absolute">
-<div class="click-hold js-click-hold" data-id="bch-threat">
-<div class="click-hold__inner js-click-hold-inner">
-<div class="click-hold__bg js-click-hold-bg"></div>
-<div class="click-hold__content js-click-hold-content">
-<svg>
-<circle class="js-click-hold-progress-ring" stroke-width="4px" cx="50%" cy="50%"/>
-</svg>
-<div class="click-hold__text-container js-click-hold-text-a">Click &amp; hold to stop the release of carbon</div>
-<div class="click-hold__text-container js-click-hold-text-b">Let&#039;s make the oceans our priority.</div>
-</div>
-</div>
-</div>		</div> </div>
-<div
-class="section relative w-1/1 | js-ui"
-data-animation-in="textImageIn"
-data-ui-id="8"
->
-<div class="section__inner w-1/1">
-<div class="text-image text-image--image-left text-image--quiz d-flex w-1/1">
-<div class="text-image__content w-1/1 w-1/2@md d-flex | js-text-container" >
-<div class="mt-0.25">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--green | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--question | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#question"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>				</div>
-<div class="pl-1.5">
-<p class="t-uppercase t-ui-blue t-10 t-base@sm t-subtitle t-ls-0.12 t-500 t-lh-1 mb-0.6 pt-0.5 | js-text-image-subtitle">
-See if you can get this one right...
-</p>
-<h3 class="t-title t-20 t-34@sm t-40@md t-500 t-uppercase t-lh-1.1 t-light-blue mb-1.5 | js-text-image-title">
-How long can coastal wetland habitats store carbon for?
-</h3>
-<div class="quiz | js-quiz" data-answer="3">
-<ul class="quiz__list list-unstyled">
-<li class="quiz__list-item pr-1 | js-quiz-answer">
-<button class="quiz-btn w-1/1 | js-quiz-btn" data-audio-enter="ui.click-5" data-audio-click="ui.click-6">
-<span class="pointer-events-none d-flex w-1/1">
-<span class="d-inlne-block flex-no-shrink">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--blue | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--number-01 | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#number-01"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>						</span>
-<span class="d-flex items-center">
-<span class="flex-grow d-block items-center pl-1 t-left  t-uppercase | js-btn-text">
-<span>
-10-20 years
-<svg class="quiz-btn__icon pointer-events-none | js-btn-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#arrow-right"></use>
-</svg>
-</span>
-</span>
-</span>
-</span>
-</button>
-</li>
-<li class="quiz__list-item pr-1 | js-quiz-answer">
-<button class="quiz-btn w-1/1 | js-quiz-btn" data-audio-enter="ui.click-5" data-audio-click="ui.click-6">
-<span class="pointer-events-none d-flex w-1/1">
-<span class="d-inlne-block flex-no-shrink">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--blue | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--number-02 | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#number-02"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>						</span>
-<span class="d-flex items-center">
-<span class="flex-grow d-block items-center pl-1 t-left  t-uppercase | js-btn-text">
-<span>
-10-500 years
-<svg class="quiz-btn__icon pointer-events-none | js-btn-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#arrow-right"></use>
-</svg>
-</span>
-</span>
-</span>
-</span>
-</button>
-</li>
-<li class="quiz__list-item pr-1 | js-quiz-answer">
-<button class="quiz-btn w-1/1 | js-quiz-btn" data-audio-enter="ui.click-5" data-audio-click="ui.click-6">
-<span class="pointer-events-none d-flex w-1/1">
-<span class="d-inlne-block flex-no-shrink">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--blue | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--number-03 | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#number-03"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>						</span>
-<span class="d-flex items-center">
-<span class="flex-grow d-block items-center pl-1 t-left  t-uppercase | js-btn-text">
-<span>
-1000+ years
-<svg class="quiz-btn__icon pointer-events-none | js-btn-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#arrow-right"></use>
-</svg>
-</span>
-</span>
-</span>
-</span>
-</button>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="text-image__card w-1/1 w-1/2@md pt-4 pt-0@md px-4 pl-0@md d-none d-block@md">
-<div class="relative">
-<div class="cutout-card cutout-card--right  relative | js-card js-card-right">
-<div class="cutout-card__corner-wrapper absolute fill">
-<div class="absolute fill | js-card-corners">
-<div class="absolute fill w-1/1 | js-card-top-corner">
-<svg class="cutout-card__corner cutout-card__corner--top absolute z-30 overflow-visible" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M23.9,3.6L23.9,3.6l-20.2,0l0,19.3v0"
-class="js-card-top-corner-start"/>
-<path
-d="M155,9.6l0-6L3.7,3.6l0,152.4l5.7,0"
-class="js-card-top-corner-mid visibility-hidden"/>
-<path
-d="M155,9.6l-5.7-6L3.7,3.6l0,146.2l5.7,6.2"
-class="js-card-top-corner-end visibility-hidden"/>
-</svg>
-</div>
-<div class="absolute fill w-1/1 | js-card-bottom-corner">
-<svg class="cutout-card__corner cutout-card__corner--bottom absolute bottom right z-30" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M197.9,200.6L197.9,200.6L197.9,200.6l5.8-5.8l0,0l0,0"
-class="js-card-bottom-corner-start"/>
-<path
-d="M147.5,251L147.5,251L147.5,251L251,147.5l0,0l0,0"
-class="js-card-bottom-corner-one visibility-hidden"/>
-<path
-d="M2.9,245v6h144.6L251,147.5l0.3-144.7l-6,0"
-class="js-card-bottom-corner-two visibility-hidden"/>
-<path
-d="M-2.1,239l10.7,12h138.9L251,147.5L251.3,9l-12-11.2"
-class="js-card-bottom-corner-end visibility-hidden"/>
-</svg>
-</div>
-</div>
-</div>
-<div class="cutout-card__inner absolute fill z-20 | js-card-inner">
-<div class="cutout-card__border-wrapper">
-<div class="cutout-card__border cutout-card__border--bottom-left | js-border-bottom-left">
-<div class="absolute fill"></div>
-</div>
-<div class="cutout-card__border cutout-card__border--top-right | js-border-top-right">
-<div class="absolute fill"></div>
-</div>
-</div>
-<div class="cutout-card__img d-block z-10">
-<img src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/bch/UI-9-BCH.jpg" alt="">
-</div>
-</div>
-<div class="flex-column justify-between relative absolute@md d-flex fill z-30 | js-card-content">
-<div class="cutout-card__content " >
-</div>
-</div>
-</div>
-<div class="caption caption--card d-block">
-<div class="caption__inner d-flex items-center">
-<div class="overflow-hidden | js-caption">
-<div class="caption__marker d-flex items-center h-1/1 overflow-hidden | js-caption-inner">
-<div class="glow-marker"></div>
-</div>
-</div>
-<p class="t-9 t-copy mb-0 ml-0.5 t-lh-1 t-light-blue t-600 t-ls-0.2 t-uppercase | js-scramble-text" data-scramble-text="A healthy seagrass meadow"></p>
-</div>
-</div>	
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="section section--sm | js-ui"
-data-animation-in="pinnedContentIn"
-data-ui-id="9"
-data-narration="bch.bch-n-7"      >
-<div class="pinned-content pinned-content--fact pinned-content--large d-flex" >
-<div class="js-pinned-content-marker ">
-<div class="marker marker--large relative | js-large-marker">
-<svg class="marker__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 86" enable-background="new 0 0 86 86">
-<g class="marker__inner marker__inner--yellow | js-marker-inner">
-<path class="js-marker-inner-line" d="M63.9,62.9C59,67.7,52.4,70.8,45,71.1v2C60.8,72.6,73.6,59.8,74.1,44h-1.9C71.8,51.4,68.8,58.1,63.9,62.9z"/>
-<path class="js-marker-inner-line" d="M24.2,62.9C19.4,58.1,16.3,51.4,16,44h-2c0.5,15.8,13.3,28.6,29.1,29.1v-1.9C35.7,70.9,29,67.8,24.2,62.9z"/>
-<path class="js-marker-inner-line" d="M24.2,23.2c4.8-4.8,11.5-7.9,18.9-8.2v-2C27.3,13.5,14.5,26.2,14,42.1h1.9C16.2,34.7,19.2,28,24.2,23.2z"/>
-<path class="js-marker-inner-line" d="M63.9,23.2c4.8,4.8,7.9,11.5,8.2,18.9H74C73.5,26.2,60.8,13.5,45,13v1.9C52.4,15.2,59,18.2,63.9,23.2z"/>
-</g>
-<circle class="marker__inner-dotted | js-inner-dotted" opacity="0.5" cx="44" cy="43" r="34" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g>
-<circle class="marker__outer-full | js-marker-outer-full" cx="43" cy="44" r="40" opacity=".3" fill="none" stroke="#94e6fb" enable-background="new"/>
-</g>
-<path class="marker__outer-half | js-marker-outer-half" d="M44 3c22.1 0 40 17.9 40 40S66.1 83 44 83" fill="none" stroke="#94e6fb" stroke-width="2"/>
-</svg>
-<svg class="marker__icon marker__icon--looking-glass absolute top left fill">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#looking-glass"></use>
-</svg>
-</div>
-</div>
-<div class="pinned-content__body ml-1 ml-2@sm ml-4@md | js-pinned-content-body">
-<p class="pinned-content__subtitle t-uppercase t-ui-blue t-10 t-14@sm t-base@md t-subtitle t-ls-0.12 t-500 t-lh-1 mb-1 t-overflow-split-fix | js-pinned-content-subtitle">
-A haven for marine life
-</p>
-<h3 class="t-title t-30 t-36@sm t-50@md t-uppercase t-500 t-light-blue t-lh-1 mb-1  t-overflow-split-fix--top t-overflow-split-fix--top--fr | js-pinned-content-title"  data-highlight-start="0,15" data-highlight-end="1,19" >
-Coral reefs are often found near blue carbon habitats - they support at least a quarter of all marine species on earth.
-</h3>
-</div>
-</div>
-</div>
-<div class="before-after-slider section section--sm h-100vh | js-ui" data-animation-in="beforeAfterSlider" data-webgl-fixed-position data-ui-id="10" data-webgl-component="BeforeAfterSlider"  data-narration="bch.bch-n-8"  data-full-screen="true">
-<div class="section__inner t-center">
-<p class="t-uppercase t-light-blue t-10 t-14@sm t-base@md t-subtitle t-ls-0.12 t-500 t-lh-1 mb-1 t-overflow-split-fix | js-before-after-subtitle">Coral reefs are under threat</p>
-<h3 class="t-title t-30 t-36@sm t-60@md t-uppercase t-500 t-light-blue t-lh-1 mb-3  | js-before-after-title"  >A warming ocean puts coral under stress - as temperatures increase corals become ‘bleached’.</h3>
-<p class="t-body t-400 t-12 t-base@sm t-19@md t-light-blue mb-2  | js-before-after-text" >Microscopic algae (zooxanthellae) give coral its vibrant colours. If the water gets too warm the algae are expelled, creating a ‘bleaching’ effect which can starve and kill the coral. This affects whole ecosystems on which people and wildlife depend.</p>
-<div class="w-1/1 w-1/2@md w-1/3@lg mx-auto">
-<div class="drag-slider js-drag-slider">
-<div class="drag-slider__thumb js-drag-slider-thumb">
-<div class="drag-slider__thumb__bg js-drag-slider-thumb-bg"></div>
-<div class="drag-slider__thumb__content">
-<div class="drag-slider__thumb__icon js-drag-slider-thumb-icon">
-<svg class="drag-slider__thumb__svg" viewBox="0 0 46 14">
-<polygon class="drag-slider__thumb__right js-drag-slider-thumb-right" points="33.7706899 2.17891345 35.1849101 0.764706552 41.6056123 7.18740123 35.2417123 13.5514012 33.8274877 12.1371988 38.778 7.186"></polygon>
-<polygon class="drag-slider__thumb__left js-drag-slider-thumb-left" points="10.3071732 0.750883219 11.7213868 2.16509678 6.77021322 7.11588322 11.7781746 12.123291 10.3639654 13.537509 4.00000544 7.173589 4.00021322 7.17188322 3.94321322 7.11484322"></polygon>
-</svg>
-<div class="drag-slider__thumb__circle js-drag-slider-thumb-circle"></div>
-</div>
-<div class="drag-slider__thumb__end">
-<span class="js-drag-slider-thumb-end">+2°C</span>
-</div>
-</div>
-</div>
-<div class="drag-slider__start js-drag-slider-start ">
-0°C
-</div>
-<div class="drag-slider__end js-drag-slider-end">
-+2°C
-</div>
-</div>
-</div>
-</div>
-<div class="w-1/1 t-center absolute bottom mb-4">
-<button
-data-audio-enter='hover' data-audio-click='click'     data-audio-enter="ui.hover-alt" data-audio-click="ui.click-alt"
-class="btn btn--action  | js-skip-section"
->
-<span class="btn__text">
-<span class="btn__text-default | js-btn-text">
-Skip Section
-</span>
-<span class="btn__text-hover | js-btn-text-hover" aria-hidden="true">
-Skip Section
-</span>
-</span>
-<div class="btn__line btn__line--top-left js-btn-corner-top-left"></div>
-<div class="btn__line btn__line--top-right js-btn-corner-top-right"></div>
-<div class="btn__line btn__line--bottom-right js-btn-corner-bottom-right"></div>
-<div class="btn__line btn__line--bottom-left js-btn-corner-bottom-left"></div>
-<div class="btn__corner btn__corner--top-left"></div>
-<div class="btn__corner btn__corner--top-right"></div>
-<div class="btn__corner btn__corner--bottom-right"></div>
-<div class="btn__corner btn__corner--bottom-left"></div>
-</button>
-</div>
-<img style="width: 0; height: 0;" class="visibility-hidden js-before-image" src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/bch/UI-11-BCH-Unbleached.jpg" alt="">
-<img style="width: 0; height: 0;" class="visibility-hidden js-after-image" src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/bch/UI-11-BCH-Bleached.jpg" alt="">
-</div>
-<div class="section relative flex-column w-1/1 pointer-events-none | js-ui js-end-frame" data-animation-in="endFrameIn" data-ui-id="11"  data-narration="bch.bch-n-9" >
-<div class="section__inner w-1/1">
-<div class="end-frame">
-<div class="end-frame__content mb-1 mb-2@sm mb-4@md d-flex justify-centre flex-column t-centre">
-<div class="mb-1 mb-1.5@md d-flex justify-center">
-<p class="d-inline-block t-center t-subtitle t-10 t-14@sm t-15@md t-uppercase t-ls-0.12 t-lh-0.9 mb-0 t-overflow-split-fix | js-end-frame-subtitle">
-<span class="t-lh-0.9 t-600">Blue Marine Foundation </span>
-<span class="t-lh-0.9 t-500">is working to</span>
-</p>
-</div>
-<div class="mb-0.5 mb-1@sm mb-1.5@md d-flex justify-center">
-<h2 class="t-title t-center t-600 t-36 t-70@sm t-94@md t-ls-0.02 t-lh-1 mb-0 t-uppercase t-overflow-split-fix--top  | js-end-frame-title">
-<span class="t-outline t-light-blue">Protect our  </span>
-<span class="t-ui-blue ">future</span>
-</h2>
-</div>
-<p class="t-copy t-light-blue t-500 t-12 t-base@sm mb-0 px-0 px-4@sm t-center overflow-hidden | js-end-frame-text" >
-In the Maldives, Blue Marine is working to increase the resilience of coral reef ecosystems to climate change. We do this by improving marine protection and promoting sustainable forms of tourism and small scale fishing<br />
-</p>
-</div>
-<div class="end-frame__card-wrapper flex-column flex-row@md items-center w-1/1 d-flex@md px-2 px-3@xs px-6@sm px-0@md">
-<div class="w-1/1 w-2/3@md w-1/2@md pr-1.5@md pointer-events-auto">
-<div class="relative">
-<div class="cutout-card cutout-card--left cutout-card--fade-img  relative | js-card js-card-left">
-<div class="cutout-card__corner-wrapper absolute fill">
-<div class="absolute fill | js-card-corners">
-<div class="absolute fill w-1/1 | js-card-top-corner">
-<svg class="cutout-card__corner cutout-card__corner--top absolute z-30 overflow-visible" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M23.9,3.6L23.9,3.6l-20.2,0l0,19.3v0"
-class="js-card-top-corner-start"/>
-<path
-d="M155,9.6l0-6L3.7,3.6l0,152.4l5.7,0"
-class="js-card-top-corner-mid visibility-hidden"/>
-<path
-d="M155,9.6l-5.7-6L3.7,3.6l0,146.2l5.7,6.2"
-class="js-card-top-corner-end visibility-hidden"/>
-</svg>
-</div>
-<div class="absolute fill w-1/1 | js-card-bottom-corner">
-<svg class="cutout-card__corner cutout-card__corner--bottom absolute bottom right z-30" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M197.9,200.6L197.9,200.6L197.9,200.6l5.8-5.8l0,0l0,0"
-class="js-card-bottom-corner-start"/>
-<path
-d="M147.5,251L147.5,251L147.5,251L251,147.5l0,0l0,0"
-class="js-card-bottom-corner-one visibility-hidden"/>
-<path
-d="M2.9,245v6h144.6L251,147.5l0.3-144.7l-6,0"
-class="js-card-bottom-corner-two visibility-hidden"/>
-<path
-d="M-2.1,239l10.7,12h138.9L251,147.5L251.3,9l-12-11.2"
-class="js-card-bottom-corner-end visibility-hidden"/>
-</svg>
-</div>
-</div>
-</div>
-<div class="cutout-card__inner absolute fill z-20 | js-card-inner">
-<div class="cutout-card__border-wrapper">
-<div class="cutout-card__border cutout-card__border--bottom-left | js-border-bottom-left">
-<div class="absolute fill"></div>
-</div>
-<div class="cutout-card__border cutout-card__border--top-right | js-border-top-right">
-<div class="absolute fill"></div>
-</div>
-</div>
-<div class="cutout-card__img d-block z-10">
-<img width="530" height="350" src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/uploads/2021/08/UI-12-BCH-End-Frame-Spotlight-530x350.jpg" class="attachment-project_spotlight_card size-project_spotlight_card" alt="" aria-hidden="true" decoding="async" />
-</div>
-</div>
-<div class="flex-column justify-between relative absolute@md d-flex fill z-30 | js-card-content">
-<div class="cutout-card__content " >
-<h3 class="t-title t-22 t-30@sm t-32@md t-uppercase t-lh-0.9 t-ls-0.02 t-600 mb-0 mb-1@sm mb-1.5@lg  | js-card-title">
-Project Spotlight
-</h3>
-<p class="d-none d-block@sm mb-0 pr-3 t-left@md t-12 t-14@sm t-base@md t-copy t-center t-500 t-light-blue | js-card-text">
-Take a deeper dive into how Blue Marine is working to protect reefs, blue carbon habitats and the marine life that call them home.
-</p>
-</div>
-<div class="cutout-card__btn d-none d-flex@md">
-<button
-data-modal='#modal--the-maldives' aria-controls='modal-container'
-data-audio-enter="ui.hover-alt" data-audio-click="ui.click-alt"
-class="btn btn--cutout  "
->
-<span class="btn__text">
-<span class="btn__text-default | js-btn-text">
-More Info
-</span>
-<span class="btn__text-hover t-deep-blue | js-btn-text-hover" aria-hidden="true">
-More Info
-</span>
-</span>
-<span class="btn__border absolute fill" aria-hidden="true"></span>
-<span class="btn__fill absolute fill | js-secondary-button-fill" aria-hidden="true">
-<span class="btn__fill-inner absolute fill bg-ui-blue"></span>
-</span>
-</button>
-</div>
-</div>
-</div>
-<button class="d-block d-none@md absolute fill w-1/1 btn" data-modal="#modal--the-maldives" aria-controls="modal-container" style="position: absolute !important;"></button>
-</div>
-</div>
-<div class="w-1/1 w-2/3@md w-1/2@md pl-1.5@md pt-2 pt-0@md pointer-events-auto">
-<div class="relative">
-<div class="cutout-card cutout-card--right cutout-card--fade-img  relative | js-card js-card-right">
-<div class="cutout-card__corner-wrapper absolute fill">
-<div class="absolute fill | js-card-corners">
-<div class="absolute fill w-1/1 | js-card-top-corner">
-<svg class="cutout-card__corner cutout-card__corner--top absolute z-30 overflow-visible" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M23.9,3.6L23.9,3.6l-20.2,0l0,19.3v0"
-class="js-card-top-corner-start"/>
-<path
-d="M155,9.6l0-6L3.7,3.6l0,152.4l5.7,0"
-class="js-card-top-corner-mid visibility-hidden"/>
-<path
-d="M155,9.6l-5.7-6L3.7,3.6l0,146.2l5.7,6.2"
-class="js-card-top-corner-end visibility-hidden"/>
-</svg>
-</div>
-<div class="absolute fill w-1/1 | js-card-bottom-corner">
-<svg class="cutout-card__corner cutout-card__corner--bottom absolute bottom right z-30" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M197.9,200.6L197.9,200.6L197.9,200.6l5.8-5.8l0,0l0,0"
-class="js-card-bottom-corner-start"/>
-<path
-d="M147.5,251L147.5,251L147.5,251L251,147.5l0,0l0,0"
-class="js-card-bottom-corner-one visibility-hidden"/>
-<path
-d="M2.9,245v6h144.6L251,147.5l0.3-144.7l-6,0"
-class="js-card-bottom-corner-two visibility-hidden"/>
-<path
-d="M-2.1,239l10.7,12h138.9L251,147.5L251.3,9l-12-11.2"
-class="js-card-bottom-corner-end visibility-hidden"/>
-</svg>
-</div>
-</div>
-</div>
-<div class="cutout-card__inner absolute fill z-20 | js-card-inner">
-<div class="cutout-card__border-wrapper">
-<div class="cutout-card__border cutout-card__border--bottom-left | js-border-bottom-left">
-<div class="absolute fill"></div>
-</div>
-<div class="cutout-card__border cutout-card__border--top-right | js-border-top-right">
-<div class="absolute fill"></div>
-</div>
-</div>
-<div class="cutout-card__img d-block z-10">
-<img width="530" height="350" src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/uploads/2021/08/UI-12-BCH-End-Frame-What-can-I-do-1-530x350.jpg" class="attachment-project_spotlight_card size-project_spotlight_card" alt="" aria-hidden="true" decoding="async" />
-</div>
-</div>
-<div class="flex-column justify-between relative absolute@md d-flex fill z-30 | js-card-content">
-<div class="cutout-card__content  cutout-card__content--arabic " >
-<h3 class="t-title t-22 t-30@sm t-32@md t-uppercase t-lh-0.9 t-ls-0.02 t-600 mb-0 mb-1@sm mb-1.5@lg  | js-card-title">
-What can I do?
-</h3>
-<div class="d-none d-block@sm">
-<div class="summary-point d-flex items-center mb-0.5 mb-1@lg  | js-summary-point">
-<div class="mr-1 | js-summary-point-icon">
-<div class="icon icon--small relative">
-<svg class="icon__icon absolute fill top left">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#sea-grass"></use>
-</svg>
-</div>	</div>
-<div>
-<p class="mb-0 t-copy t-14 t-light-blue t-500 | js-summary-point-text">Find out what blue carbon habitats are near you</p>
-</div>
-</div>									<div class="summary-point d-flex items-center mb-0.5 mb-1@lg  | js-summary-point">
-<div class="mr-1 | js-summary-point-icon">
-<div class="icon icon--small relative">
-<svg class="icon__icon absolute fill top left">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#write"></use>
-</svg>
-</div>	</div>
-<div>
-<p class="mb-0 t-copy t-14 t-light-blue t-500 | js-summary-point-text">Ask your Government to protect these habitats</p>
-</div>
-</div>									<div class="summary-point d-flex items-center mb-0.5 mb-1@lg  | js-summary-point">
-<div class="mr-1 | js-summary-point-icon">
-<div class="icon icon--small relative">
-<svg class="icon__icon absolute fill top left">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#sea-grass"></use>
-</svg>
-</div>	</div>
-<div>
-<p class="mb-0 t-copy t-14 t-light-blue t-500 | js-summary-point-text">Don’t drop an anchor over seagrass meadows</p>
-</div>
-</div>
-</div>
-</div>
-<div class="cutout-card__btn d-none d-flex@md">
-<a
-href='https://www.bluemarinefoundation.com/the-sea-we-breathe/about/#get-involved_rainforests-of-the-sea'
-data-audio-enter="ui.hover-alt" data-audio-click="ui.click-alt"
-class="btn btn--cutout  "
->
-<span class="btn__text">
-<span class="btn__text-default | js-btn-text">
-Get involved
-</span>
-<span class="btn__text-hover t-deep-blue | js-btn-text-hover" aria-hidden="true">
-Get involved
-</span>
-</span>
-<span class="btn__border absolute fill" aria-hidden="true"></span>
-<span class="btn__fill absolute fill | js-secondary-button-fill" aria-hidden="true">
-<span class="btn__fill-inner absolute fill bg-ui-blue"></span>
-</span>
 </a>
-</div>
-</div>
-</div>
-<a class="cutout-card__link no-underline d-block d-none@md absolute fill w-1/1" href="https://www.bluemarinefoundation.com/the-sea-we-breathe/about/#get-involved_rainforests-of-the-sea" style="position: absolute !important;"></a>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="project-nav pointer-events-auto justify-between d-none d-flex@sm d-none@md mt-2.5">
-<div class="mr-0.5 mr-2@sm">
-<a href="https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/sustainable-fisheries/" class="project-link no-underline d-flex items-center">
-<svg class="mr-0.5" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle r="9.5" transform="matrix(-1 0 0 1 10 10)" stroke="#94E6FB"/>
-<path d="M8.08153 10.305L7.90475 10.1282L7.91252 10.1204L7.90496 10.1129L8.08174 9.9361L10.4934 7.5244L10.6702 7.34762L10.847 7.5244L11.0674 7.7448L11.2442 7.92158L11.0674 8.09835L9.04511 10.1206L11.0661 12.1416L11.2429 12.3184L11.0661 12.4952L10.8457 12.7156L10.6689 12.8924L10.4921 12.7156L8.08153 10.305Z" fill="#94E6FB" stroke="#94E6FB" stroke-width="0.5"/>
-</svg>
-<span class="t-body t-ui-blue t-uppercase t-10 t-12@sm t-600 t-ls-0.1">Previous</span>
-</a>
-</div>
-<div class="ml-0.5 ml-2@sm">
-<a href="https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/marine-protected-areas/" class="project-link no-underline d-flex items-center">
-<span class="t-body t-ui-blue t-uppercase t-10 t-12@sm t-600 t-ls-0.1">Next</span>
-<svg class="ml-0.5" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle cx="10" cy="10" r="9.5" stroke="#94E6FB"/>
-<path d="M11.9185 10.305L12.0953 10.1282L12.0875 10.1204L12.095 10.1129L11.9183 9.9361L9.50656 7.5244L9.32978 7.34762L9.153 7.5244L8.9326 7.7448L8.75582 7.92158L8.9326 8.09835L10.9549 10.1206L8.93392 12.1416L8.75714 12.3184L8.93392 12.4952L9.15433 12.7156L9.3311 12.8924L9.50788 12.7156L11.9185 10.305Z" fill="#94E6FB" stroke="#94E6FB" stroke-width="0.5"/>
-</svg>
-</a>
-</div>
-</div>
-</div>
-<div class="d-none d-block@md user-select-none | js-end-nav-left" data-journey-id="sf">
-<div class="t-center">
-<h2 class="t-24 t-32@sm t-40@md t-500 t-title t-lh-0.9 t-uppercase mb-1 | js-end-nav-journey-title">The Ocean's<br>Web of Life</h2>
-<a
-href='https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/sustainable-fisheries/'
-data-transition='journeyToJourney'     data-audio-enter="ui.hover-alt" data-audio-click="ui.click-alt"
-class="btn btn--cutout  | js-end-nav-journey-btn"
->
-<span class="btn__text">
-<span class="btn__text-default | js-btn-text">
-Dive In
-</span>
-<span class="btn__text-hover t-deep-blue | js-btn-text-hover" aria-hidden="true">
-Dive In
-</span>
-</span>
-<span class="btn__border absolute fill" aria-hidden="true"></span>
-<span class="btn__fill absolute fill | js-secondary-button-fill" aria-hidden="true">
-<span class="btn__fill-inner absolute fill bg-ui-blue"></span>
-</span>
-</a>
-</div>
-</div>
-<div class="d-none d-block@md user-select-none | js-end-nav-right" data-journey-id="mpa">
-<div class="t-center">
-<h2 class="t-24 t-32@sm t-40@md t-500 t-title t-lh-0.9 t-uppercase mb-1 | js-end-nav-journey-title">Protecting the<br>Underwater World</h2>
-<a
-href='https://www.bluemarinefoundation.com/the-sea-we-breathe/journeys/marine-protected-areas/'
-data-transition='journeyToJourney'     data-audio-enter="ui.hover-alt" data-audio-click="ui.click-alt"
-class="btn btn--cutout  | js-end-nav-journey-btn"
->
-<span class="btn__text">
-<span class="btn__text-default | js-btn-text">
-Dive In
-</span>
-<span class="btn__text-hover t-deep-blue | js-btn-text-hover" aria-hidden="true">
-Dive In
-</span>
-</span>
-<span class="btn__border absolute fill" aria-hidden="true"></span>
-<span class="btn__fill absolute fill | js-secondary-button-fill" aria-hidden="true">
-<span class="btn__fill-inner absolute fill bg-ui-blue"></span>
-</span>
-</a>
-</div>
-</div>
-<div
-class="section relative w-1/1 | js-ui-supplementary"
-data-animation-in="textImageIn"
-data-ui-id="0"
-data-supplementary-type="fact" >
-<div class="section__inner w-1/1">
-<div class="text-image text-image--image-left d-flex w-1/1">
-<div class="text-image__content w-1/1 w-2/3@sm w-1/2@md d-flex | js-text-container" >
-<div class="mt-0.25 ">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--yellow | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--info | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#info"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>
-</div>
-<div class="pl-1.5">
-<h3 class="t-title t-24 t-40@sm  t-50@md  t-500 t-uppercase t-lh-1.1 t-light-blue mb-1 mb-2@md | js-text-image-title" >
-Just 100 yards of mangroves can reduce wave height by up to 66%, which helps reduce erosion and flood risk.
-</h3>
-<p class="t-body t-400 t-12 t-base@sm t-19@md t-light-blue mb-0 | js-text-image-paragraph">
-That’s about the size of a football pitch!
-</p>
-<div class="mt-1 mt-1.5@sm mt-2@md">
-</div>
-</div>
-</div>
-<div class="text-image__card w-1/1 w-1/2@md pt-4 pt-0@md d-none d-block@md">
-<div class="relative">
-<div class="cutout-card cutout-card--right  relative | js-card js-card-right">
-<div class="cutout-card__corner-wrapper absolute fill">
-<div class="absolute fill | js-card-corners">
-<div class="absolute fill w-1/1 | js-card-top-corner">
-<svg class="cutout-card__corner cutout-card__corner--top absolute z-30 overflow-visible" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M23.9,3.6L23.9,3.6l-20.2,0l0,19.3v0"
-class="js-card-top-corner-start"/>
-<path
-d="M155,9.6l0-6L3.7,3.6l0,152.4l5.7,0"
-class="js-card-top-corner-mid visibility-hidden"/>
-<path
-d="M155,9.6l-5.7-6L3.7,3.6l0,146.2l5.7,6.2"
-class="js-card-top-corner-end visibility-hidden"/>
-</svg>
-</div>
-<div class="absolute fill w-1/1 | js-card-bottom-corner">
-<svg class="cutout-card__corner cutout-card__corner--bottom absolute bottom right z-30" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M197.9,200.6L197.9,200.6L197.9,200.6l5.8-5.8l0,0l0,0"
-class="js-card-bottom-corner-start"/>
-<path
-d="M147.5,251L147.5,251L147.5,251L251,147.5l0,0l0,0"
-class="js-card-bottom-corner-one visibility-hidden"/>
-<path
-d="M2.9,245v6h144.6L251,147.5l0.3-144.7l-6,0"
-class="js-card-bottom-corner-two visibility-hidden"/>
-<path
-d="M-2.1,239l10.7,12h138.9L251,147.5L251.3,9l-12-11.2"
-class="js-card-bottom-corner-end visibility-hidden"/>
-</svg>
-</div>
-</div>
-</div>
-<div class="cutout-card__inner absolute fill z-20 | js-card-inner">
-<div class="cutout-card__border-wrapper">
-<div class="cutout-card__border cutout-card__border--bottom-left | js-border-bottom-left">
-<div class="absolute fill"></div>
-</div>
-<div class="cutout-card__border cutout-card__border--top-right | js-border-top-right">
-<div class="absolute fill"></div>
-</div>
-</div>
-<div class="cutout-card__img d-block z-10">
-<img src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/bch/UI-sup-0.jpg" alt="">
-</div>
-</div>
-<div class="flex-column justify-between relative absolute@md d-flex fill z-30 | js-card-content">
-<div class="cutout-card__content " >
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div
-class="section relative w-1/1 | js-ui-supplementary"
-data-animation-in="textImageIn"
-data-ui-id="1"
-data-supplementary-type="question" >
-<div class="section__inner w-1/1">
-<div class="text-image text-image--image-left text-image--quiz d-flex w-1/1">
-<div class="text-image__content w-1/1 w-1/2@md d-flex | js-text-container" >
-<div class="mt-0.25">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--green | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--question | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#question"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>				</div>
-<div class="pl-1.5">
-<p class="t-uppercase t-ui-blue t-10 t-base@sm t-subtitle t-ls-0.12 t-500 t-lh-1 mb-0.6 pt-0.5 | js-text-image-subtitle">
-See if you can get this one right...
-</p>
-<h3 class="t-title t-20 t-34@sm t-40@md t-500 t-uppercase t-lh-1.1 t-light-blue mb-1.5 | js-text-image-title">
-Salt marshes are shrinking! What’s causing this?
-</h3>
-<div class="quiz | js-quiz" data-answer="4">
-<ul class="quiz__list list-unstyled">
-<li class="quiz__list-item pr-1 | js-quiz-answer">
-<button class="quiz-btn w-1/1 | js-quiz-btn" data-audio-enter="ui.click-5" data-audio-click="ui.click-6">
-<span class="pointer-events-none d-flex w-1/1">
-<span class="d-inlne-block flex-no-shrink">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--blue | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--number-01 | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#number-01"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>						</span>
-<span class="d-flex items-center">
-<span class="flex-grow d-block items-center pl-1 t-left  t-uppercase | js-btn-text">
-<span>
-Houses and properties being built by the coast
-<svg class="quiz-btn__icon pointer-events-none | js-btn-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#arrow-right"></use>
-</svg>
-</span>
-</span>
-</span>
-</span>
-</button>
-</li>
-<li class="quiz__list-item pr-1 | js-quiz-answer">
-<button class="quiz-btn w-1/1 | js-quiz-btn" data-audio-enter="ui.click-5" data-audio-click="ui.click-6">
-<span class="pointer-events-none d-flex w-1/1">
-<span class="d-inlne-block flex-no-shrink">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--blue | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--number-02 | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#number-02"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>						</span>
-<span class="d-flex items-center">
-<span class="flex-grow d-block items-center pl-1 t-left  t-uppercase | js-btn-text">
-<span>
-Coastal erosion and pollution
-<svg class="quiz-btn__icon pointer-events-none | js-btn-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#arrow-right"></use>
-</svg>
-</span>
-</span>
-</span>
-</span>
-</button>
-</li>
-<li class="quiz__list-item pr-1 | js-quiz-answer">
-<button class="quiz-btn w-1/1 | js-quiz-btn" data-audio-enter="ui.click-5" data-audio-click="ui.click-6">
-<span class="pointer-events-none d-flex w-1/1">
-<span class="d-inlne-block flex-no-shrink">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--blue | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--number-03 | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#number-03"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>						</span>
-<span class="d-flex items-center">
-<span class="flex-grow d-block items-center pl-1 t-left  t-uppercase | js-btn-text">
-<span>
-They are turned into farmland
-<svg class="quiz-btn__icon pointer-events-none | js-btn-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#arrow-right"></use>
-</svg>
-</span>
-</span>
-</span>
-</span>
-</button>
-</li>
-<li class="quiz__list-item pr-1 | js-quiz-answer">
-<button class="quiz-btn w-1/1 | js-quiz-btn" data-audio-enter="ui.click-5" data-audio-click="ui.click-6">
-<span class="pointer-events-none d-flex w-1/1">
-<span class="d-inlne-block flex-no-shrink">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--blue | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--number-04 | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#number-04"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>						</span>
-<span class="d-flex items-center">
-<span class="flex-grow d-block items-center pl-1 t-left  t-uppercase | js-btn-text">
-<span>
-All of the above
-<svg class="quiz-btn__icon pointer-events-none | js-btn-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#arrow-right"></use>
-</svg>
-</span>
-</span>
-</span>
-</span>
-</button>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="text-image__card w-1/1 w-1/2@md pt-4 pt-0@md px-4 pl-0@md d-none d-block@md">
-<div class="relative">
-<div class="cutout-card cutout-card--right  relative | js-card js-card-right">
-<div class="cutout-card__corner-wrapper absolute fill">
-<div class="absolute fill | js-card-corners">
-<div class="absolute fill w-1/1 | js-card-top-corner">
-<svg class="cutout-card__corner cutout-card__corner--top absolute z-30 overflow-visible" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M23.9,3.6L23.9,3.6l-20.2,0l0,19.3v0"
-class="js-card-top-corner-start"/>
-<path
-d="M155,9.6l0-6L3.7,3.6l0,152.4l5.7,0"
-class="js-card-top-corner-mid visibility-hidden"/>
-<path
-d="M155,9.6l-5.7-6L3.7,3.6l0,146.2l5.7,6.2"
-class="js-card-top-corner-end visibility-hidden"/>
-</svg>
-</div>
-<div class="absolute fill w-1/1 | js-card-bottom-corner">
-<svg class="cutout-card__corner cutout-card__corner--bottom absolute bottom right z-30" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M197.9,200.6L197.9,200.6L197.9,200.6l5.8-5.8l0,0l0,0"
-class="js-card-bottom-corner-start"/>
-<path
-d="M147.5,251L147.5,251L147.5,251L251,147.5l0,0l0,0"
-class="js-card-bottom-corner-one visibility-hidden"/>
-<path
-d="M2.9,245v6h144.6L251,147.5l0.3-144.7l-6,0"
-class="js-card-bottom-corner-two visibility-hidden"/>
-<path
-d="M-2.1,239l10.7,12h138.9L251,147.5L251.3,9l-12-11.2"
-class="js-card-bottom-corner-end visibility-hidden"/>
-</svg>
-</div>
-</div>
-</div>
-<div class="cutout-card__inner absolute fill z-20 | js-card-inner">
-<div class="cutout-card__border-wrapper">
-<div class="cutout-card__border cutout-card__border--bottom-left | js-border-bottom-left">
-<div class="absolute fill"></div>
-</div>
-<div class="cutout-card__border cutout-card__border--top-right | js-border-top-right">
-<div class="absolute fill"></div>
-</div>
-</div>
-<div class="cutout-card__img d-block z-10">
-<img src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/bch/UI-sup-1.jpg" alt="">
-</div>
-</div>
-<div class="flex-column justify-between relative absolute@md d-flex fill z-30 | js-card-content">
-<div class="cutout-card__content " >
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div
-class="section relative w-1/1 | js-ui-supplementary"
-data-animation-in="textImageIn"
-data-ui-id="2"
-data-supplementary-type="question" >
-<div class="section__inner w-1/1">
-<div class="text-image text-image--image-left text-image--quiz d-flex w-1/1">
-<div class="text-image__content w-1/1 w-1/2@md d-flex | js-text-container" >
-<div class="mt-0.25">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--green | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--question | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#question"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>				</div>
-<div class="pl-1.5">
-<p class="t-uppercase t-ui-blue t-10 t-base@sm t-subtitle t-ls-0.12 t-500 t-lh-1 mb-0.6 pt-0.5 | js-text-image-subtitle">
-See if you can get this one right...
-</p>
-<h3 class="t-title t-20 t-34@sm t-40@md t-500 t-uppercase t-lh-1.1 t-light-blue mb-1.5 | js-text-image-title">
-Seagrass needs our help. Guess how much we lose?
-</h3>
-<div class="quiz | js-quiz" data-answer="3">
-<ul class="quiz__list list-unstyled">
-<li class="quiz__list-item pr-1 | js-quiz-answer">
-<button class="quiz-btn w-1/1 | js-quiz-btn" data-audio-enter="ui.click-5" data-audio-click="ui.click-6">
-<span class="pointer-events-none d-flex w-1/1">
-<span class="d-inlne-block flex-no-shrink">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--blue | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--number-01 | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#number-01"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>						</span>
-<span class="d-flex items-center">
-<span class="flex-grow d-block items-center pl-1 t-left  t-uppercase | js-btn-text">
-<span>
-The same area as 1 soccer pitch a year
-<svg class="quiz-btn__icon pointer-events-none | js-btn-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#arrow-right"></use>
-</svg>
-</span>
-</span>
-</span>
-</span>
-</button>
-</li>
-<li class="quiz__list-item pr-1 | js-quiz-answer">
-<button class="quiz-btn w-1/1 | js-quiz-btn" data-audio-enter="ui.click-5" data-audio-click="ui.click-6">
-<span class="pointer-events-none d-flex w-1/1">
-<span class="d-inlne-block flex-no-shrink">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--blue | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--number-02 | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#number-02"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>						</span>
-<span class="d-flex items-center">
-<span class="flex-grow d-block items-center pl-1 t-left  t-uppercase | js-btn-text">
-<span>
-None - it’s protected by law
-<svg class="quiz-btn__icon pointer-events-none | js-btn-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#arrow-right"></use>
-</svg>
-</span>
-</span>
-</span>
-</span>
-</button>
-</li>
-<li class="quiz__list-item pr-1 | js-quiz-answer">
-<button class="quiz-btn w-1/1 | js-quiz-btn" data-audio-enter="ui.click-5" data-audio-click="ui.click-6">
-<span class="pointer-events-none d-flex w-1/1">
-<span class="d-inlne-block flex-no-shrink">
-<div class="marker marker--small relative | js-small-marker">
-<svg class="marker__svg absolute fill top left overflow-visible" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 47">
-<circle class="marker__outer js-outer-dotted" opacity="0.5" cx="23.5" cy="23.5" r="22.5" stroke="#E5FAFF" fill="none" stroke-dasharray="1 2"/>
-<g class="marker__inner marker__inner--blue | js-marker-inner">
-<path class="js-marker-inner-line" d="M24.5,39v2c8.9-0.5,15.9-7.6,16.4-16.4h-2C38.5,32.3,32.3,38.5,24.5,39z"/>
-<path class="js-marker-inner-line" d="M8,24.5H6c0.5,8.9,7.6,15.9,16.4,16.4v-2C14.7,38.5,8.5,32.3,8,24.5z"/>
-<path class="js-marker-inner-line" d="M39,22.4h2C40.5,13.6,33.4,6.5,24.5,6v2C32.3,8.5,38.5,14.7,39,22.4z"/>
-<path class="js-marker-inner-line" d="M22.4,8V6C13.6,6.5,6.5,13.6,6,22.4h2C8.5,14.7,14.7,8.5,22.4,8z"/>
-</g>
-<circle class="js-small-marker-fill" fill="none" cx="23.5" cy="23.5" r="17.5"/>
-<svg class="marker__icon marker__icon--number-03 | js-marker-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#number-03"></use>
-</svg>
-<svg class="marker__check absolute fill w-1/1 h-1/1 | js-marker-check" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<path d="M27.4 20.6l-5.7 5.7c-.1.1-.2.1-.3 0l-1.8-1.8" fill="none" stroke="#083d63" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
-</svg>
-<svg class="marker__cross absolute fill w-1/1 h-1/1 | js-marker-cross" version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 47 47" xml:space="preserve">
-<g>
-<path d="M19.9 27.1c-.3-.3-.3-.9 0-1.2l5.9-5.9c.3-.3.9-.3 1.2 0 .3.3.3.9 0 1.2l-5.9 5.9c-.3.3-.8.3-1.2 0z" fill="#083d63"/>
-<path d="M19.9 19.9c.3-.3.9-.3 1.2 0l5.9 5.9c.3.3.3.9 0 1.2-.3.3-.9.3-1.2 0l-5.9-5.9c-.3-.3-.3-.8 0-1.2z" fill="#083d63"/>
-</g>
-</svg>
-</svg>
-</div>						</span>
-<span class="d-flex items-center">
-<span class="flex-grow d-block items-center pl-1 t-left  t-uppercase | js-btn-text">
-<span>
-The same area as 2 soccer pitches every hour
-<svg class="quiz-btn__icon pointer-events-none | js-btn-icon">
-<use xlink:href="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/svgsprite.svg#arrow-right"></use>
-</svg>
-</span>
-</span>
-</span>
-</span>
-</button>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="text-image__card w-1/1 w-1/2@md pt-4 pt-0@md px-4 pl-0@md d-none d-block@md">
-<div class="relative">
-<div class="cutout-card cutout-card--right  relative | js-card js-card-right">
-<div class="cutout-card__corner-wrapper absolute fill">
-<div class="absolute fill | js-card-corners">
-<div class="absolute fill w-1/1 | js-card-top-corner">
-<svg class="cutout-card__corner cutout-card__corner--top absolute z-30 overflow-visible" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M23.9,3.6L23.9,3.6l-20.2,0l0,19.3v0"
-class="js-card-top-corner-start"/>
-<path
-d="M155,9.6l0-6L3.7,3.6l0,152.4l5.7,0"
-class="js-card-top-corner-mid visibility-hidden"/>
-<path
-d="M155,9.6l-5.7-6L3.7,3.6l0,146.2l5.7,6.2"
-class="js-card-top-corner-end visibility-hidden"/>
-</svg>
-</div>
-<div class="absolute fill w-1/1 | js-card-bottom-corner">
-<svg class="cutout-card__corner cutout-card__corner--bottom absolute bottom right z-30" width="255" height="255" viewBox="0 0 255 255" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path
-d="M197.9,200.6L197.9,200.6L197.9,200.6l5.8-5.8l0,0l0,0"
-class="js-card-bottom-corner-start"/>
-<path
-d="M147.5,251L147.5,251L147.5,251L251,147.5l0,0l0,0"
-class="js-card-bottom-corner-one visibility-hidden"/>
-<path
-d="M2.9,245v6h144.6L251,147.5l0.3-144.7l-6,0"
-class="js-card-bottom-corner-two visibility-hidden"/>
-<path
-d="M-2.1,239l10.7,12h138.9L251,147.5L251.3,9l-12-11.2"
-class="js-card-bottom-corner-end visibility-hidden"/>
-</svg>
-</div>
-</div>
-</div>
-<div class="cutout-card__inner absolute fill z-20 | js-card-inner">
-<div class="cutout-card__border-wrapper">
-<div class="cutout-card__border cutout-card__border--bottom-left | js-border-bottom-left">
-<div class="absolute fill"></div>
-</div>
-<div class="cutout-card__border cutout-card__border--top-right | js-border-top-right">
-<div class="absolute fill"></div>
-</div>
-</div>
-<div class="cutout-card__img d-block z-10">
-<img src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public/images/bch/UI-sup-2.jpg" alt="">
-</div>
-</div>
-<div class="flex-column justify-between relative absolute@md d-flex fill z-30 | js-card-content">
-<div class="cutout-card__content " >
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
 </div>
 </main>
 </div>
@@ -3274,15 +1592,15 @@ value="1"/>
 </div>
 <div id="cmplz-manage-consent" data-nosnippet="true"><button class="cmplz-btn cmplz-hidden cmplz-manage-consent manage-consent-1">Manage Cookie consent</button>
 </div><script defer="defer" src="//ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js" id="jquery-js"></script>
-<script defer="defer" src="/bmf/scripts/manifest.js" id="manifest-js"></script>
-<script defer="defer" src="/bmf/scripts/vendor.js" id="vendor-js"></script>
+<script defer="defer" src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/manifest.js" id="manifest-js"></script>
+<script defer="defer" src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/vendor.js" id="vendor-js"></script>
 <script id="theme-js-extra">
 var globalData = {"publicUrl":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/wp-content\/themes\/bmf\/public\/","assetsUrl":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/wp-content\/themes\/bmf\/resources\/assets\/"};
 var i18n = {"quizIncorrect":"INCORRECT","quizCorrect":"CORRECT, WELL DONE","scrollPrompt":"Scroll to explore","hud1":"Indian Ocean","hud2":"Atlantic Ocean","hud3":"North Sea"};
 </script>
-<script defer="defer" src="/bmf/scripts/theme.js" id="theme-js"></script>
+<script defer="defer" src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/theme.js" id="theme-js"></script>
 <script id="cmplz-cookiebanner-js-extra">
-var complianz = {"prefix":"cmplz_","user_banner_id":"1","set_cookies":[],"block_ajax_content":"","banner_version":"36","version":"7.5.6.1","store_consent":"","do_not_track_enabled":"","consenttype":"optin","region":"eu","geoip":"1","dismiss_timeout":"","disable_cookiebanner":"","soft_cookiewall":"","dismiss_on_scroll":"","cookie_expiry":"365","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/wp-json\/complianz\/v1\/","locale":"lang=en&locale=en_US","set_cookies_on_root":"","cookie_domain":"","current_policy_id":"35","cookie_path":"\/","categories":{"statistics":"statistics","marketing":"marketing"},"tcf_active":"","placeholdertext":"Click to accept {category} cookies and enable this content","css_file":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/wp-content\/plugins\/complianz-gdpr-premium\/cookiebanner\/css\/defaults\/banner-{type}.css?v=36","page_links":{"eu":{"cookie-statement":{"title":"Cookie Policy ","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/cookie-policy-eu\/"},"privacy-statement":{"title":"Privacy Statement ","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/privacy-statement-eu\/"}},"uk":{"cookie-statement":{"title":"Cookie Policy ","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/cookie-policy-uk\/"},"privacy-statement":{"title":"Privacy Statement ","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/privacy-statement-uk\/"},"privacy-statement-children":{"title":"","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/journeys\/blue-carbon-habitats\/"}}},"tm_categories":"","forceEnableStats":"","preview":"","clean_cookies":"","aria_label":"Click to accept {category} cookies and enable this content"};
+var complianz = {"prefix":"cmplz_","user_banner_id":"1","set_cookies":[],"block_ajax_content":"","banner_version":"36","version":"7.5.6.1","store_consent":"","do_not_track_enabled":"","consenttype":"optin","region":"","geoip":"1","dismiss_timeout":"","disable_cookiebanner":"","soft_cookiewall":"","dismiss_on_scroll":"","cookie_expiry":"365","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/wp-json\/complianz\/v1\/","locale":"lang=en&locale=en_US","set_cookies_on_root":"","cookie_domain":"","current_policy_id":"35","cookie_path":"\/","categories":{"statistics":"statistics","marketing":"marketing"},"tcf_active":"","placeholdertext":"Click to accept {category} cookies and enable this content","css_file":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/wp-content\/plugins\/complianz-gdpr-premium\/cookiebanner\/css\/defaults\/banner-{type}.css?v=36","page_links":{"eu":{"cookie-statement":{"title":"Cookie Policy ","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/cookie-policy-eu\/"},"privacy-statement":{"title":"Privacy Statement ","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/privacy-statement-eu\/"}},"uk":{"cookie-statement":{"title":"Cookie Policy ","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/cookie-policy-uk\/"},"privacy-statement":{"title":"Privacy Statement ","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/privacy-statement-uk\/"},"privacy-statement-children":{"title":"","url":"https:\/\/www.bluemarinefoundation.com\/the-sea-we-breathe\/"}}},"tm_categories":"","forceEnableStats":"","preview":"","clean_cookies":"","aria_label":"Click to accept {category} cookies and enable this content"};
 </script>
 <script defer defer="defer" src="https://www.bluemarinefoundation.com/the-sea-we-breathe/wp-content/plugins/complianz-gdpr-premium/cookiebanner/js/complianz.min.js" id="cmplz-cookiebanner-js"></script>
 <script type="text/plain" data-service="google-analytics" data-category="statistics" async data-category="statistics"
@@ -3295,35 +1613,5 @@ gtag('config', 'G-VM5QFGH0WT', {
 cookie_flags:'secure;samesite=none',
 });
 </script>		
-
-<script>
-(function(){
-  var params = new URLSearchParams(location.search);
-  if (!params.has('embed')) return;
-  var css = document.createElement('style');
-  css.textContent = [
-    'html.bmf-embed,html.bmf-embed body{background:#062b50!important;overflow:hidden!important;cursor:default!important;}',
-    'html.bmf-embed .site-loader,html.bmf-embed .header,html.bmf-embed .hud,html.bmf-embed .js-custom-cursor-container,html.bmf-embed .js-cursor-controller,html.bmf-embed .js-fixed-background,html.bmf-embed .modal-container,html.bmf-embed .cookie-notice,html.bmf-embed .js-ui,html.bmf-embed main,html.bmf-embed [data-router-wrapper],html.bmf-embed .footer,html.bmf-embed .js-cookie-notice{display:none!important;}',
-    'html.bmf-embed #gl{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:0!important;}',
-    'html.bmf-embed canvas{pointer-events:none!important;}'
-  ].join('\n');
-  document.documentElement.classList.add('bmf-embed');
-  document.head.appendChild(css);
-  // BMF 的 WebGL 页面需要点击“Let\'s Begin”才会进入场景；
-  // 背景模式自动触发一次，并在加载完成后通知父页面。
-  var tries = 0;
-  var timer = setInterval(function(){
-    var btn = document.querySelector('.js-enter-site');
-    if (btn) { try { btn.click(); } catch(e) {} clearInterval(timer); }
-    if (++tries > 80) clearInterval(timer);
-  }, 350);
-  setTimeout(function(){
-    document.querySelectorAll('.site-loader').forEach(function(el){ el.style.display = 'none'; });
-    try { window.parent.postMessage({ type: 'bmf-bg-ready' }, '*'); } catch(e) {}
-  }, 2400);
-  setTimeout(function(){ try { window.parent.postMessage({ type: 'bmf-bg-ready' }, '*'); } catch(e) {} }, 8000);
-})();
-</script>
-
 </body>
-</html><!-- WP Fastest Cache file was created in 1.165 seconds, on 15 December 2025 @ 5:42 pm --><!-- via php -->
+</html><!-- WP Fastest Cache file was created in 0.331 seconds, on 15 December 2025 @ 4:06 pm --><!-- via php -->

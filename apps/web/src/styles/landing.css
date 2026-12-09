@@ -112,48 +112,18 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  /* 临时分支：登录/上传页改用 Blue Marine 镜像背景；WebGL 未就绪时用海面渐变兜底。 */
-  background:
-    radial-gradient(ellipse at 50% 38%, rgba(49, 160, 196, 0.55), transparent 54%),
-    linear-gradient(180deg, #0a5b86 0%, #073b5d 42%, #031d33 100%);
-}
-.scene-bg::before {
-  content: "";
-  position: absolute;
-  inset: 36% -18% -20%;
-  background: repeating-radial-gradient(ellipse at 50% 0, rgba(180, 240, 255, 0.16) 0 1px, transparent 2px 20px);
-  transform: rotate(-2deg) scaleY(0.55);
-  opacity: 0.55;
-  animation: ocean-roll 14s linear infinite;
-  pointer-events: none;
-}
-.scene-bg::after {
-  content: "";
-  position: absolute;
-  inset: 46% -18% -20%;
-  background: repeating-radial-gradient(ellipse at 50% 0, rgba(180, 240, 255, 0.1) 0 1px, transparent 2px 26px);
-  transform: rotate(-2deg) scaleY(0.5);
-  opacity: 0.35;
-  animation: ocean-roll 22s linear infinite reverse;
-  pointer-events: none;
-}
-@keyframes ocean-roll {
-  from { transform: translateX(-3%) rotate(-2deg) scaleY(0.55); }
-  to { transform: translateX(3%) rotate(-2deg) scaleY(0.55); }
+  /* 视频出第一帧之前用纯雪原色过渡，不放截图（否则会先闪一张静态图） */
+  background: linear-gradient(180deg, #f6f8fc 0%, #eef3f9 42%, #e4eaf3 100%);
 }
 
 .scene-bg__frame {
   display: block;
-  position: relative;
-  z-index: 1;
   width: 100%;
   height: 100%;
   border: 0;
   pointer-events: none;
-  /* BMF 深色海面：用 screen 混在兜底渐变上，避免资源未就绪时整块黑屏 */
-  opacity: 0.9;
-  mix-blend-mode: screen;
-  filter: saturate(0.9) brightness(0.95);
+  /* 场景是浅色雪原，轻微降饱和避免和表单抢注意力 */
+  filter: saturate(0.95);
 }
 
 .scene-bg audio {
@@ -164,11 +134,8 @@
 .scene-bg__veil {
   position: absolute;
   inset: 0;
-  /* 深色薄雾，保证认证卡片在海底背景上仍然清晰 */
-  z-index: 2;
-  background:
-    radial-gradient(ellipse at 50% 44%, rgba(2, 15, 28, 0.02) 18%, rgba(2, 15, 28, 0.3) 100%),
-    linear-gradient(180deg, rgba(2, 16, 30, 0.14) 0%, rgba(2, 16, 30, 0.05) 45%, rgba(2, 16, 30, 0.34) 100%);
+  /* 极淡的一层雾，让文字区域更干净，但雪山冰屋依然清楚 */
+  background: linear-gradient(180deg, rgba(246, 248, 252, 0.28) 0%, rgba(238, 243, 249, 0.12) 45%, rgba(228, 234, 243, 0.34) 100%);
   pointer-events: none;
 }
 
