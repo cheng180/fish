@@ -14,7 +14,8 @@ import react from "@vitejs/plugin-react";
  * /login、/register、/tasks 等仍然走 React 的 SPA。
  */
 function serve3dHome(): Plugin {
-  const homeHtml = resolve(import.meta.dirname, "public/home.html");
+  // 临时分支：首页切到 Blue Marine 镜像海洋原型；原 igloo 场景仍由 /home.html 提供。
+  const homeHtml = resolve(import.meta.dirname, "public/sea-home.html");
   return {
     name: "fish-serve-3d-home",
     configureServer(server) {

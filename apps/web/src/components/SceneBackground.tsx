@@ -13,6 +13,25 @@ import { useCallback, useEffect, useRef } from "react";
 const MUSIC_SRC = "/assets/audio/music-highq.ogg";
 const MUSIC_VOLUME = 0.18;
 
+/**
+ * 临时分支：登录/注册/上传页背景改用 Blue Marine 镜像的三个 dive-in 场景。
+ * 这三个页面本身是独立 HTML（public/bmf/journeys/*.html），通过 embed=1 隐藏站点 UI，
+ * 仅保留 WebGL 背景；父页面仍是同一 origin，可以接收 bmf-bg-ready 消息。
+ */
+const BMF_BACKGROUNDS: Record<string, string> = {
+  "/login": "/bmf/journeys/marine-protected-areas.html?embed=1",
+  "/register": "/bmf/journeys/blue-carbon-habitats.html?embed=1",
+  "/upload": "/bmf/journeys/sustainable-fisheries.html?embed=1",
+};
+
+function backgroundSrcForPath(pathname: string): string {
+  if (BMF_BACKGROUNDS[pathname]) return BMF_BACKGROUNDS[pathname];
+  if (pathname.startsWith("/upload")) return BMF_BACKGROUNDS["/upload"];
+  if (pathname.startsWith("/register")) return BMF_BACKGROUNDS["/register"];
+  if (pathname.startsWith("/login")) return BMF_BACKGROUNDS["/login"];
+  return "/bmf/journeys/sustainable-fisheries.html?embed=1";
+}
+
 /** 3D 背景就绪后挂在 <html> 上的类名，CSS 用它驱动卡片入场/浮动。 */
 const SCENE_READY_CLASS = "scene-bg-ready";
 /** 暴露给其他模块的“背景已就绪”事件名（与类名保持一致，便于排查）。 */
@@ -21,7 +40,7 @@ const SCENE_READY_EVENT = "scene-bg-ready";
  * 兜底超时：3D 资源慢或 iframe 加载失败时，卡片不能一直藏着。
  * 需求上限是 10s，这里取 7.5s 提前兜底，给入场动画留出时间。
  */
-const SCENE_READY_FALLBACK_MS = 20000;
+const SCENE_READY_FALLBACK_MS = 8000;
 
 type SceneReadyReason = "iframe-load" | "fallback-timeout";
 
@@ -50,7 +69,9 @@ export function SceneBackground() {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       const data = event.data as { type?: string } | null;
-      if (data && data.type === "fish-bg-ready") settleSceneReady("iframe-load");
+      if (data && (data.type === "fish-bg-ready" || data.type === "bmf-bg-ready")) {
+        settleSceneReady("iframe-load");
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -129,7 +150,7 @@ export function SceneBackground() {
         ref={frameRef}
         className="scene-bg__frame"
         title="Fish Vision 3D 雪山背景"
-        src="/home.html?bg=1&debug=1"
+        src={backgroundSrcForPath(window.location.pathname)}
         allow="autoplay"
         tabIndex={-1}
       />

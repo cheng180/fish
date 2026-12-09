@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fish Vision · The Sea We Breathe</title>
+<style>
+  :root{--deep:#041d35;--sea:#0a4a73;--ice:#dff7ff;--ice-dim:#a8d9ee;--line:rgba(223,247,255,.3);--ink:#eafaff}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font-family:"Rajdhani","Trebuchet MS","Segoe UI",sans-serif}
+  #ocean-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;pointer-events:none;filter:saturate(.95) brightness(.82);opacity:.9;mix-blend-mode:screen}
+  .ocean-fallback{position:fixed;inset:0;z-index:0;background:
+    radial-gradient(ellipse at 50% 72%,rgba(31,145,188,.58),transparent 46%),
+    radial-gradient(ellipse at 50% 15%,rgba(131,220,255,.25),transparent 58%),
+    linear-gradient(180deg,#0a5b8b 0%,#083955 35%,#04233d 70%,#021525 100%);
+  }
+  .ocean-fallback:before,.ocean-fallback:after{content:"";position:absolute;inset:38% -20% -20%;background:repeating-radial-gradient(ellipse at 50% 0,rgba(173,238,255,.16) 0 1px,transparent 2px 19px);transform:rotate(-2deg) scaleY(.55);opacity:.5;animation:ocean-roll 14s linear infinite}
+  .ocean-fallback:after{inset:47% -20% -20%;opacity:.3;animation-duration:22s;animation-direction:reverse}
+  @keyframes ocean-roll{from{transform:translateX(-3%) rotate(-2deg) scaleY(.55)}to{transform:translateX(3%) rotate(-2deg) scaleY(.55)}}
+  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,transparent 22%,rgba(2,15,29,.16) 58%,rgba(2,12,24,.66) 100%)}
+  .topbar{position:fixed;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);top:24px;z-index:6;display:flex;justify-content:space-between;align-items:center;letter-spacing:.12em;text-transform:uppercase;font-size:12px;font-weight:600}
+  .brand{display:flex;align-items:center;gap:10px;text-shadow:0 1px 14px rgba(0,0,0,.45)}
+  .brand-mark{width:22px;height:22px;border:1px solid var(--line);border-radius:50%;position:relative}
+  .brand-mark:before,.brand-mark:after{content:"";position:absolute;left:4px;right:4px;height:1px;background:var(--ice);top:9px;box-shadow:0 4px 0 var(--ice),0 -4px 0 var(--ice)}
+  .nav{display:flex;gap:9px;align-items:center}
+  .nav a{color:var(--ink);text-decoration:none;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:rgba(3,22,42,.22);backdrop-filter:blur(9px);transition:.2s}
+  .nav a:hover,.nav a.primary{border-color:var(--ice);background:rgba(223,247,255,.14)}
+  .hero-copy{position:fixed;z-index:5;left:clamp(20px,6vw,110px);top:18vh;max-width:340px;pointer-events:none}
+  .eyebrow{font:600 10px/1.8 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.24em;color:var(--ice-dim);text-transform:uppercase}
+  h1{font-size:clamp(42px,6.7vw,96px);line-height:.78;letter-spacing:-.06em;margin:16px 0 20px;text-transform:uppercase;font-weight:600;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+  h1 span{display:block;color:transparent;-webkit-text-stroke:1px var(--ice)}
+  .sub{font-size:13px;line-height:1.65;color:rgba(234,250,255,.72);letter-spacing:.04em;max-width:300px}
+  .hint{position:fixed;left:clamp(20px,6vw,110px);bottom:36px;z-index:6;font:600 10px/1.7 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--ice-dim);text-transform:uppercase;pointer-events:none}
+  .hint b{color:var(--ice);font-weight:600}
+  /* 当前项目的冰屋/石头场景，作为漂浮在海面的“冰岛”保留原交互 */
+  .ice-island{position:fixed;z-index:4;left:50%;top:51%;width:min(880px,78vw);height:min(560px,64vh);transform:translate(-50%,-50%);border-radius:48% 48% 42% 42%/38% 38% 54% 54%;overflow:hidden;border:1px solid rgba(232,250,255,.5);box-shadow:0 40px 100px rgba(0,9,20,.6),0 0 0 14px rgba(223,247,255,.05),0 0 90px rgba(154,231,255,.12);animation:ice-float 8s ease-in-out infinite;background:#eaf4fb}
+  .ice-island iframe{display:block;width:100%;height:100%;border:0;background:#eaf4fb;position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .8s ease}
+  .ice-island iframe.live{opacity:1}
+  .ice-fallback{position:absolute;inset:0;z-index:1;overflow:hidden;background:linear-gradient(180deg,#e7f4fb 0%,#c8e3f2 55%,#9ec7db 100%);transition:opacity .7s ease}
+  .ice-fallback.hidden{opacity:0}
+  .ice-fallback .snow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 63%,rgba(255,255,255,.9),transparent 48%),linear-gradient(180deg,transparent 54%,rgba(255,255,255,.62) 55%,transparent 57%);}
+  .ice-fallback .igloo{position:absolute;left:50%;bottom:18%;width:44%;height:34%;transform:translateX(-50%);filter:drop-shadow(0 14px 12px rgba(39,82,110,.25))}
+  .ice-fallback .igloo i{position:absolute;display:block;background:linear-gradient(160deg,#fff,#cfe6f1);border:1px solid rgba(255,255,255,.95);box-shadow:inset -8px -10px 16px rgba(65,120,150,.15);border-radius:5px}
+  .ice-fallback .igloo i:nth-child(1){left:0;bottom:0;width:100%;height:38%;border-radius:10px 10px 3px 3px}
+  .ice-fallback .igloo i:nth-child(2){left:18%;bottom:30%;width:64%;height:35%;border-radius:28px 28px 3px 3px}
+  .ice-fallback .igloo i:nth-child(3){left:34%;bottom:54%;width:32%;height:32%;border-radius:34px 34px 3px 3px}
+  .ice-fallback .igloo i:nth-child(4){left:42%;bottom:4%;width:16%;height:26%;border-radius:40px 40px 0 0;background:linear-gradient(160deg,#a9d8ef,#65a7c8)}
+  .ice-fallback .stone{position:absolute;bottom:16%;width:16%;height:26%;background:linear-gradient(145deg,#95a8b7,#526c7d 58%,#334b5c);border-radius:52% 48% 38% 42%/48% 52% 44% 56%;box-shadow:inset 8px 10px 16px rgba(255,255,255,.18),0 16px 18px rgba(18,52,72,.24)}
+  .ice-fallback .stone.left{left:8%;transform:rotate(-9deg)} .ice-fallback .stone.right{right:8%;transform:rotate(11deg);opacity:.9}
+  .ice-fallback .hint{position:absolute;left:50%;bottom:42%;transform:translateX(-50%);color:#183d56;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.55;white-space:nowrap}
+  .ice-island:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(235,252,255,.08),transparent 38%,rgba(2,16,29,.18))}
+  @keyframes ice-float{0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(-12px)}}
+  .dive-wrap{position:fixed;z-index:8;left:50%;bottom:clamp(24px,5vh,58px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+  .dive-btn{cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:190px;padding:15px 30px;border:1px solid rgba(223,247,255,.8);background:rgba(3,23,44,.42);color:#fff;font:600 13px "Rajdhani",sans-serif;letter-spacing:.22em;text-transform:uppercase;backdrop-filter:blur(12px);box-shadow:0 0 30px rgba(112,221,255,.15);transition:.25s}
+  .dive-btn:before,.dive-btn:after{content:"";position:absolute;width:7px;height:7px;border-color:#dff7ff;border-style:solid}
+  .dive-btn:before{left:-1px;top:-1px;border-width:1px 0 0 1px}
+  .dive-btn:after{right:-1px;bottom:-1px;border-width:0 1px 1px 0}
+  .dive-btn:hover{background:rgba(120,221,255,.18);box-shadow:0 0 45px rgba(112,221,255,.28);letter-spacing:.28em}
+  .dive-cap{font:500 9px "IBM Plex Mono",monospace;color:var(--ice-dim);letter-spacing:.18em;text-align:center;text-transform:uppercase}
+  .tunnel{position:fixed;inset:0;z-index:50;display:none;background:#01162b;overflow:hidden}
+  .tunnel.on{display:block}
+  .tunnel canvas{width:100%;height:100%;display:block}
+  .tunnel-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 11px "IBM Plex Mono",monospace;letter-spacing:.35em;color:#dff7ff;text-transform:uppercase;opacity:.9;pointer-events:none}
+  @media(max-width:900px){.hero-copy{top:12vh}.ice-island{width:92vw;height:42vh;top:55%}.sub{display:none}.nav a{padding:8px 12px;font-size:10px}.topbar{top:14px;left:14px;right:14px}}
+</style>
+</head>
+<body>
+<div class="ocean-fallback"></div>
+<iframe id="ocean-frame" title="Blue Marine ocean" src="/bmf/home.html?embed=1" allow="autoplay"></iframe>
+<div class="vignette"></div>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark"></span> FISH VISION <span style="opacity:.45">/ THE SEA WE BREATHE</span></div>
+  <nav class="nav"><a href="/register">Register</a><a href="/login">Sign in</a><a class="primary" href="/upload">进入系统</a></nav>
+</header>
+<section class="hero-copy">
+  <div class="eyebrow">// Ocean intelligence / Phase 02</div>
+  <h1>THE SEA<br><span>WE BREATHE</span></h1>
+  <p class="sub">养殖鱼类视频识别 · 十类实例分割 · 水下环境叙事。滑动穿过冰屋与石头，潜下去看看模型眼里的海。</p>
+</section>
+<div class="ice-island"><div class="ice-fallback"><div class="snow"></div><div class="igloo"><i></i><i></i><i></i><i></i></div><div class="stone left"></div><div class="stone right"></div><div class="hint">CLICK HERE · ICE HOUSE / STONES</div></div><iframe id="ice-frame" title="Fish Vision ice house and stones" src="/home.html?bg=1&debug=1"></iframe></div>
+<div class="hint">// <b>SCROLL TO EXPLORE</b> · ICE HOUSE / STONES / DIVE IN</div>
+<div class="dive-wrap">
+  <button class="dive-btn" id="dive-btn">Dive In</button>
+  <div class="dive-cap">Dive into the model gallery</div>
+</div>
+<div class="tunnel" id="tunnel"><canvas id="tunnel-canvas"></canvas><div class="tunnel-label">Entering the blue carbon zone …</div></div>
+<script>
+(function(){
+  var btn=document.getElementById('dive-btn'), tunnel=document.getElementById('tunnel'), canvas=document.getElementById('tunnel-canvas');
+  var ctx=canvas.getContext('2d'), particles=[], raf=0, started=0;
+  function size(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+  addEventListener('resize',size); size();
+  function burst(){
+    particles=[];
+    for(var i=0;i<220;i++){var a=Math.random()*Math.PI*2,r=Math.random()*Math.max(innerWidth,innerHeight)*.65;particles.push({a:a,r:r,z:.35+Math.random()*.9,s:1+Math.random()*3,c:Math.random()>.55?'#dff7ff':'#69d8ff'})}
+    started=performance.now(); function loop(t){var q=Math.min(1,(t-started)/2400);ctx.fillStyle='rgba(1,22,43,'+(.1+q*.16)+')';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.globalCompositeOperation='lighter';
+      particles.forEach(function(p){p.r+=(90+p.z*160)*(1/60);var x=innerWidth/2+Math.cos(p.a)*p.r,y=innerHeight/2+Math.sin(p.a)*p.r*.7;ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,1-p.r/(Math.max(innerWidth,innerHeight)*.8));ctx.beginPath();ctx.arc(x,y,p.s*(.6+q),0,6.283);ctx.fill()});
+      ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(q<1)raf=requestAnimationFrame(loop);else {clearTimeout(window.__diveTimer);setTimeout(function(){location.href='/sea-exhibit.html'},100)}}requestAnimationFrame(loop)
+  }
+  btn.addEventListener('click',function(){tunnel.classList.add('on');burst();});
+
+  // 当前 3D 首页加载成功后隐藏 CSS 备用冰屋；加载失败时保留备用画面，避免灰屏。
+  (function(){
+    var frame=document.getElementById('ice-frame'), fallback=document.querySelector('.ice-fallback'), tries=0;
+    var t=setInterval(function(){
+      try {
+        var doc=frame.contentDocument, canvas=doc && doc.querySelector('canvas');
+        if (canvas && canvas.width>0 && canvas.height>0) {
+          frame.classList.add('live'); fallback.classList.add('hidden'); clearInterval(t);
+        }
+      } catch(e) {}
+      if (++tries>100) clearInterval(t);
+    },250);
+  })();
+})();
+</script>
+</body>
+</html>

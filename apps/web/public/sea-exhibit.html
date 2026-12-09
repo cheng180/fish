@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fish Vision · Model Gallery</title>
+<style>
+  .ocean-fallback{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 45%,rgba(30,135,175,.48),transparent 52%),linear-gradient(180deg,#0a4e79,#062d4c 48%,#021626)}--ink:#eafaff;--dim:#9ed4e9;--line:rgba(223,247,255,.28)}
+  *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#031a2d;color:var(--ink);font-family:"Rajdhani","Trebuchet MS",sans-serif}
+  #habitat-frame{position:fixed;inset:0;border:0;width:100%;height:100%;z-index:0;pointer-events:none;filter:saturate(.85) brightness(.76);opacity:.6;mix-blend-mode:screen}
+  .veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,rgba(2,18,34,.22),rgba(1,11,22,.82))}
+  .top{position:fixed;z-index:6;left:clamp(18px,5vw,80px);right:clamp(18px,5vw,80px);top:26px;display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+  .brand{color:var(--ink)} .top a{color:var(--dim);text-decoration:none;border:1px solid var(--line);padding:9px 16px;border-radius:999px}
+  .content{position:fixed;z-index:5;left:clamp(22px,7vw,120px);top:17vh;max-width:520px}
+  .eyebrow{font:500 10px "IBM Plex Mono",monospace;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+  h1{font-size:clamp(45px,7vw,96px);line-height:.82;text-transform:uppercase;letter-spacing:-.05em;margin:16px 0 18px;font-weight:600}
+  h1 span{display:block;color:transparent;-webkit-text-stroke:1px #dff7ff}
+  p{color:rgba(234,250,255,.7);font-size:14px;line-height:1.65;max-width:430px}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(100px,1fr));gap:10px;margin-top:28px;max-width:480px}
+  .card{border:1px solid var(--line);padding:14px 12px;background:rgba(2,23,43,.42);backdrop-filter:blur(8px);min-height:92px;position:relative;overflow:hidden}
+  .card:after{content:"";position:absolute;right:-20px;bottom:-24px;width:70px;height:70px;border:1px solid rgba(136,229,255,.25);border-radius:50%;box-shadow:0 0 24px rgba(104,220,255,.18)}
+  .card b{display:block;font:600 12px "Rajdhani";letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
+  .card small{font:500 9px/1.5 "IBM Plex Mono",monospace;color:var(--dim);letter-spacing:.06em}
+  .bottom{position:fixed;z-index:7;left:50%;bottom:34px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+  .enter{cursor:pointer;border:1px solid rgba(223,247,255,.8);padding:14px 30px;min-width:210px;background:rgba(2,23,43,.5);color:#fff;font:600 12px "Rajdhani";letter-spacing:.22em;text-transform:uppercase;backdrop-filter:blur(10px);transition:.2s}
+  .enter:hover{background:rgba(111,220,255,.18);box-shadow:0 0 40px rgba(111,220,255,.18)}
+  .note{font:500 9px "IBM Plex Mono",monospace;color:var(--dim);letter-spacing:.12em;text-align:center}
+  .coral{position:fixed;z-index:3;pointer-events:none;opacity:.7;filter:blur(.2px)}
+  .coral-a{right:6vw;bottom:-8vh;width:110px;height:230px;background:radial-gradient(ellipse at 50% 10%,#8be2dd 0 8%,transparent 9%),radial-gradient(ellipse at 30% 38%,#c17e9b 0 9%,transparent 10%),radial-gradient(ellipse at 70% 44%,#f0a59a 0 7%,transparent 8%),linear-gradient(80deg,transparent 45%,#2f8a8c 46% 49%,transparent 50%);transform:rotate(-10deg)}
+  .coral-b{right:18vw;bottom:-4vh;width:90px;height:160px;background:radial-gradient(ellipse at 50% 12%,#a5f4e0 0 10%,transparent 11%),radial-gradient(ellipse at 30% 50%,#e9949e 0 10%,transparent 11%),linear-gradient(80deg,transparent 44%,#c06f8b 45% 49%,transparent 50%);transform:rotate(12deg);opacity:.5}
+  .wreck{position:fixed;z-index:2;right:-4vw;bottom:-12vh;width:min(36vw,520px);height:min(28vh,260px);background:linear-gradient(155deg,rgba(8,55,64,.75),rgba(3,23,37,.18));clip-path:polygon(0 82%,14% 68%,25% 72%,35% 48%,54% 57%,61% 31%,78% 46%,100% 24%,100% 100%,0 100%);opacity:.5;filter:blur(2px)}
+  .tunnel{position:fixed;inset:0;z-index:50;display:none;background:#01162b}.tunnel.on{display:block}.tunnel canvas{width:100%;height:100%}.tunnel span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 11px "IBM Plex Mono",monospace;letter-spacing:.35em;color:#dff7ff;text-transform:uppercase}
+  @media(max-width:800px){h1{font-size:46px}.content{top:13vh;left:22px;right:22px}.cards{margin-top:16px}.note{font-size:8px}.top{left:14px;right:14px;top:16px}}
+</style>
+</head>
+<body>
+<iframe id="habitat-frame" title="Blue carbon habitat" src="/bmf/journeys/blue-carbon-habitats.html?embed=1" allow="autoplay"></iframe>
+<div class="ocean-fallback"></div>
+<div class="veil"></div>
+<div class="wreck"></div><div class="coral coral-a"></div><div class="coral coral-b"></div>
+<header class="top"><div class="brand">FISH VISION / MODEL GALLERY</div><a href="/">Return to surface</a></header>
+<section class="content">
+  <div class="eyebrow">// Dive 03 / The blue carbon zone</div>
+  <h1>THE MODEL<br><span>GALLERY</span></h1>
+  <p>水下展厅复用现有鱼形展品与检测模型。背景取自 Blue Marine 的 blue carbon habitats 水下场景；沉船与珊瑚作为空间锚点，后续可替换为真实 3D 资产。</p>
+  <div class="cards">
+    <div class="card"><b>seg-002</b><small>10-class instance segmentation<br>mask + box</small></div>
+    <div class="card"><b>det-008</b><small>cross-source detection<br>ten-class selection</small></div>
+    <div class="card"><b>seg_pan</b><small>underwater degradation<br>E0 / E1 candidates</small></div>
+  </div>
+</section>
+<div class="bottom"><button class="enter" id="enter-btn">Enter the system</button><div class="note">按原项目路由进入登录 / 上传</div></div>
+<div class="tunnel" id="tunnel"><canvas id="tunnel-canvas"></canvas><span>Entering Fish Vision …</span></div>
+<script>
+(function(){
+  var frame=document.getElementById('habitat-frame');
+  function cleanEmbed(){
+    try {
+      var doc=frame.contentDocument, css=doc.getElementById('fish-embed-style');
+      if(!css){css=doc.createElement('style');css.id='fish-embed-style';css.textContent='.header,.hud,.site-loader,.js-ui,main,[data-router-wrapper],.js-custom-cursor-container,.js-cursor-controller,.js-fixed-background,.modal-container,.footer,.cookie-notice{display:none!important}html,body{background:#052b4b!important;overflow:hidden!important}#gl{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important}';doc.head.appendChild(css)}
+      var b=doc.querySelector('.js-enter-site'); if(b) b.click();
+    } catch(e) {}
+  }
+  frame.addEventListener('load',function(){cleanEmbed();setInterval(cleanEmbed,700)});
+  setTimeout(cleanEmbed,2000);
+})();
+(function(){var btn=document.getElementById('enter-btn'),tunnel=document.getElementById('tunnel'),c=document.getElementById('tunnel-canvas'),x=c.getContext('2d'),ps=[],start=0;
+function size(){c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener('resize',size);size();
+function go(){ps=[];for(var i=0;i<230;i++){ps.push({a:Math.random()*6.28,r:Math.random()*Math.max(innerWidth,innerHeight)*.7,s:1+Math.random()*3,c:Math.random()>.55?'#dff7ff':'#69d8ff',z:.4+Math.random()})};start=performance.now();function f(t){var q=Math.min(1,(t-start)/2200);x.fillStyle='rgba(1,22,43,'+(.1+q*.14)+')';x.fillRect(0,0,innerWidth,innerHeight);x.globalCompositeOperation='lighter';ps.forEach(function(p){p.r+=(110+p.z*170)/60;var xx=innerWidth/2+Math.cos(p.a)*p.r,yy=innerHeight/2+Math.sin(p.a)*p.r*.72;x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-p.r/(Math.max(innerWidth,innerHeight)*.8));x.beginPath();x.arc(xx,yy,p.s*(.6+q),0,6.283);x.fill()});x.globalAlpha=1;x.globalCompositeOperation='source-over';if(q<1)requestAnimationFrame(f);else setTimeout(function(){location.href='/login'},100)}requestAnimationFrame(f)}
+btn.addEventListener('click',function(){tunnel.classList.add('on');go()});})();
+</script>
+</body>
+</html>
