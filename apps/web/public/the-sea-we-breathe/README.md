@@ -23,3 +23,22 @@
 - MPA 文字区 Dive In 使用 BMF `journeyToJourney` 原转场进入 BCH 背景页，再 `?next=/login` 落到我们的登录页。
 - 登录背景 = MPA；注册/upload = BCH；`/farms`、`/records` = sustainable-fisheries；均使用 `?bg=1&section=1` 的镜像页面 iframe。
 - 隐藏 BMF site-loader 四角方框装饰；音乐保留。
+
+## 架构调查结论（2026-12-09）
+
+### 旧前端
+- 完整可运行旧前端：`D:\deepfish\igloo-mirror`（fish35 构建版）；项目内对应 `/apps/web/public/home.html` + `App3D-fish40.js` + `index-fish40.js`。
+- 旧 App3D 场景：`igloo`（冰屋）、`cubes`（两块石头）、`entry`（鱼粒子/展厅）；三击鱼后触发 `fish-swarm` 事件。
+- 旧前端没有 source map，只有构建产物；因此 stones 模块目前用 iframe 原样加载，不重写。
+
+### BMF 转场
+- `theme.js` 是 Webpack + Highway.js + WebGL composer；分页转场类：
+  - `homeToJourneys` = `La`
+  - `homeToJourney` = `Wa`
+  - `journeysToJourney` = `za`
+  - `journeyToJourneys` = `Ua`
+  - `journeyToJourney` = `_a`
+  - `journeyToHome` = `Ba`
+- `journeyToJourney` 使用 `CurrentTransition.show/hide`、`savePass`、`fadeBg`、`bg.vortex*` 音频；首页 Dive In 使用 `Home.transitionPass` 的 `uFromScene/uToScene/uProgress` shader 和相机偏移。
+- 这些类依赖 BMF runtime 的 `Gl`、composer、`Home`、`JourneyMenu`、render targets，不能单独 copy 出来；当前实现是 iframe 载入 BMF journey 页面，由页面里原生带 `data-transition` 的链接触发转场。
+- Gallery 三击：`/sea-gallery.html` 覆盖层加载 MPA 页 `?autoTransition=blue-carbon-habitats`，自动点击原站 `journeyToJourney` 链接，等 6.5s 再进入 `/login`。
