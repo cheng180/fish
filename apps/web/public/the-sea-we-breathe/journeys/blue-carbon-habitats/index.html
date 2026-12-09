@@ -3305,7 +3305,7 @@ cookie_flags:'secure;samesite=none',
   html.bmf-bg #modal-container,html.bmf-bg .modal-container,html.bmf-bg .cookie,html.bmf-bg .js-cookie-notice,
   html.bmf-bg .scroll-indicator,html.bmf-bg .js-scroll-indicator{display:none!important;visibility:hidden!important;pointer-events:none!important}
   html.bmf-bg main,html.bmf-bg .js-reveal-on-load,html.bmf-bg [data-router-wrapper]{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-  html.bmf-bg #gl,html.bmf-bg canvas{display:none!important;visibility:hidden!important;pointer-events:none!important}
+  html.bmf-bg #gl,html.bmf-bg canvas{display:block!important;opacity:1!important;visibility:visible!important;pointer-events:none!important}
   html.bmf-bg .js-fixed-background{opacity:1!important;visibility:visible!important;display:block!important}
 </style>
 <script>
@@ -3321,7 +3321,7 @@ cookie_flags:'secure;samesite=none',
     if(!src) return;
     var v=document.createElement('video');
     v.src=src; v.muted=true; v.loop=true; v.autoplay=true; v.playsInline=true; v.setAttribute('aria-hidden','true');
-    v.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;background:#062b4a';
+    v.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none;background:#062b4a';
     document.body.insertBefore(v,document.body.firstChild);
     var play=function(){v.play().catch(function(){})}; play(); setTimeout(play,800);
   })();
