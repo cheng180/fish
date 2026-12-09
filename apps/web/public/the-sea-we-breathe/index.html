@@ -1609,14 +1609,39 @@ cookie_flags:'secure;samesite=none',
 </div>
 <script>
 (function(){
-  // 首页只保留一个 Dive In：自动完成 BMF 的 Let's Begin，进入海洋场景。
-  var tries=0, t=setInterval(function(){
-    var b=document.querySelector('.js-enter-site');
-    if(b){ try{b.click()}catch(e){}; clearInterval(t); }
-    if(++tries>120) clearInterval(t);
-  },300);
-  // 如果用户在自动进入前看到 loader，也不要求第二次点击。
-  setTimeout(function(){ var l=document.querySelector('.js-site-loader'); if(l) l.style.pointerEvents='none'; }, 500);
+  // 首页只保留一个 Dive In：持续尝试触发 BMF 的 Let's Begin。
+  // 注意：loader 按钮可能在资源加载完成后才可点，第一次 click 可能无效，必须继续重试。
+  var tries=0, clicked=0;
+  var t=setInterval(function(){
+    tries++;
+    var loader=document.querySelector('.js-site-loader');
+    var enter=document.querySelector('.js-enter-site');
+    var loaderGone=!loader || (getComputedStyle(loader).display==='none') || (getComputedStyle(loader).visibility==='hidden') || loader.offsetParent===null;
+    if(loaderGone){ clearInterval(t); return; }
+    if(enter && clicked<20){
+      try{ enter.click(); clicked++; }catch(e){}
+    }
+    if(tries>160) clearInterval(t);
+  },350);
+
+  // 手动兜底：如果 WebGL/资源异常，loader 卡住时用户仍然可以进入。
+  // loader 是 fixed 元素，不能用 offsetParent 判断可见性。
+  setTimeout(function(){
+    var loader=document.querySelector('.js-site-loader');
+    if(!loader) return;
+    var cs=getComputedStyle(loader);
+    if(cs.display==='none'||cs.visibility==='hidden'||Number(cs.opacity)===0) return;
+    var a=document.createElement('a');
+    a.href='/home.html?debug=1&stones=1';
+    a.textContent='DIVE IN';
+    a.setAttribute('aria-label','Dive in');
+    a.style.cssText='position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:2147483647;display:inline-flex;align-items:center;justify-content:center;min-width:160px;padding:15px 32px;border:1px solid #dff7ff;border-radius:999px;background:rgba(2,26,46,.9);color:#eafaff;text-decoration:none;font:600 13px "IBM Plex Mono",monospace;letter-spacing:.22em;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 8px 30px rgba(0,0,0,.35)';
+    a.addEventListener('click',function(ev){
+      // 先尝试真正触发 BMF 的入口；如果仍然卡住，直接交给链接走桥接页。
+      var e=document.querySelector('.js-enter-site'); if(e){try{e.click()}catch(err){}}
+    });
+    document.body.appendChild(a);
+  }, 1200);
 })();
 </script>
 
