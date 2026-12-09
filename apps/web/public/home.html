@@ -172,4 +172,23 @@
       }, 300);
     })();
   </script>
+
+<script id="fish-scene-jump">
+(function(){
+  var params=new URLSearchParams(location.search);
+  var mode=params.get('stones')!==null?'stones':params.get('entry')!==null?'entry':null;
+  if(!mode) return;
+  var tries=0,t=setInterval(function(){
+    var r=window.__fishRouter;
+    if(!r || !r.scrollComposers || r.scrollComposers.length<3){ if(++tries>120) clearInterval(t); return; }
+    clearInterval(t);
+    var idx=mode==='stones'?1:2;
+    var y=0;
+    for(var i=0;i<idx;i++){ var sc=r.scrollComposers[i].passes[0].scene; y+=sc.height||0; }
+    r.scroll.y=y; r.scroll.targetY1=y; r.scroll.targetY2=y;
+    r.autoCenter.lastTarget=y; r.autoCenter.needed=false; r.autoCenter.animating=false;
+    setTimeout(function(){ r.scroll.y=y; r.scroll.targetY1=y; r.scroll.targetY2=y; }, 600);
+  },300);
+})();
+</script>
 </body></html>

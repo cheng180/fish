@@ -7,7 +7,7 @@
 <style>
   :root{--ink:#eafaff;--dim:#a8dceb;--line:rgba(223,247,255,.28)}
   *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#031a2d;color:var(--ink);font-family:"Rajdhani","Trebuchet MS",sans-serif}
-  #bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:saturate(.95) brightness(.62)}
+  #bg{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;pointer-events:none;filter:saturate(.95) brightness(.62)}
   .fallback{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 40%,rgba(45,155,180,.55),transparent 55%),linear-gradient(180deg,#0a526e,#042b46 58%,#02131f)}
   #stage{position:fixed;inset:0;z-index:2;display:block;width:100%;height:100%;cursor:pointer}
   .veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 20%,rgba(1,12,24,.34) 72%,rgba(1,10,20,.7))}
@@ -29,7 +29,7 @@
 </head>
 <body>
 <div class="fallback"></div>
-<video id="bg" autoplay muted loop playsinline src="/assets/videos/bmf/bch-desktop.mp4"></video>
+<iframe id="bg" class="bg-frame" src="/the-sea-we-breathe/journeys/blue-carbon-habitats/?bg=1" title="BMF blue carbon background" tabindex="-1"></iframe>
 <div class="veil"></div>
 <canvas id="stage"></canvas>
 <header><div>Fish Vision / Model Gallery / Blue Carbon</div><a href="/the-sea-we-breathe/journeys/">Back to currents</a></header>
@@ -41,6 +41,7 @@
 <div class="fishlabels"><div><b>FISH</b>鲫鱼 · model</div><div><b>KOI</b>锦鲤 · model</div><div><b>MANDARIN</b>鳜鱼 · model</div></div>
 <div class="hint"><b>CLICK THE FISH ×3</b> · enter the system</div>
 <div class="tunnel" id="tunnel"><canvas id="tc"></canvas><span>Entering the system …</span></div>
+<script type="module" src="/fish-swarm.js"></script>
 <script type="module">
 import * as THREE from "/assets/lib/three.module.js";
 import { parseGLB, buildGeometry } from "/assets/gallery-fish.js";
@@ -92,6 +93,11 @@ function size(){tc.width=innerWidth*devicePixelRatio;tc.height=innerHeight*devic
 stage.addEventListener("click",()=>{
   clicks++;
   if(clicks<3){ stage.style.filter=`brightness(${1+clicks*.08})`; return; }
+  // 复用旧前端未改时的三击粒子转场：fish-swarm.js 自己会把点云散开并跳转 /login。
+  window.dispatchEvent(new CustomEvent("fish-swarm", { detail: { url: "/login" } }));
+  setTimeout(function(){ location.href = "/login"; }, 5000);
+  return;
+  /* 旧的自绘隧道保留作代码参考，不再作为主转场执行。 */
   tunnel.classList.add("on"); const ps=[],start=performance.now();
   for(let i=0;i<220;i++)ps.push({a:Math.random()*6.283,r:Math.random()*Math.max(innerWidth,innerHeight)*.7,s:1+Math.random()*3,c:Math.random()>.55?"#dff7ff":"#69d8ff",z:.4+Math.random()});
   function f(now){const q=Math.min(1,(now-start)/2200);x.fillStyle=`rgba(1,22,43,${.1+q*.14})`;x.fillRect(0,0,innerWidth,innerHeight);x.globalCompositeOperation="lighter";ps.forEach(p=>{p.r+=(110+p.z*170)/60;const xx=innerWidth/2+Math.cos(p.a)*p.r,yy=innerHeight/2+Math.sin(p.a)*p.r*.7;x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-p.r/(Math.max(innerWidth,innerHeight)*.82));x.beginPath();x.arc(xx,yy,p.s*(.6+q),0,6.283);x.fill()});x.globalAlpha=1;x.globalCompositeOperation="source-over";if(q<1)requestAnimationFrame(f);else setTimeout(()=>location.href="/login",120)}requestAnimationFrame(f)

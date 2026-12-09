@@ -20,17 +20,36 @@ function serve3dHome(): Plugin {
     import.meta.dirname,
     "public/the-sea-we-breathe/journeys/index.html",
   );
+  const bmfJourneyPages: Record<string, string> = {
+    "marine-protected-areas": resolve(
+      import.meta.dirname,
+      "public/the-sea-we-breathe/journeys/marine-protected-areas/index.html",
+    ),
+    "blue-carbon-habitats": resolve(
+      import.meta.dirname,
+      "public/the-sea-we-breathe/journeys/blue-carbon-habitats/index.html",
+    ),
+    "sustainable-fisheries": resolve(
+      import.meta.dirname,
+      "public/the-sea-we-breathe/journeys/sustainable-fisheries/index.html",
+    ),
+  };
   return {
     name: "fish-serve-3d-home",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? "/").split("?")[0];
+        const bmf = url.match(
+          /^\/the-sea-we-breathe\/journeys\/(marine-protected-areas|blue-carbon-habitats|sustainable-fisheries)(?:\/|$)/,
+        );
         const page =
           url === "/" || url === "/index.html"
             ? homeHtml
             : url === "/the-sea-we-breathe/journeys" || url === "/the-sea-we-breathe/journeys/"
               ? journeysHtml
-              : null;
+              : bmf
+                ? bmfJourneyPages[bmf[1]]
+                : null;
         if (!page) {
           next();
           return;

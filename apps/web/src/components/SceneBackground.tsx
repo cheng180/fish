@@ -1,42 +1,43 @@
 import { useCallback, useEffect, useRef } from "react";
 
 /**
- * 全局背景（镜像改造分支）：
- * - 登录/注册/上传改用 Blue Marine 三个 dive-in 的水下视频资源，直接复用镜像视频；
- * - 其余非首页路由使用 bch 视频兜底；
- * - 视频静音自动循环，不抢表单点击；音乐仍沿用项目原有 music-highq.ogg；
- * - 视频 ready 后给 <html> 加 scene-bg-ready，让认证卡片按原动效入场。
+ * 登录/注册/上传背景（镜像改造）：
+ * 不再播放单独下载的视频，而是把 Blue Marine 三个 journey 页面本身放进 iframe。
+ * journey 页面带 ?bg=1 时只保留它自己的 WebGL / video 背景，隐藏 header、HUD、文字和滚动 UI，
+ * 这样背景就是原站进入目录后的第一屏动态场景，而不是重新做的一段循环视频。
+ *
+ * 首页仍然是完整 BMF 首页；这里复用的是三个 journey 的同一个渲染代码。
  */
 const MUSIC_SRC = "/assets/audio/music-highq.ogg";
 const MUSIC_VOLUME = 0.18;
 
-const BMF_VIDEOS: Record<string, string> = {
-  "/login": "/assets/videos/bmf/mpa-desktop.mp4",
-  "/register": "/assets/videos/bmf/bch-desktop.mp4",
-  "/upload": "/assets/videos/bmf/mpa-mobile.mp4",
+const BMF_BACKGROUNDS: Record<string, string> = {
+  "/login": "marine-protected-areas",
+  "/register": "blue-carbon-habitats",
+  "/upload": "sustainable-fisheries",
 };
 
-function videoForPath(pathname: string): string {
-  if (BMF_VIDEOS[pathname]) return BMF_VIDEOS[pathname];
-  if (pathname.startsWith("/login")) return BMF_VIDEOS["/login"];
-  if (pathname.startsWith("/register")) return BMF_VIDEOS["/register"];
-  if (pathname.startsWith("/upload")) return BMF_VIDEOS["/upload"];
-  return BMF_VIDEOS["/register"];
+function journeyForPath(pathname: string): string {
+  if (BMF_BACKGROUNDS[pathname]) return BMF_BACKGROUNDS[pathname];
+  if (pathname.startsWith("/login")) return BMF_BACKGROUNDS["/login"];
+  if (pathname.startsWith("/register")) return BMF_BACKGROUNDS["/register"];
+  if (pathname.startsWith("/upload")) return BMF_BACKGROUNDS["/upload"];
+  return BMF_BACKGROUNDS["/register"];
 }
 
 const SCENE_READY_CLASS = "scene-bg-ready";
 const SCENE_READY_EVENT = "scene-bg-ready";
-const SCENE_READY_FALLBACK_MS = 2200;
+const SCENE_READY_FALLBACK_MS = 6000;
 
-type SceneReadyReason = "video-ready" | "fallback-timeout";
+type SceneReadyReason = "journey-ready" | "fallback-timeout";
 type SceneReadyDetail = { reason: SceneReadyReason };
 
 export function SceneBackground() {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const readyRef = useRef(false);
   const fallbackTimerRef = useRef<number | undefined>(undefined);
-  const src = videoForPath(window.location.pathname);
+  const slug = journeyForPath(window.location.pathname);
 
   const settleSceneReady = useCallback((reason: SceneReadyReason) => {
     if (readyRef.current) return;
@@ -51,19 +52,23 @@ export function SceneBackground() {
   useEffect(() => {
     readyRef.current = false;
     document.documentElement.classList.remove(SCENE_READY_CLASS);
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as { type?: string } | null;
+      if (data && data.type === "fish-bg-ready") settleSceneReady("journey-ready");
+    };
+    window.addEventListener("message", onMessage);
     fallbackTimerRef.current = window.setTimeout(
       () => settleSceneReady("fallback-timeout"),
       SCENE_READY_FALLBACK_MS,
     );
-    // 背景视频即使还没出画，也不能让认证卡片一直藏着；提前放行。
-    const kick = window.setTimeout(() => settleSceneReady("fallback-timeout"), 1200);
     return () => {
-      window.clearTimeout(kick);
+      window.removeEventListener("message", onMessage);
       window.clearTimeout(fallbackTimerRef.current);
       readyRef.current = false;
       document.documentElement.classList.remove(SCENE_READY_CLASS);
     };
-  }, [src, settleSceneReady]);
+  }, [slug, settleSceneReady]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -93,18 +98,13 @@ export function SceneBackground() {
 
   return (
     <div className="scene-bg" aria-hidden="true">
-      <video
-        ref={videoRef}
+      <iframe
+        ref={frameRef}
         className="scene-bg__frame"
-        src={src}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        onLoadedData={() => settleSceneReady("video-ready")}
-        onCanPlay={() => settleSceneReady("video-ready")}
-        onError={() => settleSceneReady("fallback-timeout")}
+        title="Blue Marine Foundation journey background"
+        src={`/the-sea-we-breathe/journeys/${slug}/?bg=1`}
+        allow="autoplay"
+        tabIndex={-1}
       />
       <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" />
       <div className="scene-bg__veil" />
