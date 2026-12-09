@@ -14,3 +14,12 @@
   - 背景页在 WebGL 不可用或首屏未初始化时会显示该页自己的首屏视频作为兜底；
   - 旧前端冰屋/石头仍使用旧渲染；BMF 展厅背景目前只到 iframe 层，还没有把旧 detail 场景透明合成进去；
   - 其他页面目录切换尚未全部套 BMF transition，只有首页 Dive In 使用原生 BMF 转场。
+
+## 2026-12-09 重构说明
+
+- 首页恢复 BMF 原版两步进入（Let's Begin → Dive In），不再加自动跳转/自绘兜底按钮。
+- 首页 Dive In 直接进入镜像 MPA journey 页面，不再跳旧前端。
+- MPA journey 页面叠加 Fish Vision 的滚动层：两块石头 → 第二块石头 → 文字/团队 → Dive In。
+- MPA 文字区 Dive In 使用 BMF `journeyToJourney` 原转场进入 BCH 背景页，再 `?next=/login` 落到我们的登录页。
+- 登录背景 = MPA；注册/upload = BCH；`/farms`、`/records` = sustainable-fisheries；均使用 `?bg=1&section=1` 的镜像页面 iframe。
+- 隐藏 BMF site-loader 四角方框装饰；音乐保留。

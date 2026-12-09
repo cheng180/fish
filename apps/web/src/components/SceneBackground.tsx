@@ -14,7 +14,11 @@ const MUSIC_VOLUME = 0.18;
 const BMF_BACKGROUNDS: Record<string, string> = {
   "/login": "marine-protected-areas",
   "/register": "blue-carbon-habitats",
-  "/upload": "sustainable-fisheries",
+  // 用户指定：upload 用 blue-carbon section=1，养殖场档案用 sustainable-fisheries section=1
+  "/upload": "blue-carbon-habitats",
+  "/farms": "sustainable-fisheries",
+  "/records": "sustainable-fisheries",
+  "/photos": "blue-carbon-habitats",
 };
 
 function journeyForPath(pathname: string): string {
@@ -22,6 +26,9 @@ function journeyForPath(pathname: string): string {
   if (pathname.startsWith("/login")) return BMF_BACKGROUNDS["/login"];
   if (pathname.startsWith("/register")) return BMF_BACKGROUNDS["/register"];
   if (pathname.startsWith("/upload")) return BMF_BACKGROUNDS["/upload"];
+  if (pathname.startsWith("/farms")) return BMF_BACKGROUNDS["/farms"];
+  if (pathname.startsWith("/records")) return BMF_BACKGROUNDS["/records"];
+  if (pathname.startsWith("/photos")) return BMF_BACKGROUNDS["/photos"];
   return BMF_BACKGROUNDS["/register"];
 }
 
@@ -102,7 +109,7 @@ export function SceneBackground() {
         ref={frameRef}
         className="scene-bg__frame"
         title="Blue Marine Foundation journey background"
-        src={`/the-sea-we-breathe/journeys/${slug}/?bg=1`}
+        src={`/the-sea-we-breathe/journeys/${slug}/?bg=1&section=1`}
         allow="autoplay"
         tabIndex={-1}
       />

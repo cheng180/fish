@@ -3348,5 +3348,14 @@ cookie_flags:'secure;samesite=none',
 })();
 </script>
 
+
+<script id="bmf-next-bridge">
+(function(){
+  var n=new URLSearchParams(location.search).get('next');
+  if(!n) return;
+  document.documentElement.style.background='#062b4a';
+  setTimeout(function(){location.replace(n)}, 900);
+})();
+</script>
 </body>
 </html><!-- WP Fastest Cache file was created in 0.393 seconds, on 15 December 2025 @ 4:07 pm --><!-- via php -->
