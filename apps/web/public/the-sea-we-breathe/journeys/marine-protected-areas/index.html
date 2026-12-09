@@ -3253,6 +3253,15 @@ cookie_flags:'secure;samesite=none',
   .fv-dive{display:inline-flex;align-items:center;gap:16px;margin-top:34px;padding:18px 30px;border:1px solid rgba(223,247,255,.55);color:#e9fbff;text-decoration:none;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.24em;text-transform:uppercase;background:rgba(2,24,42,.32);transition:.25s}
   .fv-dive:hover{background:rgba(130,225,250,.16);border-color:#dff7ff;transform:translateY(-2px)}
   .fv-note{margin-top:120px;font:500 9px "IBM Plex Mono",monospace;letter-spacing:.16em;color:rgba(176,230,247,.5);text-transform:uppercase}
+  .fv-oldstones{position:relative;height:100vh;min-height:620px;margin:0 calc(-1 * clamp(20px,6vw,80px));overflow:hidden;background:transparent}
+  #fv-old-stones-frame{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:transparent;filter:saturate(.95)}
+  .fv-stone-hotspot{position:absolute;top:18%;bottom:14%;border:0;background:transparent;cursor:pointer;z-index:3}
+  .fv-stone-hotspot--first{left:8%;width:38%}
+  .fv-stone-hotspot--second{right:8%;width:40%}
+  .fv-stone-hotspot span{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);opacity:0;color:#dff7ff;font:500 9px "IBM Plex Mono",monospace;letter-spacing:.18em;white-space:nowrap;transition:.2s}
+  .fv-stone-hotspot:hover span{opacity:.8}
+  .fv-oldstones:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(2,15,28,.2),transparent 16%,transparent 80%,rgba(2,15,28,.42))}
+  @media(max-width:680px){.fv-oldstones{height:76vh;min-height:460px;margin:0 -20px}.fv-stone-hotspot span{display:none}}
   @media(max-width:680px){.fv-stones{grid-template-columns:1fr;gap:24px;min-height:auto;padding:40px 0}.fv-stone{height:270px}.fv-text{padding:90px 0}.fv-sub{font-size:11px}}
 </style>
 <div id="fv-mpa-flow" aria-label="Fish Vision entry">
@@ -3261,9 +3270,10 @@ cookie_flags:'secure;samesite=none',
     <h1 class="fv-title">THE SEA<br><span>WE SEE</span></h1>
     <p class="fv-sub">A fish-farm video becomes masks, species, counts, health and risk. Dive into the data, one current at a time.</p>
     <div class="fv-scroll-hint">Scroll to discover / two stones below</div>
-    <section class="fv-stones" aria-label="Two stones">
-      <button class="fv-stone" type="button" data-stone="1" aria-label="First stone"><span class="num">01</span><b>THE FIRST STONE</b></button>
-      <button class="fv-stone" type="button" data-stone="2" aria-label="Second stone"><span class="num">02</span><b>THE SECOND STONE / OPEN</b></button>
+    <section class="fv-oldstones" aria-label="Old frontend stones">
+      <iframe id="fv-old-stones-frame" src="/home.html?debug=1&stones=1" title="Fish Vision old stone scene" scrolling="no" tabindex="-1"></iframe>
+      <button class="fv-stone-hotspot fv-stone-hotspot--first" type="button" aria-label="First stone" tabindex="-1"></button>
+      <button class="fv-stone-hotspot fv-stone-hotspot--second" type="button" aria-label="Second stone, open text"><span>CLICK THE SECOND STONE</span></button>
     </section>
     <section class="fv-text" id="fv-text">
       <div class="fv-kicker">// Mission / Team / System</div>
@@ -3287,7 +3297,20 @@ cookie_flags:'secure;samesite=none',
     if(++tries>80) clearInterval(t);
   },300);
   setTimeout(function(){ document.documentElement.classList.add('fv-started'); var l=document.querySelector('.js-site-loader'); if(l){l.style.display='none'} }, 1600);
-  var second=document.querySelector('[data-stone="2"]');
+  var oldFrame=document.getElementById('fv-old-stones-frame');
+  if(oldFrame){
+    oldFrame.addEventListener('load',function(){
+      try{
+        var d=oldFrame.contentDocument;
+        if(!d) return;
+        // 连接层：只隐藏旧页面自带的顶部导航/说明，不动旧 3D 场景和特效。
+        ['#fish-entry-nav','#fish-about'].forEach(function(sel){var el=d.querySelector(sel); if(el) el.style.display='none';});
+        d.documentElement.style.background='transparent';
+        if(d.body) d.body.style.background='transparent';
+      }catch(e){}
+    });
+  }
+  var second=document.querySelector('.fv-stone-hotspot--second');
   if(second) second.addEventListener('click',function(){ document.getElementById('fv-text').scrollIntoView({behavior:'smooth'}); });
   var flow=document.getElementById('fv-mpa-flow');
   if(flow){
