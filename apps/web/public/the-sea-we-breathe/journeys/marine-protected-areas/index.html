@@ -3221,11 +3221,12 @@ cookie_flags:'secure;samesite=none',
 <style id="fv-mpa-flow-style">
   .fv-mpa .header,.fv-mpa .js-header,.fv-mpa .hud-container,.fv-mpa .js-hud,.fv-mpa .audio-btn-container,
   .fv-mpa .js-audio-btn,.fv-mpa .journey-progress-container,.fv-mpa .js-project-nav,.fv-mpa .js-custom-cursor-container,
-  .fv-mpa .js-cursor-controller,.fv-mpa .js-site-loader,.fv-mpa .site-loader__square-container{display:none!important;visibility:hidden!important;pointer-events:none!important}
+  .fv-mpa .js-cursor-controller,.fv-mpa .js-site-loader,.fv-mpa .js-page-loader,.fv-mpa .page-loader,.fv-mpa .site-loader,
+  .fv-mpa .site-loader__square-container,.fv-mpa .js-site-loader-enter-container,.fv-mpa .js-site-loader-intro-container{display:none!important;visibility:hidden!important;pointer-events:none!important}
   .fv-mpa main,.fv-mpa [data-router-wrapper]{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
   .fv-mpa #gl,.fv-mpa canvas{display:block!important;opacity:1!important;visibility:visible!important}
   .fv-mpa body{overflow:hidden!important}
-  #fv-mpa-flow{position:fixed;inset:0;z-index:80;overflow-y:auto;overflow-x:hidden;color:#e9fbff;font-family:"Rajdhani","Trebuchet MS",sans-serif;scroll-behavior:smooth;background:radial-gradient(ellipse at 50% 25%,rgba(10,83,112,.08),rgba(1,13,25,.45) 70%);pointer-events:auto}
+  #fv-mpa-flow{position:fixed;inset:0;z-index:2147483000;display:block!important;visibility:visible!important;overflow-y:auto;overflow-x:hidden;color:#e9fbff;font-family:"Rajdhani","Trebuchet MS",sans-serif;scroll-behavior:smooth;background:radial-gradient(ellipse at 50% 25%,rgba(10,83,112,.08),rgba(1,13,25,.45) 70%);pointer-events:auto}
   #fv-mpa-flow .inner{max-width:1120px;margin:0 auto;padding:clamp(26px,7vh,90px) clamp(20px,6vw,80px) 120px}
   .fv-kicker{font:500 9px/1.7 "IBM Plex Mono",monospace;letter-spacing:.24em;text-transform:uppercase;color:rgba(176,230,247,.78)}
   .fv-title{margin:15px 0 16px;font:600 clamp(46px,7vw,110px)/.82 "Rajdhani",sans-serif;letter-spacing:-.055em;text-transform:uppercase}
@@ -3234,10 +3235,11 @@ cookie_flags:'secure;samesite=none',
   .fv-scroll-hint{margin-top:clamp(70px,20vh,180px);font:500 9px "IBM Plex Mono",monospace;letter-spacing:.22em;text-transform:uppercase;color:rgba(176,230,247,.7)}
   .fv-stones{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,7vw,90px);align-items:center;min-height:86vh;padding:8vh 0}
   .fv-stone{position:relative;height:clamp(250px,40vw,430px);border:0;background:transparent;cursor:pointer;padding:0;color:#dff7ff;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase}
-  .fv-stone:before{content:"";position:absolute;inset:8% 8% 12%;border-radius:48% 52% 44% 56% / 48% 44% 56% 52%;background:
+  .fv-stone[data-stone="1"]:before{transform:rotate(-7deg) scale(.84)}.fv-stone[data-stone="2"]:before{transform:rotate(5deg) scale(1.04)}.fv-stone[data-stone="1"]:hover:before{transform:rotate(-7deg) scale(.88) translateY(-6px)}.fv-stone[data-stone="2"]:hover:before{transform:rotate(5deg) scale(1.08) translateY(-10px)}
+  .fv-stone:before{content:"";position:absolute;inset:8% 8% 12%;border-radius:48% 52% 44% 56% / 48% 44% 56% 52%;clip-path:polygon(18% 8%,54% 2%,82% 18%,96% 48%,88% 78%,62% 98%,30% 92%,7% 68%,3% 34%);background:
     radial-gradient(ellipse at 36% 28%,rgba(151,232,250,.42),transparent 24%),
     radial-gradient(ellipse at 68% 72%,rgba(3,43,70,.75),transparent 55%),
-    linear-gradient(145deg,rgba(80,180,205,.72),rgba(15,76,105,.92) 55%,rgba(2,24,43,.96));
+    linear-gradient(145deg,rgba(178,215,221,.82),rgba(78,123,137,.92) 45%,rgba(19,52,66,.98) 78%,rgba(3,20,32,.98));
     box-shadow:inset -18px -20px 45px rgba(1,14,26,.6),inset 18px 16px 38px rgba(190,245,255,.16),0 35px 80px rgba(0,10,22,.38);
     filter:saturate(.92);transition:transform .3s,filter .3s}
   .fv-stone:after{content:"";position:absolute;inset:22% 22% 30%;border-radius:50%;background:radial-gradient(ellipse at 42% 35%,rgba(205,250,255,.14),transparent 55%);filter:blur(6px)}
@@ -3288,7 +3290,14 @@ cookie_flags:'secure;samesite=none',
   var second=document.querySelector('[data-stone="2"]');
   if(second) second.addEventListener('click',function(){ document.getElementById('fv-text').scrollIntoView({behavior:'smooth'}); });
   var flow=document.getElementById('fv-mpa-flow');
-  if(flow){ setTimeout(function(){ flow.focus(); }, 100); }
+  if(flow){
+    flow.tabIndex=0; setTimeout(function(){ flow.focus(); }, 100);
+    // BMF 页面自身有 scroll/虚拟滚动，直接在背景层上滚轮可能被吃掉；这里显式接管滚动。
+    flow.addEventListener('wheel', function(e){ e.preventDefault(); flow.scrollTop += e.deltaY; }, {passive:false});
+    var touchY=null;
+    flow.addEventListener('touchstart', function(e){ if(e.touches[0]) touchY=e.touches[0].clientY; }, {passive:true});
+    flow.addEventListener('touchmove', function(e){ if(touchY!==null && e.touches[0]){ flow.scrollTop += touchY-e.touches[0].clientY; touchY=e.touches[0].clientY; e.preventDefault(); } }, {passive:false});
+  }
 })();
 </script>
 
