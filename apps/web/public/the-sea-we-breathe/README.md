@@ -4,43 +4,33 @@
 - 用途：Fish Vision 前端首页/背景/转场镜像改造；只作本地视觉对照/原型，不发布为 Blue Marine 产品。
 - 资源：BMF 主题脚本、CSS、字体、WebGL 资源（ktx2/glb/audio/draco/basis）已镜像到 `wp-content/`。
 
-## 2026-12-10 三条路线版
+## 2026-12-10 当前流程
 
-- `/`：BMF 海洋首页原代码，Fish Vision 文案/Logo；外链 Google Fonts、jQuery 已删除，页面可离线加载。
-- 首页最后的 **Dive In** 锚点带 `data-transition='homeToJourneys'`，点击后由 BMF 原站转场（粒子涡流）进入 `/the-sea-we-breathe/journeys/`。
-- `/the-sea-we-breathe/journeys/`：BMF 原版 journeys 菜单页，只改了三张卡片的标题/说明/去向：
-  1. `FARM ARCHIVE / 养殖场档案` → `/farms`
-  2. `THE TWO STONES / 两块石头` → `/stones/index.html`
-  3. `SYSTEM MODULES / 系统其余模块` → `/system`
-  每张卡先落到对应 journey 场景页（保留 `journeysToJourney` 转场），再由 `?scene=1&next=` 跳到我们的路由。
-- `/stones/index.html`：只渲染旧前端的两块石头（`home.html?embed=1&stones=1` iframe），背景是 MPA 的 section=1 珊瑚水景；第二块石头的英文详情打开后出现 **Dive Deeper**，点击让背景 MPA 页播放原站 `journeyToJourney` 转场，再落到 `/login`。
-- `/system`：React 新增的“系统其余模块”入口页（视频/照片工作台、任务、报告、记录脊柱、个人中心）。
-- 登录/注册/上传/养殖场/记录背景：`SceneBackground` 同源驱动三个 journey 原页到 section=1 的动态场景，不用视频。
+- `/`：BMF 海洋首页原代码，Fish Vision 文案/Logo；**手动**点 `Let's Begin`，不再自动点击。
+- 滚到底 `DIVE IN` → `/the-sea-we-breathe/journeys/` 三条路线页（普通跳转）。
+- 三条路线（只改卡片文案/去向，保留 BMF 原生 `journeysToJourney` 粒子转场）：
+  1. `FARM ARCHIVE / 养殖场档案` → BCH 场景 → `/login?next=/farms`
+  2. `ANALYSIS SYSTEM / 处理分析系统` → SF 场景 → `/login?next=/upload`
+  3. `REPORT ARCHIVE / 报告记录` → MPA 场景 → `/login?next=/reports`
+- 路线页 head 里的 `fv-next-watch` 在场景页落地约 3.8s 后跳到登录页；Highway 换页不执行新页面 script，所以 watcher 必须常驻在路线页。
+- 登录/注册读取 `?next=`，认证后进入对应模块；登录 ↔ 注册链接都携带 `next`。
+- 业务页背景：`SceneBackground` 同源 iframe 加载 journey 页 `?section=1`；养殖场=BCH、工作台/任务/记录=SF、报告/登录=MPA；隐藏原站 header/HUD/loader。
+- 背景启动：浏览器要求用户手势，父页面在第一次 `pointerdown` 时把这次手势转给背景 iframe 的 Enter 按钮；不滚动背景 iframe、不无限重复点击（会重新触发 loader）。
+- 模块切换：`AppLayout` 淡出 app-shell 露出背景，`postMessage({type:"fv-transition"})` 让背景 BMF 页点击原站 `data-transition` 链接播放 `journeyToJourney`，约 2.4s 后切 React 路由。
+- 旧 igloo 3D 首页（石头/展厅/颗粒鱼）保留在 `/home.html` 作 legacy 对照，**不在主流程**；原展厅入口已移除。
 
-## 粒子涡流转场（重点）
+## 转场代码位置（theme.js）
 
-- 首页 → journeys 的转场类：`theme.js` 里的 `class La extends f.Z.Transition`（注册名 `homeToJourneys`）。
-- `out()` 中把 `Home.transitionPass.uniforms.uToScene` 置为 `JourneyMenu.savePass.renderTarget.texture`，用 4 秒把 `uProgress` 从 0 动画到 1，同时推 `Home.cameraYOffset`、`JourneyMenu.cameraYOffset`，播放 `bg.dive` / `bg.journeys` 音频，最后 `JourneyMenu.revealCurrents()`。
-- 截图里的海水粒子涡流就是这个 `Home.transitionPass`（`uFromScene/uToScene/uProgress` shader）叠加 JourneyMenu 的 currents 场景，不是单独的粒子系统。
-- 所以必须保留 BMF 原版 journeys 页（含 JourneyMenu/theme.js）；我们的三条路线只改卡片文案与 href，转场仍由原站代码播放。
-- journey 卡片之间的 `journeysToJourney`（`za`）使用 `CurrentTransition`/`savePass`/`fadeBg`；石头页的 Dive Deeper 复用它。
+- 首页 → journeys：`class La`（注册名 `homeToJourneys`），`Home.transitionPass` 的 `uProgress` 0→1，约 4s，后 `JourneyMenu.revealCurrents()`。
+- 路线卡 → journey：`za`（`journeysToJourney`），`CurrentTransition` / `savePass` / `fadeBg` / `bg.vortex*`。
+- 模块切换复用 `journeyToJourney`（`_a`）：由背景 journey 页里的原站 `data-transition` 链接触发。
 
-## 石头（2026-12-10 第二次修正）
+## 已知限制
 
-- 旧的石头不是并排的，而是同一屏 cube 场景里上下两块，滚动时一块一块出现。
-- 旧前端 App3D-fish40.js 里的真实结构：
-  - Be.cubes = [
-      { hash:"fish-species-detect", obj:"cube3", innerobject:"fish01" },
-      { hash:"fish-live-dead", obj:"cube1", innerobject:"overpass_logo" }
-    ]；两块石头使用的几何/内部图案本来就不同。
-  - class nF = cube 场景：Draco 几何 + ktx2 粗糙度/法线 + 内部图案 mesh3 + smoke + plexus + texts（石头上那圈技术文字）；
-  - jL = mouseFrost：鼠标移动时石面结霜/波纹的自定义 shader，材质 uniform tMouseFrost 在 onBeforeRender 里更新；
-  - aF = cubes 场景：scrollComposers/camera offset，滚动时两块石头依次进入画面；
-  - 点击石头 → webgl_switch_scene portfolio/<hash> → 详情场景（interior 文案 + 字号/错位文字特效），Close 返回；
-  - home-hints.js = 箭头、骷髅/糖/钻石贴纸、CLICK HERE，按 cube 世界坐标投影实时定位。
-- /stones.html 现在直接加载这个旧 cube 场景（不是 iframe 嵌旧首页）：
-  - 启动后 stones-page.js 把滚动锁在两块石头之间（h0 ~ h0+h1），一块一块滑动出现；
-  - 隐藏旧站顶部导航、说明、冰屋/展厅入口；
-  - 保留鼠标 frost 波纹、点击详情文字特效、CLICK HERE/贴纸/箭头；
-  - 第二块石头详情打开时显示 Dive deeper → /login。
-- 说明：这些特效属于旧 WebGL 引擎内部，headless Chrome 下旧引擎会卡在 loader（无报错），无法在本机截图验证；真实浏览器（用户截图那套）可正常渲染。若要求不加载旧引擎、纯抽 nF/mouseFrost/KL/详情场景，需要继续做代码级移植。
+- BMF 原站 loader 在部分环境很慢（headless 下可能一直停在 `LOADING EXPERIENCE`）；真实浏览器里如果也卡，需要把路线页换成 React 版三卡片。
+- 背景 WebGL 依赖用户手势，自动启动不稳定。
+- 模块切换转场依赖背景 iframe 的 BMF 引擎已启动。
+
+## 版权
+
+- BMF 站点与素材版权归 Blue Marine Foundation；本项目仅本地学习/原型对照，不对外发布、不再分发。

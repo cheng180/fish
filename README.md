@@ -74,30 +74,21 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 - 数据库：默认 `127.0.0.1:3306`，docker 容器名 `mysql-test`，库名 `fish`（可用 `MYSQL_CONTAINER` / `MYSQL_ROOT_PASSWORD` / `MYSQL_DATABASE` 环境变量覆盖）
 - 不想用脚本时的等价命令：`pnpm install` → `pnpm --filter @fish/api db:migrate` → `pnpm --filter @fish/api db:seed` → `pnpm dev`
 
-### 3D 首页与体积粒子展品
+### 海洋首页与三条路线入口（BMF 参考）
 
-首页 `/` 由 `apps/web/vite.config.ts` 的 `serve3dHome()` 直接返回 `apps/web/public/home.html`（不走 React）；`/login`、`/register`、`/tasks` 等仍走 React SPA。3D 资源在 `apps/web/public/assets/`，模型在 `apps/web/public/models/`。
+首页 `/` 由 `apps/web/vite.config.ts` 的 `serve3dHome()` 直接返回 BMF 镜像的 `the-sea-we-breathe/index.html`（不走 React）；`/login`、`/register`、`/upload` 等仍走 React SPA。BMF 的 HTML/CSS/theme.js/WebGL 资源在 `apps/web/public/the-sea-we-breathe/`。
 
-- 首页滚动到最后的展厅时，三个展品（SHARK / CRUCIAN CARP / CATFISH）由 15 万→25 万 GPGPU 粒子和 64³/128³ RGBA8 体积纹理渲染成鱼的散点雕塑；
-- 在展厅里**点击鱼模型 3 次**会把加载页的鱼模型采样成灰白粒子，颗粒缓慢散开并整体向右上角飘走，约 3.1s 后跳转 `/login`；两块可点击介绍石头旁使用下载的 Openclipart 灰白 Comic Arrow 贴图 + lusion.co 贴纸 + CLICK HERE；第一块石头放眼睛/钻石/骷髅，第二块放眼睛/棒棒糖/骷髅；点进哪块石头就只隐藏哪块石头的引导，另一块保留并继续环绕/显示；项目详情页隐藏顶部导航让 Close 按钮露出；箭头/贴纸/标签随石头投影动态换位并保持安全间距；
-- 首页最底部最后一屏的鱼群已改为 **6 条灰白颗粒鱼**（复用分析等待页的 `/models/fish/fish.glb` 采样点云），从画面左侧/下方游向右上角「进入系统」按钮；点击鱼群颗粒散开后进入登录，不再使用原来的单条实色低模鱼；
-- `/login`、`/register`、`/upload`、`/tasks` 等非首页路由复用**同一套首页 3D 代码**做背景：`SceneBackground` 通过 iframe 加载 `home.html?bg=1`，在雪山机位之间缓慢往返、隐藏导航和最后那屏大鱼，并带首页背景音乐 `music-highq.ogg`（浏览器策略下首次点击/按键后开始播放，音量 0.18）；
-- 体积纹理语义：RGB=外法线（
-*0.5+0.5`），A=有符号距离（`dist/4+0.5`，表面=0.5），由 `scripts/bake-fish-volumes.py` 从鱼网格烘焙；
-- 重新烘焙（需要 Python 3.11+、numpy、pillow，PATH 里有 `zstd`）：
-
-  ```powershell
-  python scripts/bake-fish-volumes.py            # 全部三个展品
-  python scripts/bake-fish-volumes.py grassy     # 只烘焙其中一个
-  ```
-
-  源模型在 `scripts/fish-volume-models/`（来源与许可见该目录 README），输出到 `apps/web/public/assets/images/volumes/`。
-- 首页右上角 3D 场景自带的 `////// MISSION` 文案下方，接 1-2 行**无边框**动态打字机文案（英文、等宽字体、右对齐，与首页原本文字同风格），循环介绍系统和四位成员（程鹏炜 / 姜瀚镇 / 刘浩洋 / 潘禹恒）。
-- 3D 资源基于第三方站点 igloo.inc 的公开页面做**本地学习/参照**，详见文末「第三方参考素材说明」。
+- 首页是 BMF 海洋场景，**手动**点 `Let's Begin` 进入；滚到底 `DIVE IN` 跳到 `/the-sea-we-breathe/journeys/` 的三条路线页。
+- 三条路线：**养殖场档案** `/farms`、**处理分析系统（视频工作台）** `/upload`、**报告记录** `/reports`。卡片保留 BMF 原生 `journeysToJourney` 粒子转场，转场后先到 `/login?next=模块`，登录/注册完成后再进对应模块（注册同样保留 next）。
+- `/login`、`/register` 和业务页背景：`SceneBackground` 用同源 iframe 加载 BMF journey 页 `?section=1`，隐藏原站 header/HUD/loader，**首次用户点击**时把这次手势转给背景 iframe 启动 WebGL（浏览器要求用户手势）；不再让父页面滚动背景 iframe。
+- 背景分配：养殖场=BCH 海岸、工作台/任务/记录=SF 鱼群、报告/登录=MPA 珊瑚。
+- 模块之间的切换：`AppLayout` 拦截站内链接，app-shell 淡出露出背景 iframe，`postMessage` 让背景 BMF 页播放原站 `journeyToJourney` 水流/粒子转场，约 2.4s 后再切 React 路由。
+- 旧的 igloo 3D 首页（含石头/展厅/颗粒鱼）仍保留在 `/home.html` 作为 legacy 对照，**不在主流程中**；原展厅入口已移除。
+- 体积粒子展品的烘焙脚本（`scripts/bake-fish-volumes.py`、`scripts/fish-volume-models/`）保留给 legacy 首页，不影响新的海洋首页。
 
 ### 业务页面（V2）
 
-登录后使用左侧导航（`AppLayout`）在以下页面间切换；所有页面共用首页同款动态 3D 雪山背景，右上角有「返回首页」。
+登录后使用顶部导航（`AppLayout`）在以下页面间切换；所有页面共用 BMF 动态场景背景，右上角有「返回首页」。
 
 | 页面 | 路由 | 主要功能 | 主要接口 |
 |---|---|---|---|

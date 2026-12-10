@@ -136,6 +136,14 @@ GET    /api/v1/internal/worker/jobs/:id/artifacts/:name
 - 管理台：用户、任务、模型版本和系统状态。
 
 前端技术建议：React + Vite + TypeScript；请求层使用统一 API client 和 TanStack Query；页面状态和上传状态分开管理。若用户提供视觉参考网站，先按 `web-craft-skill` 的“来源判定 → 基线 → 定点改造 → 运行时验收”执行，不凭空重写参考页面。
+前端入口与背景（2026-12-10）：
+
+- 首页 `/` 直接返回 BMF 镜像的 `apps/web/public/the-sea-we-breathe/index.html`（`vite.config.ts` 的 `serve3dHome()`），保留原站 WebGL/滚动/音频，只替换 Fish Vision 文案。
+- 首页 `DIVE IN` 进入 `/the-sea-we-breathe/journeys/` 三条路线页：养殖场档案 `/farms`、处理分析系统 `/upload`、报告记录 `/reports`。
+- 路线卡片保留 BMF 原生 `journeysToJourney` 粒子转场；落场景页后由路线页 head 的 `fv-next-watch` 跳到 `/login?next=模块`，登录/注册后再进模块。
+- 业务页背景由 `SceneBackground` 用同源 iframe 加载 BMF journey 页 `?section=1`（养殖场=BCH、工作台/任务/记录=SF、报告/登录=MPA），首次用户手势启动 WebGL，不在父页面滚动背景。
+- 模块切换由 `AppLayout` 触发：app-shell 淡出、背景 BMF 页播放 `journeyToJourney`，约 2.4s 后切 React 路由。
+- 详细设计见 `docs/design/modules/web-3d-home.md` 与 `docs/design/modules/web-pages-v2.md`。
 
 ### 3.2 TypeScript 业务后端模块
 

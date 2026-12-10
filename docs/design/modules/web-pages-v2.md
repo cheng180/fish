@@ -9,8 +9,9 @@
 ## 页面结构
 
 ```text
-/                 3D 首页（public/home.html；右上角 MISSION 下方 1-2 行无边框动态文案；点击鱼 3 次进登录）
-/login /register  认证页（同款 3D 背景 + 返回首页）
+/                 BMF 海洋首页（the-sea-we-breathe/index.html；手动 Let's Begin；滚到底 DIVE IN 进三条路线页）
+/the-sea-we-breathe/journeys/  三条路线：养殖场档案 / 视频工作台 / 报告记录（BMF 原生 journey 转场）
+/login /register  认证页（BMF journey 动态背景 + 返回首页；支持 ?next= 回跳模块）
 /farms            我的养殖场（卡片、创建、空状态）
 /farms/:id        养殖场详情（档案编辑、照片、汇总、建议、报告归档）
 /upload           视频工作台（选择养殖场 → 上传 → 创建任务 → 跳转等待页）
@@ -24,7 +25,9 @@
 ```
 
 - 全局布局：`layouts/AppLayout.tsx`（顶部导航 + 返回首页 + 退出）；`auth/RequireRole.tsx` 负责 ADMIN 门禁。
-- 全局背景：`components/SceneBackground.tsx` 用同源 iframe 加载 `home.html?bg=1&debug=1`，复用首页 3D 雪山；iframe `pointer-events:none`，不抢表单交互；音乐为首页 `music-highq.ogg`（首次用户手势后播放）。
+- 全局背景：`components/SceneBackground.tsx` 用同源 iframe 加载 BMF journey 页 `?section=1`（养殖场=BCH、工作台/任务/记录=SF、报告/登录=MPA），隐藏原站 header/HUD/loader；首次用户点击把手势转给背景 iframe 启动 WebGL；不再滚动背景 iframe。
+- 模块切换：`AppLayout` 拦截站内链接，app-shell 淡出露出背景，`postMessage` 让 BMF 页播放原站 `journeyToJourney` 转场，约 2.4s 后切 React 路由。
+- 认证回跳：`/login?next=/upload` 这类链接在登录/注册成功后进入 `next`；登录 ↔ 注册互相携带 `next`。
 - 认证页：`layouts/AuthLayout.tsx` 增加「返回首页」。
 
 ## 数据契约
@@ -59,5 +62,5 @@
 3. `/upload?farmId=` 上传的视频挂到对应养殖场，任务完成后 `/tasks/:id` 能看到报告与结果视频。
 4. `/reports` 可按关键词/养殖场/状态过滤并分页。
 5. `/admin` 仅 ADMIN 可访问，能看系统总览、启停用户、重试/取消任务。
-6. 所有页面背景为同款动态 3D 雪山，控制台无应用错误。
+6. 所有业务页背景为对应的 BMF journey `?section=1` 动态场景，控制台无应用错误；首次点击后背景能启动并持续渲染。
 7. `pnpm typecheck:web`、`pnpm test:web` 通过。
