@@ -773,20 +773,4 @@ html:not(.scene-bg-ready) .auth-card {
 
 
 
-/* ---------- 登录页/背景加载期间的海浪占位 ---------- */
-.scene-bg__waves {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 1.4s ease;
-}
-.scene-bg--frame-ready .scene-bg__waves {
-  opacity: 0;
-}
-.scene-bg__frame {
-  z-index: 0;
-}
+
