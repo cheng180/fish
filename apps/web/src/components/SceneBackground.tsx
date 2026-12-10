@@ -204,6 +204,8 @@ export function SceneBackground() {
     if (window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register")) {
       const startAuthLoop = window.setTimeout(() => {
         authTransitionTimer = window.setInterval(() => {
+          // 离开登录/注册页后停止循环转场，避免业务页背景一直跳
+          if (!window.location.pathname.startsWith("/login") && !window.location.pathname.startsWith("/register")) return;
           try {
             frameWin.postMessage(
               { type: "fv-transition", slug: authTransitionTargets[authTransitionIndex % authTransitionTargets.length] },
