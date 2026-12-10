@@ -2,3 +2,12 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+
+# GitHub language stats: BMF mirror / legacy vendored static sites
+apps/web/public/the-sea-we-breathe/** linguist-vendored
+apps/web/public/assets/** linguist-vendored
+apps/web/public/models/** linguist-vendored
+apps/web/public/spine/** linguist-vendored
+apps/web/public/*.html linguist-vendored
+apps/web/public/*.js linguist-vendored
+legacy/** linguist-vendored
