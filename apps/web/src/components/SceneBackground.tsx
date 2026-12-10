@@ -15,7 +15,7 @@ const MUSIC_VOLUME = 0.18;
 
 const BMF_BACKGROUNDS: Record<string, string> = {
   "/login": "marine-protected-areas",
-  "/register": "blue-carbon-habitats",
+  "/register": "marine-protected-areas",
   // 三个模块用三个不同的 section=1 场景，避免工作台/报告背景撞车。
   "/upload": "sustainable-fisheries",
   "/tasks": "sustainable-fisheries",
@@ -62,6 +62,10 @@ const HIDE_SELECTORS = [
   ".js-fixed-background",
   ".js-site-loader",
   ".site-loader__content",
+  ".js-ui",
+  ".js-intro-text",
+  ".fv-surface-link",
+  ".fv-github-link",
 ];
 
 type SceneReadyReason = "journey-ready" | "fallback-timeout";
@@ -69,8 +73,6 @@ type SceneReadyDetail = { reason: SceneReadyReason };
 
 export function SceneBackground() {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const wavesRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const readyRef = useRef(false);
   const fallbackTimerRef = useRef<number | undefined>(undefined);
@@ -78,71 +80,6 @@ export function SceneBackground() {
   // 背景切换由 App 的转场 postMessage 在 iframe 内部完成。
   const [slug] = useState(() => journeyForPath(window.location.pathname));
 
-
-  // 背景 iframe 出画很慢（尤其是登录页），用一层 canvas 海浪占位：
-  // 卡片立刻有动态海浪背景，等 iframe 真正 --ready 后再淡出，避免纯蓝等待。
-  useEffect(() => {
-    const canvas = wavesRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let width = 0;
-    let height = 0;
-    let raf = 0;
-    const resize = () => {
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener("resize", resize);
-    const particles = Array.from({ length: 190 }, () => ({
-      angle: Math.random() * Math.PI * 2,
-      radius: 0.14 + Math.random() * 0.92,
-      speed: 0.00045 + Math.random() * 0.0016,
-      size: 0.6 + Math.random() * 1.8,
-      alpha: 0.05 + Math.random() * 0.16,
-    }));
-    let last = performance.now();
-    const draw = (now: number) => {
-      const dt = Math.min(42, now - last);
-      last = now;
-      ctx.fillStyle = "rgba(3, 20, 34, 0.20)";
-      ctx.fillRect(0, 0, width, height);
-      const glow = ctx.createRadialGradient(width * 0.5, height * 0.35, 0, width * 0.5, height * 0.35, Math.max(width, height) * 0.75);
-      glow.addColorStop(0, "rgba(36, 156, 220, 0.10)");
-      glow.addColorStop(0.6, "rgba(8, 60, 96, 0.05)");
-      glow.addColorStop(1, "rgba(2, 16, 28, 0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, width, height);
-      const cx = width * 0.5;
-      const cy = height * 0.54;
-      for (const p of particles) {
-        p.angle += p.speed * dt;
-        const rx = width * 0.46 * p.radius;
-        const ry = height * 0.44 * p.radius;
-        const x = cx + Math.cos(p.angle) * rx;
-        const y = cy + Math.sin(p.angle) * ry * 0.62;
-        const x2 = cx + Math.cos(p.angle - 0.09) * rx;
-        const y2 = cy + Math.sin(p.angle - 0.09) * ry * 0.62;
-        ctx.strokeStyle = "rgba(126, 224, 255, " + p.alpha.toFixed(3) + ")";
-        ctx.lineWidth = p.size;
-        ctx.beginPath();
-        ctx.moveTo(x2, y2);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-      }
-      raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
-    };
-  }, []);
 
   const settleSceneReady = useCallback((reason: SceneReadyReason) => {
     if (readyRef.current) return;
@@ -178,7 +115,8 @@ export function SceneBackground() {
   // 同源控制背景 iframe：按照实测能出画的顺序驱动原站自己的按钮和滚动。
   useEffect(() => {
     const frame = frameRef.current;
-    if (!frame) return;
+    const frameWin = frame?.contentWindow;
+    if (!frame || !frameWin) return;
     const timers: number[] = [];
     let disposed = false;
 
@@ -230,7 +168,7 @@ export function SceneBackground() {
       }
     };
 
-    const revealDelay = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register") ? 20000 : 14000;
+    const revealDelay = 14000;
     const onLoad = () => {
       if (disposed) return;
       hideChromeEarly();
@@ -247,7 +185,6 @@ export function SceneBackground() {
           hideSiteUi();
           frame.style.opacity = "0.94";
           frame.classList.add("scene-bg__frame--ready");
-          sceneRef.current?.classList.add("scene-bg--frame-ready");
           settleSceneReady("journey-ready");
         }, revealDelay),
       );
@@ -261,6 +198,26 @@ export function SceneBackground() {
     };
     document.addEventListener("pointerdown", wakeBackground, { passive: true });
 
+    const authTransitionTargets = ["blue-carbon-habitats", "sustainable-fisheries", "marine-protected-areas"];
+    let authTransitionIndex = 0;
+    let authTransitionTimer = 0;
+    if (window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register")) {
+      const startAuthLoop = window.setTimeout(() => {
+        authTransitionTimer = window.setInterval(() => {
+          try {
+            frameWin.postMessage(
+              { type: "fv-transition", slug: authTransitionTargets[authTransitionIndex % authTransitionTargets.length] },
+              window.location.origin,
+            );
+            authTransitionIndex += 1;
+          } catch {
+            /* ignore */
+          }
+        }, 3600);
+      }, 10000);
+      timers.push(startAuthLoop);
+    }
+
     frame.addEventListener("load", onLoad);
     if (frame.contentDocument?.readyState === "complete") onLoad();
 
@@ -270,7 +227,8 @@ export function SceneBackground() {
       const holder = window as unknown as { __fishSceneFrame?: HTMLIFrameElement };
       if (holder.__fishSceneFrame === frame) delete holder.__fishSceneFrame;
       frame.removeEventListener("load", onLoad);
-      timers.forEach((id) => window.clearTimeout(id));
+      timers.forEach((id) => { window.clearTimeout(id); window.clearInterval(id); });
+      if (authTransitionTimer) window.clearInterval(authTransitionTimer);
     };
   }, [settleSceneReady]);
 
@@ -301,7 +259,7 @@ export function SceneBackground() {
   }, []);
 
   return (
-    <div className="scene-bg" aria-hidden="true" ref={sceneRef}>
+    <div className="scene-bg" aria-hidden="true">
       <iframe
         ref={frameRef}
         className="scene-bg__frame"
@@ -310,7 +268,6 @@ export function SceneBackground() {
         allow="autoplay"
         tabIndex={-1}
       />
-      <canvas ref={wavesRef} className="scene-bg__waves" />
       <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" />
       <div className="scene-bg__veil" />
     </div>
