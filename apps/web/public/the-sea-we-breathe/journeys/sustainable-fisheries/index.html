@@ -61,6 +61,9 @@ display: none !important;
 <style id="fv-no-cookie">.cmplz-cookiebanner,#cmplz-cookiebanner-container,.cmplz-cookiebanner-container{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
 <script id="fv-transition-bridge">
 (function () {
+  function signal() {
+    try { window.parent.postMessage({ type: 'fish-transition-start' }, location.origin); } catch (error) {}
+  }
   window.addEventListener('message', function (event) {
     if (event.origin !== location.origin || !event.data || event.data.type !== 'fv-transition') return;
     var slug = event.data.slug || '';
@@ -73,10 +76,10 @@ display: none !important;
       if (location.pathname.indexOf(path) >= 0) continue;
       if (!fallback) fallback = links[i];
       if (slug && path.indexOf('/' + slug) >= 0) {
-        try { links[i].click(); return; } catch (error) {}
+        try { signal(); links[i].click(); return; } catch (error) {}
       }
     }
-    if (fallback) { try { fallback.click(); } catch (error) {} }
+    if (fallback) { try { signal(); fallback.click(); } catch (error) {} }
   });
 })();
 </script>

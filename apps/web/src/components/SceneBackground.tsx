@@ -94,10 +94,23 @@ export function SceneBackground() {
   useEffect(() => {
     readyRef.current = false;
     document.documentElement.classList.remove(SCENE_READY_CLASS);
+    const isAuthPage = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register");
+    if (isAuthPage) {
+      document.documentElement.classList.add("auth-channel-pending");
+      document.documentElement.classList.remove("auth-channel-started");
+    }
+    let authFallback = 0;
+    if (isAuthPage) {
+      authFallback = window.setTimeout(() => document.documentElement.classList.add("auth-channel-started"), 8000);
+    }
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       const data = event.data as { type?: string } | null;
       if (data && data.type === "fish-bg-ready") settleSceneReady("journey-ready");
+      if (data && data.type === "fish-transition-start") {
+        // 先让通道露出 0.7s，再让登录卡片浮现，避免“卡片和通道同时出现”。
+        window.setTimeout(() => document.documentElement.classList.add("auth-channel-started"), 700);
+      }
     };
     window.addEventListener("message", onMessage);
     fallbackTimerRef.current = window.setTimeout(
@@ -107,6 +120,9 @@ export function SceneBackground() {
     return () => {
       window.removeEventListener("message", onMessage);
       window.clearTimeout(fallbackTimerRef.current);
+      if (authFallback) window.clearTimeout(authFallback);
+      document.documentElement.classList.remove("auth-channel-pending");
+      document.documentElement.classList.remove("auth-channel-started");
       readyRef.current = false;
       document.documentElement.classList.remove(SCENE_READY_CLASS);
     };
@@ -168,7 +184,7 @@ export function SceneBackground() {
       }
     };
 
-    const revealDelay = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register") ? 10000 : 14000;
+    const revealDelay = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register") ? 1200 : 14000;
     const onLoad = () => {
       if (disposed) return;
       hideChromeEarly();
@@ -198,18 +214,18 @@ export function SceneBackground() {
     };
     document.addEventListener("pointerdown", wakeBackground, { passive: true });
 
-    // 登录页只播一次原站 journeyToJourney 通道，作为卡片背后的临时背景；
-    // 不再循环，免得登录背景一直跳。
+    const authTransitionTargets = ["blue-carbon-habitats", "sustainable-fisheries"];
     let authTransitionTimer = 0;
     if (window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register")) {
-      authTransitionTimer = window.setTimeout(() => {
-        try {
-          frameWin.postMessage({ type: "fv-transition", slug: "blue-carbon-habitats" }, window.location.origin);
-        } catch {
-          /* ignore */
-        }
-      }, 9000);
-      timers.push(authTransitionTimer);
+      [3000, 7000].forEach((ms, index) => {
+        timers.push(window.setTimeout(() => {
+          try {
+            frameWin.postMessage({ type: "fv-transition", slug: authTransitionTargets[index % authTransitionTargets.length] }, window.location.origin);
+          } catch {
+            /* ignore */
+          }
+        }, ms));
+      });
     }
 
     frame.addEventListener("load", onLoad);
