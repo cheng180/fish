@@ -617,6 +617,7 @@
   }
 
   html.scene-bg-ready .workspace-grid .panel {
+    opacity: 1;
     animation:
       scene-card-enter 760ms cubic-bezier(0.22, 0.92, 0.3, 1) both,
       scene-card-float 7.5s ease-in-out 1s infinite;
@@ -661,4 +662,77 @@
   .photo-gallery {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* ---------- BMF 深色场景背景上的可读性 ---------- */
+.hero .eyebrow,
+.section-heading h2,
+.hero .hero-status {
+  color: #cfefff !important;
+  text-shadow: 0 2px 16px rgba(0, 10, 22, .55);
+}
+
+.hero h1 {
+  color: #f4fbff !important;
+  text-shadow: 0 3px 26px rgba(0, 10, 22, .6);
+}
+
+.hero-copy,
+.farm-hero p,
+.farm-hero .hero-copy {
+  color: rgba(238, 248, 255, .86) !important;
+  text-shadow: 0 1px 12px rgba(0, 10, 22, .5);
+}
+
+
+/* ---------- 模块切换：BMF 背景转场 ---------- */
+html.fv-warp .app-shell {
+  opacity: 0 !important;
+  transition: opacity .55s ease;
+  pointer-events: none;
+}
+html.fv-warp body {
+  background: #04182a !important;
+}
+
+
+/* ---------- 顶栏在 BMF 亮色水面背景上的可读性 ---------- */
+.topbar-v2 {
+  background: rgba(2, 18, 32, .62) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(223, 247, 255, .14) !important;
+  border-radius: 0 0 14px 14px;
+  padding: 10px 18px !important;
+}
+
+.topbar-v2 .brand {
+  color: #f4fbff !important;
+  text-shadow: 0 1px 12px rgba(0, 8, 18, .55);
+}
+
+.topbar-v2 .topnav a {
+  color: rgba(234, 248, 255, .82) !important;
+  text-shadow: 0 1px 10px rgba(0, 8, 18, .45);
+}
+
+.topbar-v2 .topnav a:hover,
+.topbar-v2 .topnav a.active {
+  color: #ffffff !important;
+}
+
+.topbar-v2 .topnav a.active {
+  border-bottom-color: #eafaff !important;
+}
+
+.topbar-v2 .topbar-user .badge,
+.topbar-v2 .badge.muted {
+  color: rgba(234, 248, 255, .82) !important;
+  background: rgba(255, 255, 255, .12) !important;
+}
+
+.topbar-v2 .ghost-button.compact {
+  color: #eef8ff !important;
+  border-color: rgba(223, 247, 255, .35) !important;
 }

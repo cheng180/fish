@@ -125,9 +125,14 @@
   border: 0;
   pointer-events: none;
   object-fit: cover;
-  opacity: 0.92;
+  opacity: 0;
+  transition: opacity 1.6s ease;
   /* BMF 水下视频偏深，压一点亮度避免抢表单 */
   filter: saturate(0.9) brightness(0.86);
+}
+
+.scene-bg__frame--ready {
+  opacity: 0.96 !important;
 }
 
 .scene-bg audio {

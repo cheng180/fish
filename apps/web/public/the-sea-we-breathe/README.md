@@ -1,44 +1,46 @@
 # Blue Marine Foundation 镜像（本地对照）
 
 - 来源：<https://www.bluemarinefoundation.com/the-sea-we-breathe/>
-- 用途：Fish Vision 前端首页镜像改造；只作本地视觉对照/原型，不发布为 Blue Marine 产品。
-- 改造方式：保留 BMF 原始 HTML/CSS/theme.js/WebGL 资源和 loader/滚动/音频逻辑，只定点替换 Fish Vision 文案、品牌和入口链接。
-- 资源：BMF 主题脚本、CSS、字体、首页 WebGL 资源（ktx2/glb/audio/draco/basis）已镜像到 `wp-content/`；bch 视频单独放在 `apps/web/public/assets/videos/bmf/`。
-- 版权/许可：BMF 站点为第三方站点，镜像仅用于本项目本地原型验证；对外发布前必须替换/授权资源。
-- 当前实现：
-  - 首页 Dive In 使用 BMF 原生的 `homeToJourneys` 转场：先进入 BMF journey 镜像页，再通过 `?next=` 重定向到旧前端石头场景；
-  - 登录/注册/上传背景是三个 BMF journey 页面本身（`?bg=1` iframe），隐藏原站 UI，保留该页自己的首屏动态渲染/视频资源；
-  - 展厅复用旧前端三条鱼模型和 `fish-swarm` 三击粒子转场，背景替换为 BMF bch journey 页面；
-  - journeys 菜单页仍保留三入口，但入口指向旧前端的 stones / entry 场景。
-- 当前限制：
-  - 背景页在 WebGL 不可用或首屏未初始化时会显示该页自己的首屏视频作为兜底；
-  - 旧前端冰屋/石头仍使用旧渲染；BMF 展厅背景目前只到 iframe 层，还没有把旧 detail 场景透明合成进去；
-  - 其他页面目录切换尚未全部套 BMF transition，只有首页 Dive In 使用原生 BMF 转场。
+- 用途：Fish Vision 前端首页/背景/转场镜像改造；只作本地视觉对照/原型，不发布为 Blue Marine 产品。
+- 资源：BMF 主题脚本、CSS、字体、WebGL 资源（ktx2/glb/audio/draco/basis）已镜像到 `wp-content/`。
 
-## 2026-12-09 重构说明
+## 2026-12-10 三条路线版
 
-- 首页恢复 BMF 原版两步进入（Let's Begin → Dive In），不再加自动跳转/自绘兜底按钮。
-- 首页 Dive In 直接进入镜像 MPA journey 页面，不再跳旧前端。
-- MPA journey 页面叠加 Fish Vision 的滚动层：两块石头 → 第二块石头 → 文字/团队 → Dive In。
-- MPA 文字区 Dive In 使用 BMF `journeyToJourney` 原转场进入 BCH 背景页，再 `?next=/login` 落到我们的登录页。
-- 登录背景 = MPA；注册/upload = BCH；`/farms`、`/records` = sustainable-fisheries；均使用 `?bg=1&section=1` 的镜像页面 iframe。
-- 隐藏 BMF site-loader 四角方框装饰；音乐保留。
+- `/`：BMF 海洋首页原代码，Fish Vision 文案/Logo；外链 Google Fonts、jQuery 已删除，页面可离线加载。
+- 首页最后的 **Dive In** 锚点带 `data-transition='homeToJourneys'`，点击后由 BMF 原站转场（粒子涡流）进入 `/the-sea-we-breathe/journeys/`。
+- `/the-sea-we-breathe/journeys/`：BMF 原版 journeys 菜单页，只改了三张卡片的标题/说明/去向：
+  1. `FARM ARCHIVE / 养殖场档案` → `/farms`
+  2. `THE TWO STONES / 两块石头` → `/stones/index.html`
+  3. `SYSTEM MODULES / 系统其余模块` → `/system`
+  每张卡先落到对应 journey 场景页（保留 `journeysToJourney` 转场），再由 `?scene=1&next=` 跳到我们的路由。
+- `/stones/index.html`：只渲染旧前端的两块石头（`home.html?embed=1&stones=1` iframe），背景是 MPA 的 section=1 珊瑚水景；第二块石头的英文详情打开后出现 **Dive Deeper**，点击让背景 MPA 页播放原站 `journeyToJourney` 转场，再落到 `/login`。
+- `/system`：React 新增的“系统其余模块”入口页（视频/照片工作台、任务、报告、记录脊柱、个人中心）。
+- 登录/注册/上传/养殖场/记录背景：`SceneBackground` 同源驱动三个 journey 原页到 section=1 的动态场景，不用视频。
 
-## 架构调查结论（2026-12-09）
+## 粒子涡流转场（重点）
 
-### 旧前端
-- 完整可运行旧前端：`D:\deepfish\igloo-mirror`（fish35 构建版）；项目内对应 `/apps/web/public/home.html` + `App3D-fish40.js` + `index-fish40.js`。
-- 旧 App3D 场景：`igloo`（冰屋）、`cubes`（两块石头）、`entry`（鱼粒子/展厅）；三击鱼后触发 `fish-swarm` 事件。
-- 旧前端没有 source map，只有构建产物；因此 stones 模块目前用 iframe 原样加载，不重写。
+- 首页 → journeys 的转场类：`theme.js` 里的 `class La extends f.Z.Transition`（注册名 `homeToJourneys`）。
+- `out()` 中把 `Home.transitionPass.uniforms.uToScene` 置为 `JourneyMenu.savePass.renderTarget.texture`，用 4 秒把 `uProgress` 从 0 动画到 1，同时推 `Home.cameraYOffset`、`JourneyMenu.cameraYOffset`，播放 `bg.dive` / `bg.journeys` 音频，最后 `JourneyMenu.revealCurrents()`。
+- 截图里的海水粒子涡流就是这个 `Home.transitionPass`（`uFromScene/uToScene/uProgress` shader）叠加 JourneyMenu 的 currents 场景，不是单独的粒子系统。
+- 所以必须保留 BMF 原版 journeys 页（含 JourneyMenu/theme.js）；我们的三条路线只改卡片文案与 href，转场仍由原站代码播放。
+- journey 卡片之间的 `journeysToJourney`（`za`）使用 `CurrentTransition`/`savePass`/`fadeBg`；石头页的 Dive Deeper 复用它。
 
-### BMF 转场
-- `theme.js` 是 Webpack + Highway.js + WebGL composer；分页转场类：
-  - `homeToJourneys` = `La`
-  - `homeToJourney` = `Wa`
-  - `journeysToJourney` = `za`
-  - `journeyToJourneys` = `Ua`
-  - `journeyToJourney` = `_a`
-  - `journeyToHome` = `Ba`
-- `journeyToJourney` 使用 `CurrentTransition.show/hide`、`savePass`、`fadeBg`、`bg.vortex*` 音频；首页 Dive In 使用 `Home.transitionPass` 的 `uFromScene/uToScene/uProgress` shader 和相机偏移。
-- 这些类依赖 BMF runtime 的 `Gl`、composer、`Home`、`JourneyMenu`、render targets，不能单独 copy 出来；当前实现是 iframe 载入 BMF journey 页面，由页面里原生带 `data-transition` 的链接触发转场。
-- Gallery 三击：`/sea-gallery.html` 覆盖层加载 MPA 页 `?autoTransition=blue-carbon-habitats`，自动点击原站 `journeyToJourney` 链接，等 6.5s 再进入 `/login`。
+## 石头（2026-12-10 第二次修正）
+
+- 旧的石头不是并排的，而是同一屏 cube 场景里上下两块，滚动时一块一块出现。
+- 旧前端 App3D-fish40.js 里的真实结构：
+  - Be.cubes = [
+      { hash:"fish-species-detect", obj:"cube3", innerobject:"fish01" },
+      { hash:"fish-live-dead", obj:"cube1", innerobject:"overpass_logo" }
+    ]；两块石头使用的几何/内部图案本来就不同。
+  - class nF = cube 场景：Draco 几何 + ktx2 粗糙度/法线 + 内部图案 mesh3 + smoke + plexus + texts（石头上那圈技术文字）；
+  - jL = mouseFrost：鼠标移动时石面结霜/波纹的自定义 shader，材质 uniform tMouseFrost 在 onBeforeRender 里更新；
+  - aF = cubes 场景：scrollComposers/camera offset，滚动时两块石头依次进入画面；
+  - 点击石头 → webgl_switch_scene portfolio/<hash> → 详情场景（interior 文案 + 字号/错位文字特效），Close 返回；
+  - home-hints.js = 箭头、骷髅/糖/钻石贴纸、CLICK HERE，按 cube 世界坐标投影实时定位。
+- /stones.html 现在直接加载这个旧 cube 场景（不是 iframe 嵌旧首页）：
+  - 启动后 stones-page.js 把滚动锁在两块石头之间（h0 ~ h0+h1），一块一块滑动出现；
+  - 隐藏旧站顶部导航、说明、冰屋/展厅入口；
+  - 保留鼠标 frost 波纹、点击详情文字特效、CLICK HERE/贴纸/箭头；
+  - 第二块石头详情打开时显示 Dive deeper → /login。
+- 说明：这些特效属于旧 WebGL 引擎内部，headless Chrome 下旧引擎会卡在 loader（无报错），无法在本机截图验证；真实浏览器（用户截图那套）可正常渲染。若要求不加载旧引擎、纯抽 nF/mouseFrost/KL/详情场景，需要继续做代码级移植。

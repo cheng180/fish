@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -16,7 +14,6 @@
 <link rel="preload" as="script" href="/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/manifest.js">
 <link rel="preload" as="script" href="/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/vendor.js">
 <link rel="preload" as="script" href="/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/theme.js">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="font" href="/the-sea-we-breathe/wp-content/themes/bmf/public//fonts/ttlakes-medium.woff2" crossorigin="">
 <link rel="preload" as="font" href="/the-sea-we-breathe/wp-content/themes/bmf/public//fonts/ttlakes-condensed-medium.woff2" crossorigin="">
 <meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />
@@ -61,6 +58,22 @@ var wpml_cookies = {"wp-wpml_current_language":{"value":"en","expires":1,"path":
 <style>.cmplz-hidden {
 display: none !important;
 }</style>
+<style id="fv-no-cookie">.cmplz-cookiebanner,#cmplz-cookiebanner-container,.cmplz-cookiebanner-container{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
+<script id="fv-transition-bridge">
+(function () {
+  window.addEventListener('message', function (event) {
+    if (event.origin !== location.origin || !event.data || event.data.type !== 'fv-transition') return;
+    var current = location.pathname;
+    var links = document.querySelectorAll('a[data-transition]');
+    for (var i = 0; i < links.length; i += 1) {
+      var href = links[i].getAttribute('href') || '';
+      if (href.indexOf('/the-sea-we-breathe/journeys/') !== 0) continue;
+      if (current.indexOf(href.split('?')[0].replace(/\/$/, '')) >= 0 && href.indexOf('?') < 0) continue;
+      try { links[i].click(); return; } catch (error) {}
+    }
+  });
+})();
+</script>
 </head>
 <body
 class="wp-singular page page-id-14 page-child parent-pageid-12 wp-embed-responsive wp-theme-bmf webgl-page page-template-mpa"
@@ -3144,8 +3157,7 @@ value="1"/>
 </div>
 </div>
 <div id="cmplz-manage-consent" data-nosnippet="true"><button class="cmplz-btn cmplz-hidden cmplz-manage-consent manage-consent-1">Manage Cookie consent</button>
-</div><script defer="defer" src="//ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js" id="jquery-js"></script>
-<script defer="defer" src="/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/manifest.js" id="manifest-js"></script>
+</div><script defer="defer" src="/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/manifest.js" id="manifest-js"></script>
 <script defer="defer" src="/the-sea-we-breathe/wp-content/themes/bmf/public//scripts/vendor.js" id="vendor-js"></script>
 <script id="theme-js-extra">
 var globalData = {"publicUrl":"/the-sea-we-breathe/wp-content/themes/bmf/public/","assetsUrl":"/the-sea-we-breathe/wp-content/themes/bmf/resources/assets/"};
@@ -3168,14 +3180,16 @@ cookie_flags:'secure;samesite=none',
 </script>		
 
 <style id="bmf-bg-mode-style">
-  html.bmf-bg, html.bmf-bg body{overflow:auto!important;overflow-x:hidden!important;background:#062b4a!important;cursor:default!important}
+  html.bmf-bg, html.bmf-bg body{overflow:hidden!important;background:#062b4a!important;cursor:default!important}
   html.bmf-bg .header,html.bmf-bg nav,html.bmf-bg .js-navbar,html.bmf-bg .hud,html.bmf-bg .js-hud,
-  html.bmf-bg .audio,html.bmf-bg .js-audio,html.bmf-bg .site-loader,html.bmf-bg .page-loader,
-  html.bmf-bg .js-site-loader,html.bmf-bg .journey-progress-container,html.bmf-bg .js-journey-progress,
+  html.bmf-bg .audio,html.bmf-bg .js-audio,html.bmf-bg .page-loader,
+  html.bmf-bg .journey-progress-container,html.bmf-bg .js-journey-progress,
   html.bmf-bg .js-custom-cursor-container,html.bmf-bg .js-cursor-controller,html.bmf-bg .js-ui,
   html.bmf-bg #modal-container,html.bmf-bg .modal-container,html.bmf-bg .cookie,html.bmf-bg .js-cookie-notice,
   html.bmf-bg .scroll-indicator,html.bmf-bg .js-scroll-indicator{display:none!important;visibility:hidden!important;pointer-events:none!important}
-  html.bmf-bg main,html.bmf-bg .js-reveal-on-load,html.bmf-bg [data-router-wrapper]{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+  /* 注意：站点 loader / main / router wrapper 只做透明，不能 display:none，否则引擎的尺寸测量会卡住不初始化 */
+  html.bmf-bg main,html.bmf-bg .js-reveal-on-load,html.bmf-bg .js-reveal-on-load-mobile,html.bmf-bg [data-router-wrapper]{opacity:0!important;pointer-events:none!important}
+  html.bmf-bg .js-site-loader{opacity:0!important;visibility:visible!important;pointer-events:none!important}
   html.bmf-bg #gl,html.bmf-bg canvas{display:block!important;opacity:1!important;visibility:visible!important;pointer-events:none!important}
   html.bmf-bg .js-fixed-background{opacity:1!important;visibility:visible!important;display:block!important}
 </style>
@@ -3184,23 +3198,14 @@ cookie_flags:'secure;samesite=none',
   if(!new URLSearchParams(location.search).has('bg')) return;
   document.documentElement.classList.add('bmf-bg');
   try{window.scrollTo(0,0)}catch(e){}
-  // 背景页也保留它自己的首屏视频作为 WebGL 未出画/透明时的底；这不是另找的视频。
-  (function(){
-    var srcEl=document.querySelector('video[data-src-desktop]');
-    if(!srcEl) return;
-    var src=srcEl.getAttribute('data-src-desktop')||srcEl.getAttribute('src');
-    if(!src) return;
-    var v=document.createElement('video');
-    v.src=src; v.muted=true; v.loop=true; v.autoplay=true; v.playsInline=true; v.setAttribute('aria-hidden','true');
-    v.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none;background:#062b4a';
-    document.body.insertBefore(v,document.body.firstChild);
-    var play=function(){v.play().catch(function(){})}; play(); setTimeout(play,800);
-  })();
-  var tries=0,t=setInterval(function(){
-    var b=document.querySelector('.js-enter-site');
-    if(b){try{b.click()}catch(e){};clearInterval(t)}
-    if(++tries>120)clearInterval(t);
-  },250);
+  var tries=0,t=setInterval(function(){ var els=document.querySelectorAll('.js-enter-site'); for(var i=0;i<els.length;i++){ try{els[i].click()}catch(e){} } if(++tries>160)clearInterval(t); },400);
+  window.addEventListener('message', function (event) {
+    if (event.origin !== location.origin || !event.data || event.data.type !== 'fish-dive-deeper') return;
+    var link = document.querySelector("a[data-transition][href*='blue-carbon-habitats']");
+    if (!link) return;
+    link.setAttribute('href', '/the-sea-we-breathe/journeys/blue-carbon-habitats/?bg=1&next=%2Flogin');
+    try { link.click(); } catch (error) {}
+  });
   function signal(){
     var c=document.querySelector('#gl');
     if(!c){c=document.querySelector('canvas')}
@@ -3214,113 +3219,10 @@ cookie_flags:'secure;samesite=none',
   }
   var n=0,it=setInterval(function(){if(signal()||++n>120)clearInterval(it)},250);
   // 背景页允许滚动前进：登录/上传 UI 在上层，背景自己缓慢滚动。
-  setTimeout(function(){var y=0;setInterval(function(){try{y+=1;window.scrollTo(0,y)}catch(e){}},90)},1400);
+  
 })();
 </script>
 
-
-
-<style id="fv-mpa-flow-style">
-  .fv-mpa .header,.fv-mpa .js-header,.fv-mpa .hud-container,.fv-mpa .js-hud,.fv-mpa .audio-btn-container,
-  .fv-mpa .js-audio-btn,.fv-mpa .journey-progress-container,.fv-mpa .js-project-nav,.fv-mpa .js-custom-cursor-container,
-  .fv-mpa .js-cursor-controller,.fv-mpa .js-site-loader,.fv-mpa .js-page-loader,.fv-mpa .page-loader,.fv-mpa .site-loader,
-  .fv-mpa .site-loader__square-container,.fv-mpa .js-site-loader-enter-container,.fv-mpa .js-site-loader-intro-container{display:none!important;visibility:hidden!important;pointer-events:none!important}
-  .fv-mpa main,.fv-mpa [data-router-wrapper]{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-  .fv-mpa #gl,.fv-mpa canvas{display:block!important;opacity:1!important;visibility:visible!important}
-  .fv-mpa body{overflow:hidden!important}
-  #fv-mpa-flow{position:fixed;inset:0;z-index:2147483000;display:block!important;visibility:visible!important;overflow-y:auto;overflow-x:hidden;color:#e9fbff;font-family:"Rajdhani","Trebuchet MS",sans-serif;scroll-behavior:smooth;background:radial-gradient(ellipse at 50% 25%,rgba(10,83,112,.08),rgba(1,13,25,.45) 70%);pointer-events:auto}
-  #fv-mpa-flow .inner{max-width:1120px;margin:0 auto;padding:0 clamp(20px,6vw,80px) 120px}
-  .fv-kicker{font:500 9px/1.7 "IBM Plex Mono",monospace;letter-spacing:.24em;text-transform:uppercase;color:rgba(176,230,247,.78)}
-  .fv-title{margin:15px 0 16px;font:600 clamp(46px,7vw,110px)/.82 "Rajdhani",sans-serif;letter-spacing:-.055em;text-transform:uppercase}
-  .fv-title span{display:block;color:transparent;-webkit-text-stroke:1px #dff7ff}
-  .fv-sub{max-width:500px;color:rgba(233,251,255,.72);font-size:14px;line-height:1.65;letter-spacing:.02em}
-  .fv-scroll-hint{margin-top:clamp(70px,20vh,180px);font:500 9px "IBM Plex Mono",monospace;letter-spacing:.22em;text-transform:uppercase;color:rgba(176,230,247,.7)}
-  .fv-stones{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,7vw,90px);align-items:center;min-height:86vh;padding:8vh 0}
-  .fv-stone{position:relative;height:clamp(250px,40vw,430px);border:0;background:transparent;cursor:pointer;padding:0;color:#dff7ff;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase}
-  .fv-stone[data-stone="1"]:before{transform:rotate(-7deg) scale(.84)}.fv-stone[data-stone="2"]:before{transform:rotate(5deg) scale(1.04)}.fv-stone[data-stone="1"]:hover:before{transform:rotate(-7deg) scale(.88) translateY(-6px)}.fv-stone[data-stone="2"]:hover:before{transform:rotate(5deg) scale(1.08) translateY(-10px)}
-  .fv-stone:before{content:"";position:absolute;inset:8% 8% 12%;border-radius:48% 52% 44% 56% / 48% 44% 56% 52%;clip-path:polygon(18% 8%,54% 2%,82% 18%,96% 48%,88% 78%,62% 98%,30% 92%,7% 68%,3% 34%);background:
-    radial-gradient(ellipse at 36% 28%,rgba(151,232,250,.42),transparent 24%),
-    radial-gradient(ellipse at 68% 72%,rgba(3,43,70,.75),transparent 55%),
-    linear-gradient(145deg,rgba(178,215,221,.82),rgba(78,123,137,.92) 45%,rgba(19,52,66,.98) 78%,rgba(3,20,32,.98));
-    box-shadow:inset -18px -20px 45px rgba(1,14,26,.6),inset 18px 16px 38px rgba(190,245,255,.16),0 35px 80px rgba(0,10,22,.38);
-    filter:saturate(.92);transition:transform .3s,filter .3s}
-  .fv-stone:after{content:"";position:absolute;inset:22% 22% 30%;border-radius:50%;background:radial-gradient(ellipse at 42% 35%,rgba(205,250,255,.14),transparent 55%);filter:blur(6px)}
-  .fv-stone:hover:before{transform:translateY(-10px) rotate(-1deg);filter:saturate(1.2) brightness(1.1)}
-  .fv-stone b{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-weight:500;color:rgba(233,251,255,.8);white-space:nowrap}
-  .fv-stone .num{position:absolute;left:12%;top:14%;font:500 10px "IBM Plex Mono",monospace;color:rgba(225,249,255,.7)}
-  .fv-text{min-height:100vh;padding:18vh 0 16vh;max-width:740px}
-  .fv-text h2{margin:0 0 20px;font:600 clamp(40px,6vw,88px)/.86 "Rajdhani",sans-serif;text-transform:uppercase;letter-spacing:-.045em}
-  .fv-text p{max-width:590px;margin:0 0 18px;color:rgba(233,251,255,.78);font-size:15px;line-height:1.7}
-  .fv-text .team{font:500 10px/1.8 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(176,230,247,.75)}
-  .fv-dive{display:inline-flex;align-items:center;gap:16px;margin-top:34px;padding:18px 30px;border:1px solid rgba(223,247,255,.55);color:#e9fbff;text-decoration:none;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.24em;text-transform:uppercase;background:rgba(2,24,42,.32);transition:.25s}
-  .fv-dive:hover{background:rgba(130,225,250,.16);border-color:#dff7ff;transform:translateY(-2px)}
-  .fv-note{margin-top:120px;font:500 9px "IBM Plex Mono",monospace;letter-spacing:.16em;color:rgba(176,230,247,.5);text-transform:uppercase}
-  .fv-oldstones{position:relative;height:100vh;min-height:620px;margin:0 calc(-1 * clamp(20px,6vw,80px));overflow:hidden;background:transparent}
-  #fv-old-stones-frame{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:transparent;filter:saturate(.95);opacity:1}
-  .fv-stone-hotspot{position:absolute;top:18%;bottom:14%;border:0;background:transparent;cursor:pointer;z-index:3}
-  .fv-stone-hotspot--first{left:8%;width:38%}
-  .fv-stone-hotspot--second{right:8%;width:40%}
-  .fv-stone-hotspot span{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);opacity:0;color:#dff7ff;font:500 9px "IBM Plex Mono",monospace;letter-spacing:.18em;white-space:nowrap;transition:.2s}
-  .fv-stone-hotspot:hover span{opacity:.8}
-  .fv-oldstones:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(2,15,28,.2),transparent 16%,transparent 80%,rgba(2,15,28,.42))}
-  @media(max-width:680px){.fv-oldstones{height:76vh;min-height:460px;margin:0 -20px}.fv-stone-hotspot span{display:none}}
-  @media(max-width:680px){.fv-stones{grid-template-columns:1fr;gap:24px;min-height:auto;padding:40px 0}.fv-stone{height:270px}.fv-text{padding:90px 0}.fv-sub{font-size:11px}}
-</style>
-<div id="fv-mpa-flow" aria-label="Fish Vision entry">
-  <div class="inner">
-<section class="fv-oldstones" aria-label="Old frontend stones">
-      <iframe id="fv-old-stones-frame" src="/home.html?debug=1&stones=1" title="Fish Vision old stone scene" scrolling="no" tabindex="-1"></iframe>
-      <button class="fv-stone-hotspot fv-stone-hotspot--first" type="button" aria-label="First stone" tabindex="-1"></button>
-      <button class="fv-stone-hotspot fv-stone-hotspot--second" type="button" aria-label="Second stone, open text"><span>CLICK THE SECOND STONE</span></button>
-    </section>
-    <section class="fv-text" id="fv-text">
-      <div class="fv-kicker">// Mission / Team / System</div>
-      <h2>See what<br>the water knows.</h2>
-      <p>Fish Vision turns farm footage into ten-class instance segmentation, relative size, live/dead status and traceable risk reports. Upload a video or a photograph, then follow every fish from raw frame to clean mask report.</p>
-      <p>We are four students building a complete aquaculture vision pipeline: data collection, segmentation, report generation and a usable farm interface.</p>
-      <div class="team">程鹏炜 · 姜瀚镇 · 刘浩洋 · 潘禹恒 / Cheng · Jiang · Liu · Pan</div>
-      <a class="fv-dive" href="/the-sea-we-breathe/journeys/blue-carbon-habitats/?bg=1&next=%2Flogin" data-router-disabled data-audio-enter="ui.hover" data-audio-click="ui.click">Dive In <span>→</span></a>
-      <div class="fv-note">The current continues / login</div>
-    </section>
-  </div>
-</div>
-<script>
-(function(){
-  var _params=new URLSearchParams(location.search);
-  if(_params.has('bg') || _params.has('autoTransition')) return;
-  document.documentElement.classList.add('fv-mpa');
-  // BMF 的 Let's Begin 自动处理，用户落到 this page 后仍看到原站背景。
-  var tries=0,t=setInterval(function(){
-    var b=document.querySelector('.js-enter-site');
-    if(b && !document.documentElement.classList.contains('fv-started')){try{b.click()}catch(e){}}
-    if(++tries>80) clearInterval(t);
-  },300);
-  setTimeout(function(){ document.documentElement.classList.add('fv-started'); var l=document.querySelector('.js-site-loader'); if(l){l.style.display='none'} }, 1600);
-  var oldFrame=document.getElementById('fv-old-stones-frame');
-  if(oldFrame){
-    oldFrame.addEventListener('load',function(){
-      try{
-        var d=oldFrame.contentDocument; if(!d) return;
-        // 连接层：只隐藏旧页面自带的导航/说明；旧石头、贴纸、箭头、糖果全部保留。
-        ['#fish-entry-nav','#fish-about'].forEach(function(sel){var el=d.querySelector(sel); if(el) el.style.display='none';});
-        d.documentElement.style.background='transparent';
-        if(d.body) d.body.style.background='transparent';
-      }catch(e){}
-    });
-  }
-  var second=document.querySelector('.fv-stone-hotspot--second');
-  if(second) second.addEventListener('click',function(){ var t=document.getElementById('fv-text'); if(t) t.scrollIntoView({behavior:'smooth'}); });
-  var flow=document.getElementById('fv-mpa-flow');
-  if(flow){
-    flow.tabIndex=0; setTimeout(function(){ flow.focus(); }, 100);
-    // BMF 页面自身有 scroll/虚拟滚动，直接在背景层上滚轮可能被吃掉；这里显式接管滚动。
-    flow.addEventListener('wheel', function(e){ e.preventDefault(); flow.scrollTop += e.deltaY; }, {passive:false});
-    var touchY=null;
-    flow.addEventListener('touchstart', function(e){ if(e.touches[0]) touchY=e.touches[0].clientY; }, {passive:true});
-    flow.addEventListener('touchmove', function(e){ if(touchY!==null && e.touches[0]){ flow.scrollTop += touchY-e.touches[0].clientY; touchY=e.touches[0].clientY; e.preventDefault(); } }, {passive:false});
-  }
-})();
-</script>
 
 
 <style id="bmf-auto-transition-style">
@@ -3358,5 +3260,79 @@ cookie_flags:'secure;samesite=none',
 })();
 </script>
 
+
+
+
+<style id="bmf-scene-style">
+  html.bmf-scene, html.bmf-scene body{overflow:hidden!important;background:#062b4a!important;cursor:default!important}
+  html.bmf-scene .header,html.bmf-scene .js-header,html.bmf-scene .hud,html.bmf-scene .js-hud,
+  html.bmf-scene .js-navbar,html.bmf-scene nav,html.bmf-scene .footer,html.bmf-scene footer,
+  html.bmf-scene .audio-btn-container,html.bmf-scene .js-audio-btn,
+  html.bmf-scene .js-custom-cursor-container,html.bmf-scene .js-cursor-controller,
+  html.bmf-scene .journey-progress-container,html.bmf-scene .js-journey-progress,
+  html.bmf-scene .js-project-nav,html.bmf-scene .cmplz-cookiebanner,
+  html.bmf-scene .js-site-loader,html.bmf-scene .site-loader__content{opacity:0!important;visibility:visible!important;pointer-events:none!important}
+  html.bmf-scene #gl,html.bmf-scene canvas{display:block!important;opacity:1!important;visibility:visible!important;pointer-events:none!important}
+</style>
+<script id="bmf-scene-boot">
+(function(){
+  var params = new URLSearchParams(location.search);
+  if (!params.has('scene')) return;
+
+  function enter() {
+    var els = document.querySelectorAll('.js-enter-site');
+    for (var i = 0; i < els.length; i += 1) { try { els[i].click(); } catch (error) {} }
+  }
+
+  // 和实测一致：页面按正常流程启动（不要提前改布局/隐藏 loader），引擎出画后再滚动并隐藏 UI。
+  setTimeout(enter, 2500);
+  setTimeout(enter, 8000);
+
+  function hideUi() {
+    document.documentElement.classList.add('bmf-scene');
+    var sels = ['.header','.js-header','.hud','.js-hud','.js-navbar','nav','footer','.footer','.audio-btn-container','.js-audio-btn','.journey-progress-container','.js-project-nav','.js-custom-cursor-container','.js-cursor-controller','.js-fixed-background','.js-site-loader','.site-loader__content'];
+    sels.forEach(function (sel) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        el.style.setProperty('opacity', '0', 'important');
+        el.style.setProperty('pointer-events', 'none', 'important');
+      });
+    });
+  }
+
+  setTimeout(function () { try { window.scrollTo(0, innerHeight * 1.12); } catch (error) {} }, 11000);
+  setTimeout(hideUi, 13000);
+  setTimeout(hideUi, 18000);
+
+  // 保持在 section 1：父页面/背景页滚动时不要退回 intro。
+  setInterval(function () {
+    try {
+      if (window.scrollY < innerHeight * 0.9) window.scrollTo(0, innerHeight * 1.12);
+    } catch (error) {}
+  }, 2500);
+
+  window.addEventListener('message', function (event) {
+    if (event.origin !== location.origin || !event.data || event.data.type !== 'fish-dive-deeper') return;
+    var link = document.querySelector("a[data-transition][href*='blue-carbon-habitats']");
+    if (!link) return;
+    link.setAttribute('href', '/the-sea-we-breathe/journeys/blue-carbon-habitats/?scene=1&section=1&next=%2Flogin');
+    try { link.click(); } catch (error) {}
+  });
+
+  function announce() {
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'fish-bg-ready' }, location.origin); } catch (error) {}
+  }
+  setTimeout(announce, 16000);
+  setTimeout(announce, 21000);
+
+  var next = params.get('next');
+  if (next) {
+    setTimeout(function () {
+      try {
+        if (window.parent && window.parent !== window) { window.parent.location.href = next; return; }
+      } catch (error) {}
+      location.href = next;
+    }, 2300);
+  }
+})();</script>
 </body>
 </html><!-- WP Fastest Cache file was created in 0.361 seconds, on 15 December 2025 @ 7:47 pm --><!-- via php -->

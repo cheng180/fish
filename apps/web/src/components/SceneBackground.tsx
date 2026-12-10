@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef } from "react";
 
 /**
  * 登录/注册/上传背景（镜像改造）：
- * 不再播放单独下载的视频，而是把 Blue Marine 三个 journey 页面本身放进 iframe。
- * journey 页面带 ?bg=1 时只保留它自己的 WebGL / video 背景，隐藏 header、HUD、文字和滚动 UI，
- * 这样背景就是原站进入目录后的第一屏动态场景，而不是重新做的一段循环视频。
- *
- * 首页仍然是完整 BMF 首页；这里复用的是三个 journey 的同一个渲染代码。
+ * 背景不是视频，也不是另画的渐变，而是 BMF 三个 journey 页面本身；
+ * 由父页面（同源）控制 iframe 里的原站流程：
+ *   1. 等不到 Let's Begin 就先点一次；
+ *   2. 页面加载完成后点原站的两个 .js-enter-site（Let's Begin / Enter Site）；
+ *   3. 滚过 intro 大标题，停在 section=1 的珊瑚/海岸/鱼群场景；
+ *   4. 把原站 header/HUD/loader 收掉，只留 #gl 的动态场景。
+ * 这段顺序是本机实测能稳定出画的路径，不再自己写背景。
  */
 const MUSIC_SRC = "/assets/audio/music-highq.ogg";
 const MUSIC_VOLUME = 0.18;
@@ -14,11 +16,14 @@ const MUSIC_VOLUME = 0.18;
 const BMF_BACKGROUNDS: Record<string, string> = {
   "/login": "marine-protected-areas",
   "/register": "blue-carbon-habitats",
-  // 用户指定：upload 用 blue-carbon section=1，养殖场档案用 sustainable-fisheries section=1
-  "/upload": "blue-carbon-habitats",
-  "/farms": "sustainable-fisheries",
+  // 三个模块用三个不同的 section=1 场景，避免工作台/报告背景撞车。
+  "/upload": "sustainable-fisheries",
+  "/tasks": "sustainable-fisheries",
   "/records": "sustainable-fisheries",
+  "/farms": "blue-carbon-habitats",
   "/photos": "blue-carbon-habitats",
+  "/reports": "marine-protected-areas",
+  "/currents": "marine-protected-areas",
 };
 
 function journeyForPath(pathname: string): string {
@@ -29,12 +34,35 @@ function journeyForPath(pathname: string): string {
   if (pathname.startsWith("/farms")) return BMF_BACKGROUNDS["/farms"];
   if (pathname.startsWith("/records")) return BMF_BACKGROUNDS["/records"];
   if (pathname.startsWith("/photos")) return BMF_BACKGROUNDS["/photos"];
+  if (pathname.startsWith("/tasks")) return BMF_BACKGROUNDS["/tasks"];
+  if (pathname.startsWith("/reports")) return BMF_BACKGROUNDS["/reports"];
+  if (pathname.startsWith("/currents")) return BMF_BACKGROUNDS["/currents"];
   return BMF_BACKGROUNDS["/register"];
 }
 
 const SCENE_READY_CLASS = "scene-bg-ready";
 const SCENE_READY_EVENT = "scene-bg-ready";
-const SCENE_READY_FALLBACK_MS = 6000;
+const SCENE_READY_FALLBACK_MS = 9000;
+
+const HIDE_SELECTORS = [
+  ".header",
+  ".js-header",
+  ".hud",
+  ".js-hud",
+  ".js-navbar",
+  "nav",
+  "footer",
+  ".footer",
+  ".audio-btn-container",
+  ".js-audio-btn",
+  ".journey-progress-container",
+  ".js-project-nav",
+  ".js-custom-cursor-container",
+  ".js-cursor-controller",
+  ".js-fixed-background",
+  ".js-site-loader",
+  ".site-loader__content",
+];
 
 type SceneReadyReason = "journey-ready" | "fallback-timeout";
 type SceneReadyDetail = { reason: SceneReadyReason };
@@ -77,6 +105,103 @@ export function SceneBackground() {
     };
   }, [slug, settleSceneReady]);
 
+  // 同源控制背景 iframe：按照实测能出画的顺序驱动原站自己的按钮和滚动。
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const timers: number[] = [];
+    let disposed = false;
+
+    const clickEnters = () => {
+      try {
+        const doc = frame.contentDocument;
+        if (!doc) return;
+        doc.querySelectorAll(".js-enter-site").forEach((el) => {
+          (el as HTMLElement).click();
+        });
+      } catch {
+        /* iframe 尚未可访问 */
+      }
+    };
+
+    const hideSiteUi = () => {
+      try {
+        const doc = frame.contentDocument;
+        if (!doc) return;
+        HIDE_SELECTORS.forEach((selector) => {
+          doc.querySelectorAll(selector).forEach((el) => {
+            const node = el as HTMLElement;
+            node.style.setProperty("opacity", "0", "important");
+            node.style.setProperty("pointer-events", "none", "important");
+          });
+        });
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const hideChromeEarly = () => {
+      try {
+        const doc = frame.contentDocument;
+        if (!doc) return;
+        let style = doc.getElementById("fv-embed-chrome");
+        if (!style) {
+          style = doc.createElement("style");
+          style.id = "fv-embed-chrome";
+          style.textContent =
+            ".header,.js-header,.hud,.js-hud,.js-navbar,.audio-btn-container,.js-audio-btn," +
+            ".journey-progress-container,.js-project-nav,.js-custom-cursor-container," +
+            ".js-cursor-controller,.js-site-loader,.site-loader__content,.cmplz-cookiebanner" +
+            "{opacity:0!important;pointer-events:none!important}";
+          (doc.head || doc.documentElement).appendChild(style);
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const onLoad = () => {
+      if (disposed) return;
+      hideChromeEarly();
+      timers.push(window.setTimeout(hideChromeEarly, 1000));
+      // 只在前 14 秒点原站进入按钮让引擎启动；不能一直点，点多了会把已经出画的场景重新拉回 loader。
+      [2, 5, 8, 11, 14].forEach((seconds) => {
+        timers.push(window.setTimeout(clickEnters, seconds * 1000));
+      });
+      timers.push(window.setTimeout(hideSiteUi, 16000));
+      timers.push(window.setTimeout(hideSiteUi, 20000));
+      timers.push(
+        window.setTimeout(() => {
+          hideChromeEarly();
+          hideSiteUi();
+          frame.style.opacity = "0.94";
+          frame.classList.add("scene-bg__frame--ready");
+          settleSceneReady("journey-ready");
+        }, 14000),
+      );
+    };
+
+    (window as unknown as { __fishSceneFrame?: HTMLIFrameElement }).__fishSceneFrame = frame;
+    const wakeBackground = () => {
+      clickEnters();
+      window.setTimeout(clickEnters, 900);
+      window.setTimeout(clickEnters, 2200);
+    };
+    document.addEventListener("pointerdown", wakeBackground, { passive: true });
+
+    frame.addEventListener("load", onLoad);
+    if (frame.contentDocument?.readyState === "complete") onLoad();
+
+    return () => {
+      disposed = true;
+      document.removeEventListener("pointerdown", wakeBackground);
+      const holder = window as unknown as { __fishSceneFrame?: HTMLIFrameElement };
+      if (holder.__fishSceneFrame === frame) delete holder.__fishSceneFrame;
+      frame.removeEventListener("load", onLoad);
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [settleSceneReady, slug]);
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -109,7 +234,7 @@ export function SceneBackground() {
         ref={frameRef}
         className="scene-bg__frame"
         title="Blue Marine Foundation journey background"
-        src={`/the-sea-we-breathe/journeys/${slug}/?bg=1&section=1`}
+        src={`/the-sea-we-breathe/journeys/${slug}/?section=1`}
         allow="autoplay"
         tabIndex={-1}
       />
