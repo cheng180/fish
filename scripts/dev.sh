@@ -179,6 +179,7 @@ elif [ "$WEB_ONLY" -eq 1 ]; then
   pnpm --filter @fish/web dev
 else
   info '同时启动：前端 http://localhost:5173   后端 http://127.0.0.1:3001'
+  info '页面：/ BMF 海洋首页 | /login 登录 | /home.html 旧版 igloo（legacy）'
 
   ( cd apps/api && exec node dist/main.js ) &
   API_PID=$!
