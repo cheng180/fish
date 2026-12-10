@@ -35,6 +35,32 @@ export function App() {
   // 全局站内链接转场：先让 app-shell 淡出露出背景 BMF 页，再播 journeyToJourney，最后切路由。
   // 放在 App 而不是 AppLayout，/records（记录脊柱）这类独立全屏页也能用。
   useEffect(() => {
+    const runWarp = (href: string) => {
+      const frame = (window as unknown as { __fishSceneFrame?: HTMLIFrameElement }).__fishSceneFrame;
+      const frameWin = frame?.contentWindow;
+      if (!frame || !frameWin) {
+        if (href === "/") window.location.assign("/");
+        else navigate(href);
+        return;
+      }
+      document.documentElement.classList.add("fv-warp");
+      const targetJourney = journeyForPath(href.split("?")[0]);
+      try {
+        frameWin.postMessage({ type: "fv-transition", slug: targetJourney }, window.location.origin);
+      } catch {
+        /* ignore */
+      }
+      // 复用个人中心/管理后台的节奏：水流转场先播，约 2.4s 后切页，卡片再出现。
+      window.setTimeout(() => {
+        // "/" 必须整页加载：Vite 才会返回 BMF 海洋首页；React 路由的 "/" 仍是旧 LandingPage。
+        if (href === "/") window.location.assign("/");
+        else navigate(href);
+        window.setTimeout(() => document.documentElement.classList.remove("fv-warp"), 260);
+      }, 2400);
+    };
+
+    (window as unknown as { __fishWarpTo?: (href: string) => void }).__fishWarpTo = runWarp;
+
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = (event.target as HTMLElement | null)?.closest("a");
@@ -46,27 +72,16 @@ export function App() {
       if (href === window.location.pathname) return;
       if (href.startsWith("/the-sea-we-breathe") || href.startsWith("/home.html") || href.startsWith("/stones")) return;
       const frame = (window as unknown as { __fishSceneFrame?: HTMLIFrameElement }).__fishSceneFrame;
-      const frameWin = frame?.contentWindow;
-      if (!frame || !frameWin) return;
+      if (!frame || !frame.contentWindow) return;
       event.preventDefault();
       event.stopPropagation();
-      document.documentElement.classList.add("fv-warp");
-      const targetJourney = journeyForPath(href.split("?")[0]);
-      try {
-        frameWin.postMessage({ type: "fv-transition", slug: targetJourney }, window.location.origin);
-      } catch {
-        /* ignore */
-      }
-      // 保持原来的转场节奏：水流转场先播，约 2.4s 后切页，卡片再出现。
-      window.setTimeout(() => {
-        // "/" 必须整页加载：Vite 才会返回 BMF 海洋首页；React 路由的 "/" 仍是旧 LandingPage。
-        if (href === "/") window.location.assign("/");
-        else navigate(href);
-        window.setTimeout(() => document.documentElement.classList.remove("fv-warp"), 260);
-      }, 2400);
+      runWarp(href);
     };
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      delete (window as unknown as { __fishWarpTo?: (href: string) => void }).__fishWarpTo;
+    };
   }, [navigate]);
 
   return (
