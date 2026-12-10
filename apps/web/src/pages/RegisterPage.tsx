@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ApiError, apiClient } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.js";
 import { AuthLayout } from "../layouts/AuthLayout.js";
@@ -8,6 +8,7 @@ import { AuthLayout } from "../layouts/AuthLayout.js";
 export function RegisterPage() {
   const { user, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -67,7 +68,8 @@ export function RegisterPage() {
         emailCode: emailCode.trim(),
         password,
       });
-      navigate("/upload", { replace: true });
+      const next = new URLSearchParams(location.search).get("next");
+      navigate(next && next.startsWith("/") ? next : "/upload", { replace: true });
     } catch (caught) {
       setError(describe(caught));
     } finally {
@@ -168,7 +170,7 @@ export function RegisterPage() {
         </button>
       </form>
       <p className="auth-switch">
-        已有账号？<Link to="/login">返回登录</Link>
+        已有账号？<Link to={"/login" + (new URLSearchParams(location.search).get("next") ? "?next=" + encodeURIComponent(new URLSearchParams(location.search).get("next")!) : "")}>返回登录</Link>
       </p>
     </AuthLayout>
   );

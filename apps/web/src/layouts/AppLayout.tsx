@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.js";
 
@@ -8,6 +9,37 @@ import { useAuth } from "../auth/AuthContext.js";
 export function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  // 模块之间切换时，借背景里的 BMF journey 页播一次 journeyToJourney 水流/粒子转场：
+  // 先让 app-shell 淡出露出背景 iframe，postMessage 让 iframe 点原站转场链接，约 2.4s 后再换 React 路由。
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as HTMLElement | null)?.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (!href || !href.startsWith("/") || href.startsWith("//")) return;
+      if (anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      if (href === window.location.pathname) return;
+      if (href.startsWith("/the-sea-we-breathe") || href.startsWith("/home.html") || href.startsWith("/stones")) return;
+      const frame = (window as unknown as { __fishSceneFrame?: HTMLIFrameElement }).__fishSceneFrame;
+      if (!frame || !frame.contentWindow) return;
+      event.preventDefault();
+      event.stopPropagation();
+      document.documentElement.classList.add("fv-warp");
+      try {
+        frame.contentWindow.postMessage({ type: "fv-transition" }, window.location.origin);
+      } catch {
+        /* ignore */
+      }
+      window.setTimeout(() => {
+        navigate(href);
+        window.setTimeout(() => document.documentElement.classList.remove("fv-warp"), 260);
+      }, 2400);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [navigate]);
 
   return (
     <div className="app-shell">

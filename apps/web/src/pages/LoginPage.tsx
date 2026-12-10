@@ -13,7 +13,9 @@ export function LoginPage() {
   const { user, login, loginWithEmailCode } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as FromState)?.from?.pathname ?? "/upload";
+  const nextParam = new URLSearchParams(location.search).get("next");
+  const safeNext = nextParam && nextParam.startsWith("/") ? nextParam : null;
+  const from = safeNext ?? (location.state as FromState)?.from?.pathname ?? "/farms";
 
   const [mode, setMode] = useState<LoginMode>("password");
   const [username, setUsername] = useState("");
@@ -239,7 +241,7 @@ export function LoginPage() {
       )}
 
       <p className="auth-switch">
-        还没有账号？<Link to="/register">注册新账号</Link>
+        还没有账号？<Link to={"/register" + (safeNext ? "?next=" + encodeURIComponent(safeNext) : "")}>注册新账号</Link>
       </p>
     </AuthLayout>
   );
