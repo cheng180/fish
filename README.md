@@ -69,10 +69,14 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 ./scripts/dev.sh --no-worker
 ```
 
+- 首页：`http://localhost:5173/`（BMF 海洋首页，Vite 直接服务 `public/the-sea-we-breathe`，不需要额外构建）
+- 登录：`http://localhost:5173/login`
+- 旧版 igloo 首页：`http://localhost:5173/home.html`（legacy 归档，不在主流程）
 - 前端：`http://localhost:5173`
 - 后端：`http://127.0.0.1:3001/api/v1/health`
 - 数据库：默认 `127.0.0.1:3306`，docker 容器名 `mysql-test`，库名 `fish`（可用 `MYSQL_CONTAINER` / `MYSQL_ROOT_PASSWORD` / `MYSQL_DATABASE` 环境变量覆盖）
 - 不想用脚本时的等价命令：`pnpm install` → `pnpm --filter @fish/api db:migrate` → `pnpm --filter @fish/api db:seed` → `pnpm dev`
+- **启动方式没有变化**：`scripts/dev.ps1` / `scripts/dev.sh` / `pnpm dev` 都可以；新增的 BMF 首页、三条路线页和登录页静态资源都在 `apps/web/public` 下，Vite 直接服务，没有新增 build 步骤。
 
 ### 海洋首页与三条路线入口（BMF 参考）
 
@@ -136,7 +140,7 @@ Windows 用 `scripts/dev.ps1`，Linux/macOS/WSL 用 `scripts/dev.sh`。脚本会
 
 ### 本地跑通一次真实分析（Python worker）
 
-`dev.ps1` / `dev.sh` 会**自动检测并启动**模型 worker：浏览器里上传视频后，任务会从 `QUEUED` 自动变成 `RUNNING → SUCCEEDED`，分析等待页的进度条随之推进。如果上传后一直停在 0% 且任务状态是“排队中”，说明 worker 没在跑，检查启动日志里的 Python 依赖警告。
+`dev.ps1` / `dev.sh` 会**自动检测并启动**模型 worker（脚本不再硬编码某台机器的 DSH Python 路径；用 `MODEL_SERVICE_PYTHON` 或 PATH 里的 `python`/`python3` 指定解释器）：浏览器里上传视频后，任务会从 `QUEUED` 自动变成 `RUNNING → SUCCEEDED`，分析等待页的进度条随之推进。如果上传后一直停在 0% 且任务状态是“排队中”，说明 worker 没在跑，检查启动日志里的 Python 依赖警告。
 
 依赖：Python 3.11+、
 umpy`、`Pillow`、`onnxruntime`、`imageio-ffmpeg`（pip 自带 ffmpeg，无需系统安装）。
