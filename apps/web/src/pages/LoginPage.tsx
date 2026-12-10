@@ -49,7 +49,9 @@ export function LoginPage() {
     return () => window.clearTimeout(timer);
   }, [cooldown]);
 
-  if (user) return <Navigate to={from} replace />;
+  // 已登录时普通 /login 仍然回跳；但从三条路线带 ?next= 进来时强制显示登录卡片，
+  // 避免 Demo 里“还没看到登录就被直接送进模块”。
+  if (user && !safeNext) return <Navigate to={from} replace />;
 
   const describe = (caught: unknown) =>
     caught instanceof ApiError ? `${caught.code}: ${caught.message}` : "登录失败，请稍后重试";
