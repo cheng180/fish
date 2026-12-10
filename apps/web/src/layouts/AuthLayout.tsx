@@ -14,9 +14,9 @@ export function AuthLayout({
   return (
     <div className="auth-shell">
       <p className="auth-home-link">
-        <Link className="ghost-button compact" to="/">
+        <a className="ghost-button compact" href="/" data-router-disabled>
           ← 返回首页
-        </Link>
+        </a>
       </p>
       <div className="auth-card">
         <div className="auth-brand">
