@@ -165,7 +165,20 @@ export function SceneBackground() {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       const data = event.data as { type?: string } | null;
-      if (data && data.type === "fish-bg-ready") settleSceneReady("journey-ready");
+      if (data && data.type === "fish-bg-ready") {
+        settleSceneReady("journey-ready");
+        // BMF 场景自己报 ready 时立刻收掉海浪占位，不再死等 20s。
+        try {
+          const frame = frameRef.current;
+          if (frame) {
+            frame.style.opacity = "0.94";
+            frame.classList.add("scene-bg__frame--ready");
+          }
+          sceneRef.current?.classList.add("scene-bg--frame-ready");
+        } catch {
+          /* ignore */
+        }
+      }
     };
     window.addEventListener("message", onMessage);
     fallbackTimerRef.current = window.setTimeout(
@@ -236,7 +249,7 @@ export function SceneBackground() {
       }
     };
 
-    const revealDelay = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register") ? 20000 : 14000;
+    const revealDelay = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register") ? 10000 : 14000;
     const onLoad = () => {
       if (disposed) return;
       hideChromeEarly();
