@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { RequireAuth } from "./auth/RequireAuth.js";
 import { RequireRole } from "./auth/RequireRole.js";
 import { SceneBackground } from "./components/SceneBackground.js";
@@ -29,6 +30,38 @@ import { UploadPage } from "./pages/UploadPage.js";
 export function App() {
   const { pathname } = useLocation();
   const isLanding = pathname === "/";
+  const navigate = useNavigate();
+
+  // 全局站内链接转场：先让 app-shell 淡出露出背景 BMF 页，再播 journeyToJourney，最后切路由。
+  // 放在 App 而不是 AppLayout，/records（记录脊柱）这类独立全屏页也能用。
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as HTMLElement | null)?.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (!href || !href.startsWith("/") || href.startsWith("//")) return;
+      if (anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      if (href === window.location.pathname) return;
+      if (href.startsWith("/the-sea-we-breathe") || href.startsWith("/home.html") || href.startsWith("/stones")) return;
+      const frame = (window as unknown as { __fishSceneFrame?: HTMLIFrameElement }).__fishSceneFrame;
+      if (!frame || !frame.contentWindow) return;
+      event.preventDefault();
+      event.stopPropagation();
+      document.documentElement.classList.add("fv-warp");
+      try {
+        frame.contentWindow.postMessage({ type: "fv-transition" }, window.location.origin);
+      } catch {
+        /* ignore */
+      }
+      window.setTimeout(() => {
+        navigate(href);
+        window.setTimeout(() => document.documentElement.classList.remove("fv-warp"), 260);
+      }, 2400);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [navigate]);
 
   return (
     <>

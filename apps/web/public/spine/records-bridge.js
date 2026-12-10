@@ -362,6 +362,13 @@
     ui.id = "fv-ui";
     ui.innerHTML = '<header id="fv-head"><div class="fv-eyebrow">Fish Vision · Record Spine</div><h1>记录脊柱</h1><p>滚动穿行分析记录脊柱 · 每一块屏幕都是已分析视频<br/>点击屏幕可打开对应任务详情</p><div id="fv-actions"><a href="/tasks" target="_top" rel="noopener">返回工作台</a><a href="/" target="_top" rel="noopener">返回首页</a></div></header><aside id="fv-info"><div class="fv-tag">Analysis Archive</div><div class="fv-count" id="fv-count">…</div><div class="fv-hint">滚动脊柱查看全部记录<br/>点击屏幕进入任务详情</div></aside>';
     document.body.appendChild(ui);
+    ui.querySelectorAll("#fv-actions a").forEach(function (a) {
+      a.addEventListener("click", function (event) {
+        event.preventDefault();
+        var href = a.getAttribute("href") || "/";
+        window.parent.postMessage({ type: "fish-spine-navigate", href: href }, "*");
+      });
+    });
     const status = document.createElement("div");
     status.id = "fv-status";
     status.innerHTML = '<div class="fv-brand">Fish Vision · Record Spine</div><div class="fv-status-line"><span class="fv-spinner"></span><span id="fv-status-text">正在读取分析记录…</span></div><div class="fv-error" id="fv-error-text"></div><button type="button" id="fv-retry">重新加载</button>';
