@@ -747,3 +747,11 @@ html.fv-warp body {
 .topbar-v2 .ghost-button.compact:hover {
   background: #ffffff !important;
 }
+
+
+/* ---------- 去掉模块页顶部的英文 eyebrow 行 ---------- */
+.hero > .eyebrow,
+.farm-hero > .eyebrow,
+.hero > .hero-eyebrow {
+  display: none !important;
+}

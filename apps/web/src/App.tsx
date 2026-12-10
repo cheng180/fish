@@ -42,6 +42,7 @@ export function App() {
       const href = anchor.getAttribute("href");
       if (!href || !href.startsWith("/") || href.startsWith("//")) return;
       if (anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      if (anchor.hasAttribute("data-router-disabled")) return;
       if (href === window.location.pathname) return;
       if (href.startsWith("/the-sea-we-breathe") || href.startsWith("/home.html") || href.startsWith("/stones")) return;
       const frame = (window as unknown as { __fishSceneFrame?: HTMLIFrameElement }).__fishSceneFrame;
@@ -55,7 +56,9 @@ export function App() {
         /* ignore */
       }
       window.setTimeout(() => {
-        navigate(href);
+        // "/" 必须整页加载：Vite 才会返回 BMF 海洋首页；React 路由的 "/" 仍是旧 LandingPage。
+        if (href === "/") window.location.assign("/");
+        else navigate(href);
         window.setTimeout(() => document.documentElement.classList.remove("fv-warp"), 260);
       }, 2400);
     };
