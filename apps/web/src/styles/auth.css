@@ -192,12 +192,3 @@
 }
 
 
-/* 登录页：先播 BMF 通道，等转场真正开始再让卡片出现 */
-html.auth-channel-pending:not(.auth-channel-started) .auth-card {
-  opacity: 0 !important;
-  pointer-events: none;
-}
-html.auth-channel-started .auth-card {
-  opacity: 1 !important;
-  transition: opacity .6s ease;
-}
