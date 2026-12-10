@@ -29,6 +29,7 @@ export function LoginPage() {
   const [debugCode, setDebugCode] = useState<string>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   const refreshCaptcha = useCallback(async () => {
     try {
@@ -51,7 +52,7 @@ export function LoginPage() {
 
   // 已登录时普通 /login 仍然回跳；但从三条路线带 ?next= 进来时强制显示登录卡片，
   // 避免 Demo 里“还没看到登录就被直接送进模块”。
-  if (user && !safeNext) return <Navigate to={from} replace />;
+  if (user && !safeNext && !leaving) return <Navigate to={from} replace />;
 
   const describe = (caught: unknown) =>
     caught instanceof ApiError ? `${caught.code}: ${caught.message}` : "登录失败，请稍后重试";
@@ -66,7 +67,14 @@ export function LoginPage() {
         password,
         captcha ? { captchaId: captcha.captchaId, captchaCode } : undefined,
       );
-      navigate(from, { replace: true });
+      // 登录成功也复用个人中心/管理后台的水流转场，等背景渲染完再结束。
+      const warpTo = (window as unknown as { __fishWarpTo?: (href: string) => void }).__fishWarpTo;
+      if (warpTo) {
+        setLeaving(true);
+        warpTo(from);
+      } else {
+        navigate(from, { replace: true });
+      }
     } catch (caught) {
       setError(describe(caught));
       void refreshCaptcha();
@@ -96,7 +104,9 @@ export function LoginPage() {
     setError(undefined);
     try {
       await loginWithEmailCode(email.trim(), emailCode.trim());
-      navigate(from, { replace: true });
+      const warpTo = (window as unknown as { __fishWarpTo?: (href: string) => void }).__fishWarpTo;
+      if (safeNext && warpTo) warpTo(from);
+      else navigate(from, { replace: true });
     } catch (caught) {
       setError(describe(caught));
     } finally {
