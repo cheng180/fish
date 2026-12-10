@@ -168,7 +168,7 @@ export function SceneBackground() {
       }
     };
 
-    const revealDelay = 14000;
+    const revealDelay = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register") ? 10000 : 14000;
     const onLoad = () => {
       if (disposed) return;
       hideChromeEarly();
@@ -198,26 +198,18 @@ export function SceneBackground() {
     };
     document.addEventListener("pointerdown", wakeBackground, { passive: true });
 
-    const authTransitionTargets = ["blue-carbon-habitats", "sustainable-fisheries", "marine-protected-areas"];
-    let authTransitionIndex = 0;
+    // 登录页只播一次原站 journeyToJourney 通道，作为卡片背后的临时背景；
+    // 不再循环，免得登录背景一直跳。
     let authTransitionTimer = 0;
     if (window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register")) {
-      const startAuthLoop = window.setTimeout(() => {
-        authTransitionTimer = window.setInterval(() => {
-          // 离开登录/注册页后停止循环转场，避免业务页背景一直跳
-          if (!window.location.pathname.startsWith("/login") && !window.location.pathname.startsWith("/register")) return;
-          try {
-            frameWin.postMessage(
-              { type: "fv-transition", slug: authTransitionTargets[authTransitionIndex % authTransitionTargets.length] },
-              window.location.origin,
-            );
-            authTransitionIndex += 1;
-          } catch {
-            /* ignore */
-          }
-        }, 3600);
-      }, 10000);
-      timers.push(startAuthLoop);
+      authTransitionTimer = window.setTimeout(() => {
+        try {
+          frameWin.postMessage({ type: "fv-transition", slug: "blue-carbon-habitats" }, window.location.origin);
+        } catch {
+          /* ignore */
+        }
+      }, 9000);
+      timers.push(authTransitionTimer);
     }
 
     frame.addEventListener("load", onLoad);
@@ -230,7 +222,7 @@ export function SceneBackground() {
       if (holder.__fishSceneFrame === frame) delete holder.__fishSceneFrame;
       frame.removeEventListener("load", onLoad);
       timers.forEach((id) => { window.clearTimeout(id); window.clearInterval(id); });
-      if (authTransitionTimer) window.clearInterval(authTransitionTimer);
+      if (authTransitionTimer) window.clearTimeout(authTransitionTimer);
     };
   }, [settleSceneReady]);
 
