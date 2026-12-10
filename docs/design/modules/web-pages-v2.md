@@ -64,3 +64,12 @@
 5. `/admin` 仅 ADMIN 可访问，能看系统总览、启停用户、重试/取消任务。
 6. 所有业务页背景为对应的 BMF journey `?section=1` 动态场景，控制台无应用错误；首次点击后背景能启动并持续渲染。
 7. `pnpm typecheck:web`、`pnpm test:web` 通过。
+
+
+## 登录页背景与转场（2026-12-10）
+
+- 登录/注册页背景：`SceneBackground` 加载 BMF journey iframe；在 iframe 出画前显示一层 canvas 海浪占位（自绘，仅用于遮住 BMF 启动空档），卡片直接浮在海浪上。
+- 海浪淡出时机：优先监听 iframe 的 `fish-bg-ready` 消息，收到即淡出；10s 兜底淡出。不再固定 20s。
+- 从三条路线带 `?next=` 进登录时，即使浏览器已有登录态也强制显示登录卡片；普通 `/login` 仍按已登录回跳。
+- 登录成功复用 `App` 暴露的 `runWarp`：app-shell 淡出 → 背景 BMF `journeyToJourney` → 2.4s 后切模块 → 260ms 后卡片淡入。
+- 已知限制：BMF 通道跨整页导航无法延续；canvas 海浪是占位，不是 BMF 原站转场。要完全连续需要把 React 业务页常驻在 BMF 页面 iframe 内。
