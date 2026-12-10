@@ -17,7 +17,8 @@ import { useNavigate } from "react-router-dom";
 type SpineMessage =
   | { type: "fish-spine-ready"; count?: number; scrollTop?: number; progress?: number }
   | { type: "fish-spine-error"; message?: string }
-  | { type: "fish-spine-open-task"; jobId?: string };
+  | { type: "fish-spine-open-task"; jobId?: string }
+  | { type: "fish-spine-navigate"; href?: string };
 
 const FRAME_SRC = "/spine/index.html";
 
@@ -122,17 +123,6 @@ export function RecordsPage() {
     setFrameKey((value) => value + 1);
   }, []);
 
-  // /records 是全屏脊柱页：暂时隐藏 App 级别的 3D 雪山背景 iframe，避免两个 WebGL 页面同时跑。
-  useEffect(() => {
-    const scene = document.querySelector<HTMLElement>(".scene-bg");
-    if (!scene) return;
-    const previous = scene.style.display;
-    scene.style.display = "none";
-    return () => {
-      scene.style.display = previous;
-    };
-  }, []);
-
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
@@ -146,6 +136,13 @@ export function RecordsPage() {
         setError(data.message || "脊柱加载失败");
       } else if (data.type === "fish-spine-open-task" && typeof data.jobId === "string" && data.jobId) {
         navigate(`/tasks/${encodeURIComponent(data.jobId)}`);
+      } else if (data.type === "fish-spine-navigate" && typeof data.href === "string" && data.href.startsWith("/")) {
+        // 交给 App 的全局转场 handler：合成一次站内 anchor 点击，先播 BMF 水流/粒子再切路由。
+        const anchor = document.createElement("a");
+        anchor.href = data.href;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
       }
     };
     window.addEventListener("message", onMessage);

@@ -669,8 +669,14 @@
 .hero .eyebrow,
 .section-heading h2,
 .hero .hero-status {
-  color: #cfefff !important;
-  text-shadow: 0 2px 16px rgba(0, 10, 22, .55);
+  color: #0b2a44 !important;
+  background: rgba(255, 255, 255, .92) !important;
+  border-color: rgba(11, 42, 68, .16) !important;
+  text-shadow: none;
+}
+
+.badge.muted {
+  color: #3b4a5a !important;
 }
 
 .hero h1 {
@@ -733,6 +739,11 @@ html.fv-warp body {
 }
 
 .topbar-v2 .ghost-button.compact {
-  color: #eef8ff !important;
-  border-color: rgba(223, 247, 255, .35) !important;
+  color: #0b2a44 !important;
+  border-color: rgba(11, 42, 68, .22) !important;
+  background: rgba(255, 255, 255, .92) !important;
+}
+
+.topbar-v2 .ghost-button.compact:hover {
+  background: #ffffff !important;
 }
