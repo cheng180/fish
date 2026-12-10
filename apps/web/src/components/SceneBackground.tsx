@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * 登录/注册/上传背景（镜像改造）：
@@ -26,7 +26,7 @@ const BMF_BACKGROUNDS: Record<string, string> = {
   "/currents": "marine-protected-areas",
 };
 
-function journeyForPath(pathname: string): string {
+export function journeyForPath(pathname: string): string {
   if (BMF_BACKGROUNDS[pathname]) return BMF_BACKGROUNDS[pathname];
   if (pathname.startsWith("/login")) return BMF_BACKGROUNDS["/login"];
   if (pathname.startsWith("/register")) return BMF_BACKGROUNDS["/register"];
@@ -72,7 +72,9 @@ export function SceneBackground() {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const readyRef = useRef(false);
   const fallbackTimerRef = useRef<number | undefined>(undefined);
-  const slug = journeyForPath(window.location.pathname);
+  // 只在挂载时按当前路由选一次背景；SPA 切页不再改 iframe src（否则会整页 reload 变蓝）。
+  // 背景切换由 App 的转场 postMessage 在 iframe 内部完成。
+  const [slug] = useState(() => journeyForPath(window.location.pathname));
 
   const settleSceneReady = useCallback((reason: SceneReadyReason) => {
     if (readyRef.current) return;
@@ -103,7 +105,7 @@ export function SceneBackground() {
       readyRef.current = false;
       document.documentElement.classList.remove(SCENE_READY_CLASS);
     };
-  }, [slug, settleSceneReady]);
+  }, [settleSceneReady]);
 
   // 同源控制背景 iframe：按照实测能出画的顺序驱动原站自己的按钮和滚动。
   useEffect(() => {
@@ -200,7 +202,7 @@ export function SceneBackground() {
       frame.removeEventListener("load", onLoad);
       timers.forEach((id) => window.clearTimeout(id));
     };
-  }, [settleSceneReady, slug]);
+  }, [settleSceneReady]);
 
   useEffect(() => {
     const audio = audioRef.current;

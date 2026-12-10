@@ -755,3 +755,19 @@ html.fv-warp body {
 .hero > .hero-eyebrow {
   display: none !important;
 }
+
+
+/* ---------- 卡片不再等背景就绪：转场中先浮现，背景随后渲染 ---------- */
+html:not(.scene-bg-ready) .workspace-grid .panel,
+html:not(.scene-bg-ready) .auth-card {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* 背景 iframe 就绪前用深海渐变占位，避免整屏纯蓝 */
+.scene-bg {
+  background:
+    radial-gradient(120% 90% at 50% 0%, #0d547f 0%, #062f4c 48%, #03182a 100%) !important;
+}
+
+

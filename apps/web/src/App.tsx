@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { RequireAuth } from "./auth/RequireAuth.js";
 import { RequireRole } from "./auth/RequireRole.js";
-import { SceneBackground } from "./components/SceneBackground.js";
+import { SceneBackground, journeyForPath } from "./components/SceneBackground.js";
 import { AppLayout } from "./layouts/AppLayout.js";
 import { AdminPage } from "./pages/AdminPage.js";
 import { AnalysisPage } from "./pages/AnalysisPage.js";
@@ -46,15 +46,18 @@ export function App() {
       if (href === window.location.pathname) return;
       if (href.startsWith("/the-sea-we-breathe") || href.startsWith("/home.html") || href.startsWith("/stones")) return;
       const frame = (window as unknown as { __fishSceneFrame?: HTMLIFrameElement }).__fishSceneFrame;
-      if (!frame || !frame.contentWindow) return;
+      const frameWin = frame?.contentWindow;
+      if (!frame || !frameWin) return;
       event.preventDefault();
       event.stopPropagation();
       document.documentElement.classList.add("fv-warp");
+      const targetJourney = journeyForPath(href.split("?")[0]);
       try {
-        frame.contentWindow.postMessage({ type: "fv-transition" }, window.location.origin);
+        frameWin.postMessage({ type: "fv-transition", slug: targetJourney }, window.location.origin);
       } catch {
         /* ignore */
       }
+      // 保持原来的转场节奏：水流转场先播，约 2.4s 后切页，卡片再出现。
       window.setTimeout(() => {
         // "/" 必须整页加载：Vite 才会返回 BMF 海洋首页；React 路由的 "/" 仍是旧 LandingPage。
         if (href === "/") window.location.assign("/");

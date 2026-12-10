@@ -63,14 +63,20 @@ display: none !important;
 (function () {
   window.addEventListener('message', function (event) {
     if (event.origin !== location.origin || !event.data || event.data.type !== 'fv-transition') return;
-    var current = location.pathname;
+    var slug = event.data.slug || '';
     var links = document.querySelectorAll('a[data-transition]');
+    var fallback = null;
     for (var i = 0; i < links.length; i += 1) {
       var href = links[i].getAttribute('href') || '';
       if (href.indexOf('/the-sea-we-breathe/journeys/') !== 0) continue;
-      if (current.indexOf(href.split('?')[0].replace(/\/$/, '')) >= 0 && href.indexOf('?') < 0) continue;
-      try { links[i].click(); return; } catch (error) {}
+      var path = href.split('?')[0].replace(/\/$/, '');
+      if (location.pathname.indexOf(path) >= 0) continue;
+      if (!fallback) fallback = links[i];
+      if (slug && path.indexOf('/' + slug) >= 0) {
+        try { links[i].click(); return; } catch (error) {}
+      }
     }
+    if (fallback) { try { fallback.click(); } catch (error) {} }
   });
 })();
 </script>
