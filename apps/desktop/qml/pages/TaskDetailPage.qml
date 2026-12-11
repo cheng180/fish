@@ -45,14 +45,17 @@ Item {
             }
         }
 
-        ScrollView {
+        Flickable {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            ScrollBar.vertical.policy: ScrollBar.AsNeeded
-            contentWidth: availableWidth
+            flickableDirection: Flickable.VerticalFlick
+            contentWidth: width
+            contentHeight: contentColumn.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
 
             ColumnLayout {
+                id: contentColumn
                 width: parent.width
                 spacing: 14
 
@@ -210,6 +213,7 @@ Item {
                     }
                 }
             }
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
         }
     }
 
