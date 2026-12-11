@@ -67,6 +67,7 @@ ApplicationWindow {
         target: Backend
         function onLoginSucceeded() { enterApp(pendingModule) }
         function onRegisterSucceeded() { enterApp(pendingModule) }
+        function onSessionRestored() { enterApp("farms") }
     }
 
     // —— 全局错误提示 ——

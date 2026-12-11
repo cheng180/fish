@@ -174,6 +174,7 @@ signals:
     // 关键动作成功通知（供 QML 跳转/刷新）
     void loginSucceeded();
     void registerSucceeded();
+    void sessionRestored();
     void uploadedVideo(const QVariantMap &asset);
     void uploadedPhotos(const QVariantMap &resp);
     void jobCreated(const QVariantMap &job);

@@ -303,6 +303,7 @@ void Backend::refreshMe() {
                 if (o.contains(QStringLiteral("user")))
                     m_user = o.value(QStringLiteral("user")).toObject().toVariantMap();
                 emit authChanged();
+                emit sessionRestored();
             });
 }
 
