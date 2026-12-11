@@ -6,9 +6,7 @@ import "../components"
 
 Item {
     id: root
-    property string nextModule: ""
     signal openRegister()
-    signal back()
 
     GlassCard {
         anchors.centerIn: parent
@@ -177,21 +175,6 @@ Item {
                     }
                 }
             }
-        }
-    }
-
-    // 返回首页
-    Text {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.margins: 20
-        text: "← 返回"
-        color: Theme.textMuted
-        font.pixelSize: 14
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.back()
         }
     }
 

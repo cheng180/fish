@@ -16,32 +16,34 @@ ApplicationWindow {
 
     property string pendingModule: ""
 
+    // 登录页（栈深度 1）用更深的海洋色调，与主界面区分
+    readonly property bool atLogin: rootStack.depth <= 1
+
     // 全局背景：装了 WebEngine 用 BMF 3D 海洋场景（真正 3D），否则退回 2D 水波
     Loader {
+        id: bgLoader
         anchors.fill: parent
         z: -1
         source: Backend.hasWebEngine
                 ? "components/WebOceanBackground.qml"
                 : "components/WaveBackground.qml"
+        onLoaded: {
+            if (item && item.dim !== undefined)
+                item.dim = Qt.binding(function() { return win.atLogin ? 0.5 : 0 })
+        }
     }
 
+    // 登录是首屏；未登录不能进入任何功能页
     StackView {
         id: rootStack
         anchors.fill: parent
-        initialItem: home
+        initialItem: login
     }
 
-    Component {
-        id: home
-        HomeLauncher {
-            onEnter: function(module) { win.showLogin(module) }
-        }
-    }
     Component {
         id: login
         LoginPage {
             onOpenRegister: win.showRegister()
-            onBack: rootStack.pop()
         }
     }
     Component {
@@ -51,32 +53,34 @@ ApplicationWindow {
         }
     }
     Component {
+        id: home
+        HomeLauncher {
+            onEnter: function(module) { win.enterApp(module) }
+        }
+    }
+    Component {
         id: app
         AppShell {
             onLogoutRequested: function() {
                 Backend.logout()
-                rootStack.pop(null)
+                rootStack.pop(null)   // 回到登录页
             }
         }
     }
 
-    function showLogin(module) {
-        pendingModule = module
-        rootStack.push(login)
-    }
     function showRegister() {
         rootStack.push(reg)
     }
     function enterApp(module) {
-        rootStack.pop(null)
         rootStack.push(app, { "initialModule": module })
     }
 
     Connections {
         target: Backend
-        function onLoginSucceeded() { enterApp(pendingModule) }
-        function onRegisterSucceeded() { enterApp(pendingModule) }
-        function onSessionRestored() { enterApp("farms") }
+        // 登录/注册成功、或 token 有效自动登录 → 进三卡片启动器
+        function onLoginSucceeded() { rootStack.push(home) }
+        function onRegisterSucceeded() { rootStack.push(home) }
+        function onSessionRestored() { rootStack.push(home) }
     }
 
     // —— 全局错误提示 ——

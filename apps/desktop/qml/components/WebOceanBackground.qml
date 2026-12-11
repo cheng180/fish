@@ -7,11 +7,19 @@ import FishDesktop 1.0
 Item {
     id: root
     property string scene: "blue-carbon-habitats"
+    // 登录页用更深的色调，和主界面区分
+    property real dim: 0.0
 
     WebEngineView {
         anchors.fill: parent
         url: Backend.webSceneUrl(root.scene)
         backgroundColor: "#0a1c33"
         opacity: 0.94
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: "#03101d"
+        opacity: root.dim
     }
 }
