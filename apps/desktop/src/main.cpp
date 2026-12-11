@@ -1,13 +1,28 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QFile>
+#include <QQuickStyle>
 #include <QtQml>
 
 #include "backend.h"
 #include "imageprovider.h"
 
+// 诊断用：把 Qt/QML 日志写到 exe 旁的 qml.log，便于定位 QML 加载错误
+static void fileLogger(QtMsgType, const QMessageLogContext &, const QString &msg) {
+    static const QString path = QCoreApplication::applicationDirPath() + QStringLiteral("/qml.log");
+    QFile f(path);
+    if (f.open(QIODevice::Append | QIODevice::Text)) {
+        f.write(msg.toUtf8());
+        f.write("\n");
+    }
+}
+
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
+    qInstallMessageHandler(fileLogger);
+    // 用 Basic 样式，允许 Button/TextField 等自定义 background/contentItem（默认 Windows 原生样式不支持）
+    QQuickStyle::setStyle(QStringLiteral("Basic"));
     app.setOrganizationName(QStringLiteral("fish"));
     app.setApplicationName(QStringLiteral("FishVision"));
     app.setApplicationVersion(QStringLiteral("0.1.0"));

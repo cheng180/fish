@@ -117,7 +117,9 @@ Item {
                             Layout.fillWidth: true
                             Text { text: "结果视频（检测叠加）"; color: Theme.accent2; font.pixelSize: 14; font.bold: true; Layout.fillWidth: true }
                             Rectangle {
-                                height: 32; width: dlText.implicitWidth + 24; radius: 8; color: Theme.surface2
+                                Layout.preferredWidth: dlText.implicitWidth + 24
+                                Layout.preferredHeight: 32
+                                radius: 8; color: Theme.surface2
                                 Text { id: dlText; anchors.centerIn: parent; text: "加载视频"; color: Theme.text; font.pixelSize: 13 }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Backend.fetchResultVideo(jobId) }
                             }
@@ -222,8 +224,15 @@ Item {
     Connections {
         target: Backend
         function onResultVideoPathChanged() {
-            if (Backend.resultVideoPath.length > 0)
+            if (Backend.resultVideoPath.length > 0) {
                 player.source = "file:///" + Backend.resultVideoPath
+                player.play()
+            }
+        }
+        function onCurrentJobChanged() {
+            if (Backend.currentJob.mediaType !== "PHOTO" && Backend.currentJob.status === "SUCCEEDED"
+                    && Backend.resultVideoPath.length === 0)
+                Backend.fetchResultVideo(jobId)
         }
     }
 }

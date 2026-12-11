@@ -46,21 +46,24 @@ Item {
                 anchors.margins: 30
                 spacing: 18
 
-                // 进度条
+                // 进度条（用显式 frac 驱动动画，避免绑定/动画互相干扰导致每次归零）
                 Rectangle {
+                    id: progressTrack
                     Layout.fillWidth: true
                     height: 12
                     radius: 6
                     color: Theme.bg1
+                    property real frac: 0
+                    Behavior on frac { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
                     Rectangle {
+                        id: progressFill
                         height: parent.height
                         radius: 6
-                        width: parent.width * Math.max(0, Math.min(100, Backend.currentJob.progress || 0)) / 100
+                        width: progressTrack.width * progressTrack.frac
                         gradient: Gradient {
                             GradientStop { position: 0; color: Theme.accent }
                             GradientStop { position: 1; color: Theme.teal }
                         }
-                        Behavior on width { NumberAnimation { duration: 400 } }
                     }
                 }
 
@@ -149,6 +152,8 @@ Item {
     Connections {
         target: Backend
         function onCurrentJobChanged() {
+            var p = Number(Backend.currentJob.progress)
+            if (!isNaN(p)) progressTrack.frac = Math.max(0, Math.min(100, p)) / 100
             var s = Backend.currentJob.status
             if (s === "SUCCEEDED" || s === "FAILED" || s === "CANCELLED") {
                 poll.stop()

@@ -59,8 +59,8 @@ Item {
                         spacing: 8
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: selectedFiles.length > 0 ? ("已选 " + selectedFiles.length + " 个文件") : "点击选择图片或 ZIP"
-                            color: selectedFiles.length > 0 ? Theme.accent2 : Theme.textMuted
+                            text: root.selectedFiles.length > 0 ? ("已选 " + root.selectedFiles.length + " 个文件") : "点击选择图片或 ZIP"
+                            color: root.selectedFiles.length > 0 ? Theme.accent2 : Theme.textMuted
                             font.pixelSize: 14
                         }
                         Text {
@@ -82,7 +82,7 @@ Item {
                     height: 46
                     radius: 10
                     color: Theme.accent
-                    opacity: selectedFiles.length > 0 ? 1 : 0.5
+                    opacity: root.selectedFiles.length > 0 ? 1 : 0.5
                     Text {
                         anchors.centerIn: parent
                         text: "上传并分析"
@@ -93,10 +93,10 @@ Item {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        enabled: selectedFiles.length > 0
+                        enabled: root.selectedFiles.length > 0
                         onClicked: {
                             var fid = farmBox.currentIndex >= 0 ? Backend.farms[farmBox.currentIndex].id : ""
-                            Backend.uploadPhotoAnalysis(selectedFiles, fid)
+                            Backend.uploadPhotoAnalysis(root.selectedFiles, fid)
                         }
                     }
                 }
@@ -111,7 +111,7 @@ Item {
         title: "选择图片或 ZIP"
         fileMode: FileDialog.OpenFiles
         nameFilters: ["图片/压缩包 (*.jpg *.jpeg *.png *.webp *.zip)"]
-        onAccepted: selectedFiles = photoDialog.selectedFiles
+        onAccepted: root.selectedFiles = photoDialog.selectedFiles
     }
 
     Connections {

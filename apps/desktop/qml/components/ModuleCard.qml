@@ -75,11 +75,8 @@ Item {
         onClicked: root.clicked()
     }
 
+    scale: hover.hovered ? 1.03 : 1.0
     Behavior on scale {
         NumberAnimation { duration: 120 }
-    }
-    states: State {
-        when: hover.hovered
-        PropertyChanges { target: root; scale: 1.03 }
     }
 }

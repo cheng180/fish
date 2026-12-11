@@ -38,23 +38,28 @@ Rectangle {
         spacing: 14
 
         // Brand
-        Row {
-            spacing: 9
+        Item {
             Layout.alignment: Qt.AlignVCenter
-            Rectangle {
-                width: 22; height: 22; radius: 6
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Theme.accent }
-                    GradientStop { position: 1; color: Theme.teal }
+            implicitWidth: brandRow.implicitWidth
+            implicitHeight: brandRow.implicitHeight
+            Row {
+                id: brandRow
+                spacing: 9
+                Rectangle {
+                    width: 22; height: 22; radius: 6
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Theme.accent }
+                        GradientStop { position: 1; color: Theme.teal }
+                    }
                 }
-            }
-            Text {
-                text: "Fish Farm Intelligence"
-                color: Theme.text
-                font.pixelSize: 16
-                font.bold: true
-                height: 22
-                verticalAlignment: Text.AlignVCenter
+                Text {
+                    text: "Fish Farm Intelligence"
+                    color: Theme.text
+                    font.pixelSize: 16
+                    font.bold: true
+                    height: 22
+                    verticalAlignment: Text.AlignVCenter
+                }
             }
             MouseArea {
                 anchors.fill: parent

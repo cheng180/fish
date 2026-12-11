@@ -9,7 +9,7 @@ set(CMAKE_AUTOUIC ON)
 
 # 动态 Qt 构建，QML 插件运行时加载；这里用经典 add_executable，
 # 避免 qt_add_executable 触发 qmlimportscanner（在含中文的路径下会失败）。
-find_package(Qt6 REQUIRED COMPONENTS Core Quick Qml Network Multimedia)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick Qml Network Multimedia QuickControls2)
 
 add_executable(fish-desktop
     src/main.cpp
@@ -26,6 +26,7 @@ target_link_libraries(fish-desktop PRIVATE
     Qt6::Qml
     Qt6::Network
     Qt6::Multimedia
+    Qt6::QuickControls2
 )
 
 # GUI app on Windows (no console)
