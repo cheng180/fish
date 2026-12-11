@@ -96,7 +96,10 @@ Item {
                         enabled: root.selectedFiles.length > 0
                         onClicked: {
                             var fid = farmBox.currentIndex >= 0 ? Backend.farms[farmBox.currentIndex].id : ""
-                            Backend.uploadPhotoAnalysis(root.selectedFiles, fid)
+                            var urls = []
+                            for (var i = 0; i < root.selectedFiles.length; i++)
+                                urls.push(root.selectedFiles[i].toString())
+                            Backend.uploadPhotoAnalysis(urls, fid)
                         }
                     }
                 }
@@ -111,7 +114,13 @@ Item {
         title: "选择图片或 ZIP"
         fileMode: FileDialog.OpenFiles
         nameFilters: ["图片/压缩包 (*.jpg *.jpeg *.png *.webp *.zip)"]
-        onAccepted: root.selectedFiles = photoDialog.selectedFiles
+        onAccepted: {
+            // 转成纯字符串列表（QUrl 直接传给 C++ 会丢值）
+            var arr = []
+            for (var i = 0; i < photoDialog.selectedFiles.length; i++)
+                arr.push(photoDialog.selectedFiles[i].toString())
+            root.selectedFiles = arr
+        }
     }
 
     Connections {

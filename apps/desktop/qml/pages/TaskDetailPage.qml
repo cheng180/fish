@@ -92,14 +92,6 @@ Item {
                                 }
                             }
                         }
-                        Text {
-                            text: "限制说明：" + (Backend.report.limitations ? Backend.report.limitations.join("；") : "")
-                            color: Theme.textMuted
-                            font.pixelSize: 11
-                            wrapMode: Text.WordWrap
-                            Layout.fillWidth: true
-                            visible: Backend.report.limitations !== undefined
-                        }
                     }
                 }
 

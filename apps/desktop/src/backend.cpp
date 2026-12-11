@@ -1,6 +1,7 @@
 #include "backend.h"
 
 #include <QCoreApplication>
+#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -507,7 +508,10 @@ void Backend::uploadVideo(const QString &fileUrl, const QString &farmId) {
 void Backend::uploadPhotoAnalysis(const QVariantList &fileUrls, const QString &farmId) {
     QList<QHttpPart> parts;
     for (const auto &fu : fileUrls) {
-        const QString local = QUrl(fu.toString()).toLocalFile();
+        const QString raw = fu.toString();
+        QString local = raw;
+        if (raw.startsWith(QStringLiteral("file:"), Qt::CaseInsensitive))
+            local = QUrl(raw).toLocalFile();
         if (local.isEmpty() || !QFile::exists(local)) continue;
         parts << makeFilePart(local, QStringLiteral("files"));
     }
