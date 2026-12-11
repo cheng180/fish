@@ -1,0 +1,198 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import FishDesktop 1.0
+import "../components"
+
+Item {
+    id: root
+    property string nextModule: ""
+    signal openRegister()
+    signal back()
+
+    WaveBackground { anchors.fill: parent }
+
+    GlassCard {
+        anchors.centerIn: parent
+        width: 420
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 34
+            spacing: 14
+
+            Text {
+                text: "登录"
+                color: Theme.text
+                font.pixelSize: 26
+                font.bold: true
+            }
+            Text {
+                text: "潜入 Fish Vision 分析系统"
+                color: Theme.textMuted
+                font.pixelSize: 13
+            }
+
+            // 模式切换
+            Row {
+                id: modeRow
+                spacing: 0
+                Rectangle {
+                    width: (modeRow.width) / 2; height: 34; radius: 8
+                    color: loginMode === "password" ? Theme.accent : "transparent"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "密码登录"
+                        color: loginMode === "password" ? "white" : Theme.textMuted
+                        font.pixelSize: 13
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: loginMode = "password"
+                    }
+                }
+                Rectangle {
+                    width: (modeRow.width) / 2; height: 34; radius: 8
+                    color: loginMode === "email" ? Theme.accent : "transparent"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "邮箱验证码"
+                        color: loginMode === "email" ? "white" : Theme.textMuted
+                        font.pixelSize: 13
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: loginMode = "email"
+                    }
+                }
+            }
+
+            ColumnLayout {
+                id: form
+                spacing: 12
+                visible: loginMode === "password"
+
+                TextField {
+                    id: usernameField
+                    Layout.fillWidth: true
+                    placeholderText: "用户名或邮箱"
+                    color: Theme.text
+                    placeholderTextColor: Theme.textMuted
+                    background: Rectangle {
+                        color: Theme.bg1
+                        radius: 8
+                        border.color: Theme.border
+                    }
+                }
+                TextField {
+                    id: passwordField
+                    Layout.fillWidth: true
+                    placeholderText: "密码"
+                    echoMode: TextInput.Password
+                    color: Theme.text
+                    placeholderTextColor: Theme.textMuted
+                    background: Rectangle {
+                        color: Theme.bg1
+                        radius: 8
+                        border.color: Theme.border
+                    }
+                }
+            }
+
+            ColumnLayout {
+                id: emailForm
+                spacing: 12
+                visible: loginMode === "email"
+
+                TextField {
+                    id: loginEmailField
+                    Layout.fillWidth: true
+                    placeholderText: "邮箱"
+                    color: Theme.text
+                    placeholderTextColor: Theme.textMuted
+                    background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border }
+                }
+                RowLayout {
+                    spacing: 10
+                    TextField {
+                        id: loginCodeField
+                        Layout.fillWidth: true
+                        placeholderText: "6 位验证码"
+                        color: Theme.text
+                        placeholderTextColor: Theme.textMuted
+                        background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border }
+                    }
+                    Button {
+                        text: "发送"
+                        onClicked: Backend.requestEmailCode(loginEmailField.text, false)
+                        background: Rectangle { color: Theme.surface2; radius: 8 }
+                        contentItem: Text { text: parent.text; color: Theme.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                    }
+                }
+            }
+
+            // 登录按钮
+            Rectangle {
+                Layout.fillWidth: true
+                height: 44
+                radius: 10
+                color: Theme.accent
+                Text {
+                    anchors.centerIn: parent
+                    text: "登录"
+                    color: "white"
+                    font.pixelSize: 15
+                    font.bold: true
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (loginMode === "password")
+                            Backend.login(usernameField.text, passwordField.text, "", "")
+                        else
+                            Backend.loginWithEmailCode(loginEmailField.text, loginCodeField.text)
+                    }
+                }
+            }
+
+            Row {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 6
+                Text {
+                    text: "没有账号？"
+                    color: Theme.textMuted
+                    font.pixelSize: 13
+                }
+                Text {
+                    text: "注册"
+                    color: Theme.accent2
+                    font.pixelSize: 13
+                    font.bold: true
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.openRegister()
+                    }
+                }
+            }
+        }
+    }
+
+    // 返回首页
+    Text {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.margins: 20
+        text: "← 返回"
+        color: Theme.textMuted
+        font.pixelSize: 14
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.back()
+        }
+    }
+
+    property string loginMode: "password"
+}

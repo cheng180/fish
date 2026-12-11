@@ -1,0 +1,687 @@
+#include "backend.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QHttpMultiPart>
+#include <QHttpPart>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMimeDatabase>
+#include <QNetworkReply>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QUrl>
+#include <QUrlQuery>
+
+static Backend *s_instance = nullptr;
+
+Backend::Backend(QObject *parent) : QObject(parent) {
+    s_instance = this;
+}
+
+Backend *Backend::instance() { return s_instance; }
+
+QString Backend::configPath() const {
+    return QCoreApplication::applicationDirPath() + QStringLiteral("/config.ini");
+}
+
+void Backend::setBaseUrl(const QString &u) {
+    QString v = u.trimmed();
+    if (v.isEmpty()) v = QStringLiteral("http://127.0.0.1:3001");
+    while (v.endsWith('/')) v.chop(1);
+    if (v != m_baseUrl) {
+        m_baseUrl = v;
+        emit baseUrlChanged();
+    }
+}
+
+void Backend::setBusy(bool b) {
+    if (b != m_busy) {
+        m_busy = b;
+        emit busyChanged();
+    }
+}
+
+void Backend::startBusy() {
+    ++m_pending;
+    setBusy(true);
+}
+
+void Backend::endBusy() {
+    --m_pending;
+    if (m_pending <= 0) {
+        m_pending = 0;
+        setBusy(false);
+    }
+}
+
+void Backend::setLastError(const QString &code, const QString &message) {
+    m_lastError = QVariantMap{{QStringLiteral("code"), code},
+                              {QStringLiteral("message"), message}};
+    emit lastErrorChanged();
+}
+
+void Backend::clearError() {
+    if (!m_lastError.isEmpty()) {
+        m_lastError.clear();
+        emit lastErrorChanged();
+    }
+}
+
+QString Backend::imageSource(const QString &apiPath) const {
+    QString p = apiPath;
+    if (p.startsWith(QStringLiteral("/api/v1"))) p = p.mid(7);
+    if (!p.startsWith('/')) p.prepend('/');
+    return QStringLiteral("image://fish/") + QString::fromLatin1(QUrl::toPercentEncoding(p));
+}
+
+// ---------------------------------------------------------------- 配置
+
+void Backend::loadSettings() {
+    QSettings s(configPath(), QSettings::IniFormat);
+    setBaseUrl(s.value(QStringLiteral("server/baseUrl"),
+                       QStringLiteral("http://127.0.0.1:3001")).toString());
+    m_token = s.value(QStringLiteral("auth/token")).toString();
+    if (!m_token.isEmpty()) {
+        emit authChanged();
+        refreshMe();
+    }
+}
+
+void Backend::saveServerUrl(const QString &url) {
+    setBaseUrl(url);
+    QSettings s(configPath(), QSettings::IniFormat);
+    s.setValue(QStringLiteral("server/baseUrl"), m_baseUrl);
+    s.sync();
+}
+
+// ---------------------------------------------------------------- 请求底层
+
+QNetworkRequest Backend::makeRequest(const QString &pathWithQuery) const {
+    QUrl url(m_baseUrl + QStringLiteral("/api/v1") + pathWithQuery);
+    QNetworkRequest req(url);
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("fish-desktop/0.1"));
+    if (!m_token.isEmpty())
+        req.setRawHeader("Authorization", QByteArray("Bearer ") + m_token.toUtf8());
+    return req;
+}
+
+void Backend::finishJson(QNetworkReply *reply, JsonCb cb) {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, cb]() {
+        reply->deleteLater();
+        endBusy();
+        const int status =
+            reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const QByteArray data = reply->readAll();
+        QJsonParseError perr;
+        const QJsonDocument doc = QJsonDocument::fromJson(data, &perr);
+        QJsonValue body;
+        if (doc.isObject()) body = doc.object();
+        else if (doc.isArray()) body = doc.array();
+
+        const bool httpOk = (status >= 200 && status < 300) && reply->error() == QNetworkReply::NoError;
+        if (!httpOk) {
+            QString code = QStringLiteral("HTTP_ERROR");
+            QString msg = reply->errorString().isEmpty() ? QStringLiteral("请求失败") : reply->errorString();
+            if (doc.isObject()) {
+                const QJsonObject o = doc.object();
+                if (o.contains(QStringLiteral("code")))
+                    code = o.value(QStringLiteral("code")).toString(code);
+                else if (o.contains(QStringLiteral("error")))
+                    code = o.value(QStringLiteral("error")).toString(code);
+                if (o.value(QStringLiteral("message")).isString())
+                    msg = o.value(QStringLiteral("message")).toString(msg);
+                else if (o.value(QStringLiteral("message")).isArray()) {
+                    const QJsonArray a = o.value(QStringLiteral("message")).toArray();
+                    QStringList sl;
+                    for (const auto &v : a) sl << v.toString();
+                    if (!sl.isEmpty()) msg = sl.join(QStringLiteral("; "));
+                }
+            }
+            if (status == 401 && m_token.size()) {
+                m_token.clear();
+                m_user.clear();
+                QSettings s(configPath(), QSettings::IniFormat);
+                s.remove(QStringLiteral("auth/token"));
+                emit authChanged();
+            }
+            if (cb) cb(false, status, code, msg, body);
+            return;
+        }
+        if (cb) cb(true, status, QString(), QString(), body);
+    });
+}
+
+void Backend::getJson(const QString &path, const QUrlQuery &query, JsonCb cb) {
+    startBusy();
+    QString p = path;
+    if (!query.isEmpty()) p += QStringLiteral("?") + query.toString(QUrl::FullyEncoded);
+    QNetworkReply *reply = m_nam.get(makeRequest(p));
+    finishJson(reply, cb);
+}
+
+void Backend::postJson(const QString &path, const QJsonObject &body, JsonCb cb) {
+    startBusy();
+    QNetworkRequest req = makeRequest(path);
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    QNetworkReply *reply = m_nam.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    finishJson(reply, cb);
+}
+
+void Backend::patchJson(const QString &path, const QJsonObject &body, JsonCb cb) {
+    startBusy();
+    QNetworkRequest req = makeRequest(path);
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    QNetworkReply *reply = m_nam.sendCustomRequest(req, "PATCH",
+                                                   QJsonDocument(body).toJson(QJsonDocument::Compact));
+    finishJson(reply, cb);
+}
+
+void Backend::deleteJson(const QString &path, JsonCb cb) {
+    startBusy();
+    QNetworkReply *reply = m_nam.deleteResource(makeRequest(path));
+    finishJson(reply, cb);
+}
+
+void Backend::postMultipart(const QString &path, const QList<QHttpPart> &parts, JsonCb cb) {
+    startBusy();
+    auto *multi = new QHttpMultiPart(QHttpMultiPart::FormDataType);
+    for (const auto &p : parts) multi->append(p);
+    QNetworkReply *reply = m_nam.post(makeRequest(path), multi);
+    multi->setParent(reply);
+    finishJson(reply, cb);
+}
+
+void Backend::getBinary(const QString &path, BinCb cb) {
+    startBusy();
+    QNetworkReply *reply = m_nam.get(makeRequest(path));
+    connect(reply, &QNetworkReply::finished, this, [this, reply, cb]() {
+        reply->deleteLater();
+        endBusy();
+        const QByteArray data = reply->readAll();
+        const int status =
+            reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const bool ok = reply->error() == QNetworkReply::NoError && (status >= 200 && status < 300);
+        if (cb) cb(ok, ok ? data : QByteArray());
+    });
+}
+
+void Backend::applyAuth(const QJsonObject &obj) {
+    m_token = obj.value(QStringLiteral("accessToken")).toString();
+    m_user = obj.value(QStringLiteral("user")).toObject().toVariantMap();
+    QSettings s(configPath(), QSettings::IniFormat);
+    s.setValue(QStringLiteral("auth/token"), m_token);
+    s.sync();
+    emit authChanged();
+}
+
+// ---------------------------------------------------------------- 认证
+
+void Backend::login(const QString &username, const QString &password,
+                    const QString &captchaId, const QString &captchaCode) {
+    clearError();
+    QJsonObject body{{QStringLiteral("username"), username},
+                     {QStringLiteral("password"), password}};
+    if (!captchaId.isEmpty()) {
+        body[QStringLiteral("captchaId")] = captchaId;
+        body[QStringLiteral("captchaCode")] = captchaCode;
+    }
+    postJson(QStringLiteral("/auth/login"), body, [this](bool ok, int, const QString &code,
+                                                         const QString &msg, const QJsonValue &body) {
+        if (!ok) { setLastError(code, msg); return; }
+        applyAuth(body.toObject());
+        emit loginSucceeded();
+    });
+}
+
+void Backend::registerUser(const QString &username, const QString &email,
+                           const QString &emailCode, const QString &password) {
+    clearError();
+    QJsonObject body{{QStringLiteral("username"), username},
+                     {QStringLiteral("email"), email},
+                     {QStringLiteral("emailCode"), emailCode},
+                     {QStringLiteral("password"), password}};
+    postJson(QStringLiteral("/auth/register"), body,
+             [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                 if (!ok) { setLastError(code, msg); return; }
+                 applyAuth(body.toObject());
+                 emit registerSucceeded();
+             });
+}
+
+void Backend::requestEmailCode(const QString &email, bool isRegister) {
+    clearError();
+    const QString path = isRegister ? QStringLiteral("/auth/register/email-code")
+                                    : QStringLiteral("/auth/login/email-code/request");
+    postJson(path, QJsonObject{{QStringLiteral("email"), email}},
+             [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                 if (!ok) { setLastError(code, msg); return; }
+                 const QJsonObject o = body.toObject();
+                 m_emailCodeCooldown = o.value(QStringLiteral("cooldownSeconds")).toInt(0);
+                 emit emailCodeCooldownChanged();
+             });
+}
+
+void Backend::loginWithEmailCode(const QString &email, const QString &code) {
+    clearError();
+    postJson(QStringLiteral("/auth/login/email-code/verify"),
+             QJsonObject{{QStringLiteral("email"), email}, {QStringLiteral("code"), code}},
+             [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                 if (!ok) { setLastError(code, msg); return; }
+                 applyAuth(body.toObject());
+                 emit loginSucceeded();
+             });
+}
+
+void Backend::getCaptcha() {
+    getJson(QStringLiteral("/auth/captcha"), QUrlQuery(),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                const QJsonObject o = body.toObject();
+                m_captchaId = o.value(QStringLiteral("captchaId")).toString();
+                m_captchaSvg = o.value(QStringLiteral("image")).toString();
+                emit captchaChanged();
+            });
+}
+
+void Backend::logout() {
+    m_token.clear();
+    m_user.clear();
+    QSettings s(configPath(), QSettings::IniFormat);
+    s.remove(QStringLiteral("auth/token"));
+    emit authChanged();
+}
+
+void Backend::refreshMe() {
+    getJson(QStringLiteral("/auth/me"), QUrlQuery(),
+            [this](bool ok, int, const QString &, const QString &, const QJsonValue &body) {
+                if (!ok) return;  // 401 已在上层清 token
+                const QJsonObject o = body.toObject();
+                if (o.contains(QStringLiteral("user")))
+                    m_user = o.value(QStringLiteral("user")).toObject().toVariantMap();
+                emit authChanged();
+            });
+}
+
+// ---------------------------------------------------------------- 个人资料
+
+void Backend::loadProfile() {
+    getJson(QStringLiteral("/users/me"), QUrlQuery(),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_profile = body.toObject().toVariantMap();
+                emit profileChanged();
+            });
+}
+
+void Backend::updateProfile(const QString &displayName, const QString &phone) {
+    QJsonObject body;
+    if (!displayName.isEmpty()) body[QStringLiteral("displayName")] = displayName;
+    if (!phone.isEmpty()) body[QStringLiteral("phone")] = phone;
+    patchJson(QStringLiteral("/users/me"), body,
+              [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                  if (!ok) { setLastError(code, msg); return; }
+                  m_profile = body.toObject().toVariantMap();
+                  emit profileChanged();
+                  emit updatedProfile(m_profile);
+              });
+}
+
+// ---------------------------------------------------------------- 养殖场
+
+static QUrlQuery query(const QList<QPair<QString, QString>> &pairs) {
+    QUrlQuery q;
+    for (const auto &p : pairs)
+        if (!p.second.isEmpty()) q.addQueryItem(p.first, p.second);
+    return q;
+}
+
+void Backend::listFarms(int page, int pageSize, const QString &q) {
+    getJson(QStringLiteral("/farms"),
+            query({{QStringLiteral("page"), QString::number(page)},
+                   {QStringLiteral("pageSize"), QString::number(pageSize)},
+                   {QStringLiteral("q"), q}}),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                const QJsonObject o = body.toObject();
+                m_farms = o.value(QStringLiteral("items")).toArray().toVariantList();
+                emit farmsChanged();
+            });
+}
+
+void Backend::createFarm(const QVariantMap &input) {
+    QJsonObject body = QJsonObject::fromVariantMap(input);
+    postJson(QStringLiteral("/farms"), body,
+             [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                 if (!ok) { setLastError(code, msg); return; }
+                 emit createdFarm(body.toObject().toVariantMap());
+             });
+}
+
+void Backend::loadFarm(const QString &id) {
+    getJson(QStringLiteral("/farms/") + id, QUrlQuery(),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_currentFarm = body.toObject().toVariantMap();
+                emit currentFarmChanged();
+            });
+}
+
+void Backend::updateFarm(const QString &id, const QVariantMap &input) {
+    patchJson(QStringLiteral("/farms/") + id, QJsonObject::fromVariantMap(input),
+              [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                  if (!ok) { setLastError(code, msg); return; }
+                  m_currentFarm = body.toObject().toVariantMap();
+                  emit currentFarmChanged();
+                  emit updatedFarm(m_currentFarm);
+              });
+}
+
+void Backend::loadFarmSummary(const QString &id) {
+    getJson(QStringLiteral("/farms/") + id + QStringLiteral("/summary"), QUrlQuery(),
+            [this](bool ok, int, const QString &, const QString &, const QJsonValue &body) {
+                if (!ok) return;
+                m_farmSummary = body.toObject().toVariantMap();
+                emit farmSummaryChanged();
+            });
+}
+
+void Backend::loadFarmAdvice(const QString &id) {
+    getJson(QStringLiteral("/farms/") + id + QStringLiteral("/advice"), QUrlQuery(),
+            [this](bool ok, int, const QString &, const QString &, const QJsonValue &body) {
+                if (!ok) return;
+                m_farmAdvice = body.toObject().toVariantMap();
+                emit farmAdviceChanged();
+            });
+}
+
+void Backend::listFarmReports(const QString &id, int page, int pageSize,
+                              const QString &status, const QString &q) {
+    getJson(QStringLiteral("/farms/") + id + QStringLiteral("/reports"),
+            query({{QStringLiteral("page"), QString::number(page)},
+                   {QStringLiteral("pageSize"), QString::number(pageSize)},
+                   {QStringLiteral("status"), status},
+                   {QStringLiteral("q"), q}}),
+            [this](bool ok, int, const QString &, const QString &, const QJsonValue &body) {
+                if (!ok) return;
+                m_farmReports = body.toObject().value(QStringLiteral("items")).toArray().toVariantList();
+                emit farmReportsChanged();
+            });
+}
+
+void Backend::listFarmPhotos(const QString &id, int page, int pageSize) {
+    getJson(QStringLiteral("/farms/") + id + QStringLiteral("/photos"),
+            query({{QStringLiteral("page"), QString::number(page)},
+                   {QStringLiteral("pageSize"), QString::number(pageSize)}}),
+            [this](bool ok, int, const QString &, const QString &, const QJsonValue &body) {
+                if (!ok) return;
+                m_farmPhotos = body.toObject().value(QStringLiteral("items")).toArray().toVariantList();
+                emit farmPhotosChanged();
+            });
+}
+
+void Backend::uploadFarmPhoto(const QString &id, const QString &fileUrl, const QString &caption) {
+    const QString local = QUrl(fileUrl).toLocalFile();
+    QFile f(local);
+    if (!f.open(QIODevice::ReadOnly)) {
+        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("无法读取文件"));
+        return;
+    }
+    const QByteArray bytes = f.readAll();
+    QMimeDatabase db;
+    const QString mime = db.mimeTypeForFile(local, QMimeDatabase::MatchExtension).name();
+
+    QHttpPart filePart;
+    filePart.setHeader(QNetworkRequest::ContentDispositionHeader,
+                       QVariant(QStringLiteral("form-data; name=\"file\"; filename=\"%1\"")
+                                    .arg(QFileInfo(local).fileName())));
+    filePart.setHeader(QNetworkRequest::ContentTypeHeader, QVariant(mime));
+    filePart.setBody(bytes);
+
+    QList<QHttpPart> parts{filePart};
+    if (!caption.isEmpty()) {
+        QHttpPart cap;
+        cap.setHeader(QNetworkRequest::ContentDispositionHeader,
+                      QVariant(QStringLiteral("form-data; name=\"caption\"")));
+        cap.setBody(caption.toUtf8());
+        parts << cap;
+    }
+    postMultipart(QStringLiteral("/farms/") + id + QStringLiteral("/photos"), parts,
+                  [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &) {
+                      if (!ok) { setLastError(code, msg); return; }
+                      // 刷新照片列表由调用方决定；这里只回执成功
+                      emit farmPhotosChanged();
+                  });
+}
+
+void Backend::deleteFarmPhoto(const QString &farmId, const QString &photoId) {
+    deleteJson(QStringLiteral("/farms/") + farmId + QStringLiteral("/photos/") + photoId,
+               [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &) {
+                   if (!ok) { setLastError(code, msg); return; }
+                   emit farmPhotosChanged();
+               });
+}
+
+// ---------------------------------------------------------------- 视频 / 照片分析
+
+static QHttpPart makeFilePart(const QString &local, const QString &name) {
+    QFile f(local);
+    f.open(QIODevice::ReadOnly);
+    const QByteArray bytes = f.readAll();
+    QMimeDatabase db;
+    const QString mime = db.mimeTypeForFile(local, QMimeDatabase::MatchExtension).name();
+    QHttpPart part;
+    part.setHeader(QNetworkRequest::ContentDispositionHeader,
+                   QVariant(QStringLiteral("form-data; name=\"%1\"; filename=\"%2\"")
+                                .arg(name, QFileInfo(local).fileName())));
+    part.setHeader(QNetworkRequest::ContentTypeHeader, QVariant(mime));
+    part.setBody(bytes);
+    return part;
+}
+
+void Backend::uploadVideo(const QString &fileUrl, const QString &farmId) {
+    const QString local = QUrl(fileUrl).toLocalFile();
+    if (local.isEmpty() || !QFile::exists(local)) {
+        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("文件不存在"));
+        return;
+    }
+    QList<QHttpPart> parts{makeFilePart(local, QStringLiteral("file"))};
+    if (!farmId.isEmpty()) {
+        QHttpPart p;
+        p.setHeader(QNetworkRequest::ContentDispositionHeader,
+                    QVariant(QStringLiteral("form-data; name=\"farmId\"")));
+        p.setBody(farmId.toUtf8());
+        parts << p;
+    }
+    postMultipart(QStringLiteral("/videos"), parts,
+                  [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                      if (!ok) { setLastError(code, msg); return; }
+                      emit uploadedVideo(body.toObject().toVariantMap());
+                  });
+}
+
+void Backend::uploadPhotoAnalysis(const QVariantList &fileUrls, const QString &farmId) {
+    QList<QHttpPart> parts;
+    for (const auto &fu : fileUrls) {
+        const QString local = QUrl(fu.toString()).toLocalFile();
+        if (local.isEmpty() || !QFile::exists(local)) continue;
+        parts << makeFilePart(local, QStringLiteral("files"));
+    }
+    if (parts.isEmpty()) {
+        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("没有可上传的文件"));
+        return;
+    }
+    if (!farmId.isEmpty()) {
+        QHttpPart p;
+        p.setHeader(QNetworkRequest::ContentDispositionHeader,
+                    QVariant(QStringLiteral("form-data; name=\"farmId\"")));
+        p.setBody(farmId.toUtf8());
+        parts << p;
+    }
+    postMultipart(QStringLiteral("/photo-analysis"), parts,
+                  [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                      if (!ok) { setLastError(code, msg); return; }
+                      emit uploadedPhotos(body.toObject().toVariantMap());
+                  });
+}
+
+// ---------------------------------------------------------------- 任务
+
+void Backend::listJobs(int page, int pageSize, const QString &status, const QString &videoId) {
+    getJson(QStringLiteral("/analysis-jobs"),
+            query({{QStringLiteral("page"), QString::number(page)},
+                   {QStringLiteral("pageSize"), QString::number(pageSize)},
+                   {QStringLiteral("status"), status},
+                   {QStringLiteral("videoId"), videoId}}),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_jobs = body.toObject().value(QStringLiteral("items")).toArray().toVariantList();
+                emit jobsChanged();
+            });
+}
+
+void Backend::createAnalysisJob(const QString &videoId, const QString &modelVersion) {
+    QJsonObject body{{QStringLiteral("videoId"), videoId}};
+    if (!modelVersion.isEmpty())
+        body[QStringLiteral("modelVersion")] = modelVersion;
+    postJson(QStringLiteral("/analysis-jobs"), body,
+             [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                 if (!ok) { setLastError(code, msg); return; }
+                 emit jobCreated(body.toObject().toVariantMap());
+             });
+}
+
+void Backend::loadJob(const QString &id) {
+    getJson(QStringLiteral("/analysis-jobs/") + id, QUrlQuery(),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_currentJob = body.toObject().toVariantMap();
+                emit currentJobChanged();
+            });
+}
+
+void Backend::listAttempts(const QString &id) {
+    getJson(QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/attempts"), QUrlQuery(),
+            [this](bool ok, int, const QString &, const QString &, const QJsonValue &body) {
+                if (!ok) return;
+                m_attempts = body.toObject().value(QStringLiteral("items")).toArray().toVariantList();
+                emit attemptsChanged();
+            });
+}
+
+void Backend::cancelJob(const QString &id) {
+    postJson(QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/cancel"), QJsonObject(),
+             [this, id](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                 if (!ok) { setLastError(code, msg); return; }
+                 m_currentJob = body.toObject().toVariantMap();
+                 emit currentJobChanged();
+             });
+}
+
+void Backend::loadReport(const QString &id) {
+    getJson(QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/report"), QUrlQuery(),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_report = body.toObject().toVariantMap();
+                emit reportChanged();
+            });
+}
+
+void Backend::fetchResultVideo(const QString &id) {
+    getBinary(QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/result-video"),
+              [this, id](bool ok, const QByteArray &data) {
+                  if (!ok || data.isEmpty()) { setLastError(QStringLiteral("NO_RESULT"), QStringLiteral("结果视频不可用")); return; }
+                  const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+                  QDir().mkpath(dir);
+                  const QString path = dir + QStringLiteral("/result-") + id + QStringLiteral(".mp4");
+                  QFile f(path);
+                  if (f.open(QIODevice::WriteOnly)) {
+                      f.write(data);
+                      f.close();
+                  }
+                  m_resultVideoPath = path;
+                  emit resultVideoPathChanged();
+                  emit resultVideoReady(path);
+              });
+}
+
+// ---------------------------------------------------------------- 报告中心
+
+void Backend::listReports(int page, int pageSize, const QString &q,
+                          const QString &farmId, const QString &status) {
+    getJson(QStringLiteral("/reports"),
+            query({{QStringLiteral("page"), QString::number(page)},
+                   {QStringLiteral("pageSize"), QString::number(pageSize)},
+                   {QStringLiteral("q"), q},
+                   {QStringLiteral("farmId"), farmId},
+                   {QStringLiteral("status"), status}}),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_reports = body.toObject().value(QStringLiteral("items")).toArray().toVariantList();
+                emit reportsChanged();
+            });
+}
+
+// ---------------------------------------------------------------- 管理后台
+
+void Backend::loadAdminSummary() {
+    getJson(QStringLiteral("/admin/system/summary"), QUrlQuery(),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_adminSummary = body.toObject().toVariantMap();
+                emit adminSummaryChanged();
+            });
+}
+
+void Backend::listAdminUsers(int page, int pageSize, const QString &status, const QString &q) {
+    getJson(QStringLiteral("/admin/users"),
+            query({{QStringLiteral("page"), QString::number(page)},
+                   {QStringLiteral("pageSize"), QString::number(pageSize)},
+                   {QStringLiteral("status"), status},
+                   {QStringLiteral("q"), q}}),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_adminUsers = body.toObject().value(QStringLiteral("items")).toArray().toVariantList();
+                emit adminUsersChanged();
+            });
+}
+
+void Backend::setUserStatus(const QString &id, const QString &status) {
+    patchJson(QStringLiteral("/admin/users/") + id + QStringLiteral("/status"),
+              QJsonObject{{QStringLiteral("status"), status}},
+              [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &) {
+                  if (!ok) { setLastError(code, msg); return; }
+                  emit adminUsersChanged();
+              });
+}
+
+void Backend::listAdminJobs(int page, int pageSize, const QString &status) {
+    getJson(QStringLiteral("/admin/jobs"),
+            query({{QStringLiteral("page"), QString::number(page)},
+                   {QStringLiteral("pageSize"), QString::number(pageSize)},
+                   {QStringLiteral("status"), status}}),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_adminJobs = body.toObject().value(QStringLiteral("items")).toArray().toVariantList();
+                emit adminJobsChanged();
+            });
+}
+
+void Backend::retryAdminJob(const QString &id) {
+    postJson(QStringLiteral("/admin/jobs/") + id + QStringLiteral("/retry"), QJsonObject(),
+             [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &) {
+                 if (!ok) { setLastError(code, msg); return; }
+                 emit adminJobsChanged();
+             });
+}
+
+void Backend::cancelAdminJob(const QString &id) {
+    postJson(QStringLiteral("/admin/jobs/") + id + QStringLiteral("/cancel"), QJsonObject(),
+             [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &) {
+                 if (!ok) { setLastError(code, msg); return; }
+                 emit adminJobsChanged();
+             });
+}

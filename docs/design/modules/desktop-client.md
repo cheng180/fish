@@ -1,0 +1,92 @@
+# Windows 桌面客户端（Qt6 + Qt Quick）· 模块详细设计
+
+- 模块：桌面客户端 `apps/desktop`
+- 对应需求：给现有系统做一个 Windows 桌面客户端，连同一个后端 API，复刻网页前端核心业务功能；后端代码零改动。
+- 初始主责：业务应用侧（前端）
+- 协作人：AI Agent（DSH）
+- 参考基线：BMF（Blue Marine）海洋化前端（`apps/web/public/the-sea-we-breathe/`），深色深海蓝、水/鱼群/珊瑚/海岸视觉语言、三条路线入口、顶部导航。
+
+## 1. 工作目标
+
+用 C++17 + Qt6 + Qt Quick（QML）实现一个 Windows 桌面客户端：
+
+1. 连同一个后端 HTTP API（`/api/v1`，JWT Bearer），后端代码零改动，严格对齐 `packages/contracts/src/index.ts`。
+2. 复刻网页前端核心业务全功能：认证、养殖场、视频/照片工作台、分析等待页、任务、报告中心、个人中心、管理后台。
+3. 深色深海蓝「水主题」UI：海洋风首页启动器（三条模块入口卡）、顶部导航、轻量水波/气泡动画、平滑过渡。
+4. 免安装便携版：目录 + Qt 依赖 DLL，双击 exe 即用；服务器地址与 token 存 exe 旁 `config.ini`。
+
+## 2. 不做项
+
+- 不复刻 3D WebGL 海洋首页 / 记录脊柱（activetheory.net 镜像）/ 雪山粒子展品。
+- 不做本地推理（推理仍在后端 Python worker）。
+- 不做自动更新、多语言、离线缓存。
+- 不改后端任何代码与契约；只通过 HTTP API 交互。
+
+## 3. 模块边界、输入输出、依赖
+
+| 项 | 说明 |
+|---|---|
+| 边界 | 纯客户端：Qt GUI + HTTP 客户端 + 本地 QSettings 配置，无服务端职责 |
+| 输入 | 用户操作（登录/注册/上传文件/查询/建任务）；后端 API 响应 JSON |
+| 输出 | GUI 展示；上传文件到后端；创建分析任务；读取任务/报告/二进制结果 |
+| 依赖 | 现有后端 `apps/api`（NestJS，`http://<host>:3001/api/v1`）+ Python worker；Qt 6.5 LTS（Quick、Network、Multimedia）；CMake + MinGW/MSVC |
+
+## 4. 技术选型与结构
+
+```
+apps/desktop/
+├─ CMakeLists.txt            # Qt 6.5、C++17、QML、Resources、windeployqt 便携打包
+├─ src/
+│  ├─ main.cpp               # 入口：注册 Backend 单例、加载 QML
+│  ├─ backend.h/.cpp         # QML 门面：封装全部 API + 认证 + 配置（QVariantMap 直通 JSON 契约）
+│  └─ imageprovider.h/.cpp   # 鉴权二进制图（养殖场照片/逐张标注图）的 QQuickImageProvider
+├─ qml/
+│  ├─ main.qml               # 根窗口 + 页面路由 + 顶部导航
+│  ├─ Theme.qml              # 深海蓝配色/字号/圆角
+│  ├─ components/            # TopBar、GlassCard、ProgressRing、WaveBg、Bubbles、Toast 等
+│  └─ pages/                 # HomeLauncher、Login、Register、Farms、FarmDetail、Upload、
+│                            # PhotoUpload、Analysis、Tasks、TaskDetail、Reports、Profile、Admin
+└─ resources.qrc
+```
+
+### 4.1 数据通道
+
+- `Backend` 作为 QML 单例，暴露 `Q_INVOKABLE` 方法，返回 `QVariantList`/`QVariantMap`（由 API JSON 经 `QJsonValue::toVariant()` 直通，与契约字段名 1:1），QML 用 `modelData.field` 访问。
+- 分页接口统一返回 `{ items, page, pageSize, total }`。
+- 认证：`Authorization: Bearer <token>`；token 用 QSettings（`IniFormat`，exe 旁 `config.ini`）持久化。
+
+### 4.2 鉴权二进制资源
+
+- 图片（`/farms/:id/photos`、`/analysis-jobs/:id/result-photo/:name`）：`FishImageProvider` 带 token 拉取字节并缓存，QML `Image.source = "image://fish/<encode(apiPath)>"`。
+- 结果视频（`/analysis-jobs/:id/result-video`）：`Backend` 先下载到本地缓存文件，再用 Qt Multimedia `VideoOutput` 播放。
+
+### 4.3 界面结构
+
+- 未登录：`HomeLauncher`（海洋风首页启动器，三张模块入口卡）→ `Login`/`Register`。
+- 已登录：顶部导航 `TopBar`（养殖场 / 工作台 / 照片 / 任务 / 报告 / 个人中心 / 管理后台[ADMIN] + 返回首页 + 退出），页面切换走 `StackView`/`Loader`。
+
+## 5. 接口契约（后端不变，直接对齐）
+
+| 域 | 端点（前缀 `/api/v1`） |
+|---|---|
+| 认证 | `POST /auth/register`、`/auth/login`、`/auth/login/email-code/verify`、`GET /auth/captcha`、`POST /auth/register/email-code`、`/auth/login/email-code/request`、`GET /auth/me` |
+| 个人 | `GET/PATCH /users/me` |
+| 养殖场 | `GET/POST /farms`、`GET/PATCH /farms/:id`、`GET /farms/:id/{summary,advice,reports,photos}`、`POST /farms/:id/photos`、`DELETE /farms/:id/photos/:pid` |
+| 视频 | `POST /videos`、`GET /videos`、`GET /videos/:id` |
+| 照片分析 | `POST /photo-analysis`、`GET /analysis-jobs/:id/result-photo/:name` |
+| 任务 | `POST /analysis-jobs`、`GET /analysis-jobs`、`GET /analysis-jobs/:id`、`GET /analysis-jobs/:id/attempts`、`POST /analysis-jobs/:id/cancel`、`GET /analysis-jobs/:id/report`、`GET /analysis-jobs/:id/result-video` |
+| 报告中心 | `GET /reports` |
+| 管理后台 | `GET /admin/system/summary`、`GET /admin/users`、`PATCH /admin/users/:id/status`、`GET /admin/jobs`、`POST /admin/jobs/:id/{retry,cancel}` |
+
+## 6. 验收标准
+
+1. 免安装便携版在 Windows 10/11 双击 exe 可运行。
+2. 全页面走通真实后端闭环：注册→登录→养殖场→视频/照片上传→分析等待（真实进度）→任务→报告→个人中心→管理后台。
+3. 关键页面（首页启动器、登录、养殖场、上传、分析等待、任务/报告）达到深色深海蓝水主题标准。
+4. 后端代码零改动；`pnpm typecheck`/`pnpm test`（后端）仍通过。
+
+## 7. 风险、回滚、下一步
+
+- 风险：Qt Multimedia 对个别视频编码兼容性（Windows WMF 后端）；GitHub 网络不稳（与后端联调需本机 API 可达）；鉴权二进制资源需额外下载（非浏览器同源缓存）。
+- 回滚：删除 `apps/desktop` 目录即可，不影响 web/api/contracts。
+- 下一步：编译通过后逐页联调，补工作报告与验证截图，PR 到 `main`（仓库维护者合并）。

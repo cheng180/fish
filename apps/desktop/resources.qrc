@@ -1,0 +1,26 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/main.qml</file>
+        <file>qml/Theme.qml</file>
+        <file>qml/components/Toast.qml</file>
+        <file>qml/components/TopBar.qml</file>
+        <file>qml/components/GlassCard.qml</file>
+        <file>qml/components/Bubbles.qml</file>
+        <file>qml/components/WaveBackground.qml</file>
+        <file>qml/components/ModuleCard.qml</file>
+        <file>qml/pages/HomeLauncher.qml</file>
+        <file>qml/pages/LoginPage.qml</file>
+        <file>qml/pages/RegisterPage.qml</file>
+        <file>qml/pages/AppShell.qml</file>
+        <file>qml/pages/FarmsPage.qml</file>
+        <file>qml/pages/FarmDetailPage.qml</file>
+        <file>qml/pages/UploadPage.qml</file>
+        <file>qml/pages/PhotoUploadPage.qml</file>
+        <file>qml/pages/AnalysisPage.qml</file>
+        <file>qml/pages/TasksPage.qml</file>
+        <file>qml/pages/TaskDetailPage.qml</file>
+        <file>qml/pages/ReportsPage.qml</file>
+        <file>qml/pages/ProfilePage.qml</file>
+        <file>qml/pages/AdminPage.qml</file>
+    </qresource>
+</RCC>

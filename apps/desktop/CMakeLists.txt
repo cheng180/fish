@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.21)
+project(fish-desktop VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+
+# 动态 Qt 构建，QML 插件运行时加载；这里用经典 add_executable，
+# 避免 qt_add_executable 触发 qmlimportscanner（在含中文的路径下会失败）。
+find_package(Qt6 REQUIRED COMPONENTS Core Quick Qml Network Multimedia)
+
+add_executable(fish-desktop
+    src/main.cpp
+    src/backend.cpp
+    src/imageprovider.cpp
+    resources.qrc
+)
+
+target_include_directories(fish-desktop PRIVATE src)
+
+target_link_libraries(fish-desktop PRIVATE
+    Qt6::Core
+    Qt6::Quick
+    Qt6::Qml
+    Qt6::Network
+    Qt6::Multimedia
+)
+
+# GUI app on Windows (no console)
+set_target_properties(fish-desktop PROPERTIES
+    WIN32_EXECUTABLE TRUE
+    MACOSX_BUNDLE TRUE
+)
