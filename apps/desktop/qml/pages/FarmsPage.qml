@@ -126,6 +126,20 @@ Item {
         modal: true
         anchors.centerIn: parent
         width: 460
+        header: Rectangle {
+            height: 46
+            color: Theme.surface2
+            radius: Theme.radius
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 18
+                anchors.verticalCenter: parent.verticalCenter
+                text: farmDialog.title
+                color: Theme.text
+                font.pixelSize: 15
+                font.bold: true
+            }
+        }
         background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
         contentItem: ColumnLayout {
             spacing: 12
@@ -139,9 +153,10 @@ Item {
             TextField { id: fSpecies; Layout.fillWidth: true; placeholderText: "鱼种"; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
             TextField { id: fDensity; Layout.fillWidth: true; placeholderText: "放养密度"; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
             TextField { id: fDesc; Layout.fillWidth: true; placeholderText: "描述"; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
-            Row {
+            RowLayout {
+                Layout.fillWidth: true
                 spacing: 10
-                anchors.right: parent.right
+                Item { Layout.fillWidth: true }
                 Button {
                     text: "取消"; onClicked: farmDialog.close()
                     background: Rectangle { color: Theme.surface2; radius: 8 }

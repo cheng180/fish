@@ -30,7 +30,9 @@ Item {
 
         GlassCard {
             Layout.fillWidth: true
+            implicitHeight: phForm.implicitHeight + 52
             ColumnLayout {
+                id: phForm
                 anchors.fill: parent
                 anchors.margins: 26
                 spacing: 14

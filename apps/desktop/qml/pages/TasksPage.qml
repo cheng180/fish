@@ -45,56 +45,49 @@ Item {
                 radius: 10
                 color: Theme.surface
                 border.color: Theme.border
-                Row {
+                RowLayout {
                     anchors.fill: parent
                     anchors.margins: 16
                     spacing: 16
                     Rectangle {
                         width: 10; height: 10; radius: 5
                         color: Theme.statusColor(modelData.status)
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.alignment: Qt.AlignVCenter
                     }
                     Text {
                         text: (modelData.mediaType === "PHOTO" ? "照片" : "视频") + " 任务"
                         color: Theme.text
                         font.pixelSize: 15
                         font.bold: true
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 120
+                        Layout.preferredWidth: 120
                     }
                     Text {
                         text: modelData.status || ""
                         color: Theme.statusColor(modelData.status)
                         font.pixelSize: 13
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 110
+                        Layout.preferredWidth: 110
                     }
                     Text {
                         text: (modelData.status === "RUNNING" || modelData.status === "QUEUED" || modelData.status === "CREATED") ? (Math.round(modelData.progress || 0) + "%") : ""
                         color: Theme.accent2
                         font.pixelSize: 13
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 60
+                        Layout.preferredWidth: 60
                     }
                     Text {
                         text: "ID " + (modelData.id || "").substring(0, 8)
                         color: Theme.textMuted
                         font.pixelSize: 12
-                        anchors.verticalCenter: parent.verticalCenter
                     }
-                    Item { width: 1; height: 1; anchors.verticalCenter: parent.verticalCenter }
+                    Item { Layout.fillWidth: true }
                     Text {
                         text: (modelData.createdAt || "").substring(0, 16).replace("T", " ")
                         color: Theme.textMuted
                         font.pixelSize: 12
-                        anchors.verticalCenter: parent.verticalCenter
                     }
                     Text {
                         text: "→"
                         color: Theme.accent2
                         font.pixelSize: 18
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.right: parent.right
                     }
                 }
                 MouseArea {

@@ -47,14 +47,14 @@ Rectangle {
                     GradientStop { position: 0; color: Theme.accent }
                     GradientStop { position: 1; color: Theme.teal }
                 }
-                anchors.verticalCenter: parent.verticalCenter
             }
             Text {
                 text: "Fish Farm Intelligence"
                 color: Theme.text
                 font.pixelSize: 16
                 font.bold: true
-                anchors.verticalCenter: parent.verticalCenter
+                height: 22
+                verticalAlignment: Text.AlignVCenter
             }
             MouseArea {
                 anchors.fill: parent

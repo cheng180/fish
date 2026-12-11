@@ -83,7 +83,8 @@ Item {
         anchors.margins: 18
         spacing: 10
         Text {
-            anchors.verticalCenter: parent.verticalCenter
+            height: parent.height
+            verticalAlignment: Text.AlignVCenter
             text: "服务器 " + Backend.baseUrl
             color: Theme.textMuted
             font.pixelSize: 12
@@ -112,12 +113,26 @@ Item {
         modal: true
         anchors.centerIn: parent
         width: 420
+        header: Rectangle {
+            height: 46
+            color: Theme.surface2
+            radius: Theme.radius
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 18
+                anchors.verticalCenter: parent.verticalCenter
+                text: serverDialog.title
+                color: Theme.text
+                font.pixelSize: 15
+                font.bold: true
+            }
+        }
         background: Rectangle {
             color: Theme.surface
             radius: Theme.radius
             border.color: Theme.border
         }
-        contentItem: Column {
+        contentItem: ColumnLayout {
             spacing: 16
             Label {
                 text: "后端地址（/api/v1 前缀自动拼接）"
@@ -126,7 +141,7 @@ Item {
             }
             TextField {
                 id: serverField
-                width: parent.width
+                Layout.fillWidth: true
                 text: Backend.baseUrl
                 color: Theme.text
                 background: Rectangle {
@@ -135,9 +150,10 @@ Item {
                     border.color: Theme.border
                 }
             }
-            Row {
+            RowLayout {
+                Layout.fillWidth: true
                 spacing: 10
-                anchors.right: parent.right
+                Item { Layout.fillWidth: true }
                 Button {
                     text: "取消"
                     onClicked: serverDialog.close()

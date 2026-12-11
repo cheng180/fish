@@ -15,8 +15,10 @@ Item {
     GlassCard {
         anchors.centerIn: parent
         width: 420
+        height: loginForm.implicitHeight + 68
 
         ColumnLayout {
+            id: loginForm
             anchors.fill: parent
             anchors.margins: 34
             spacing: 14
@@ -34,11 +36,12 @@ Item {
             }
 
             // 模式切换
-            Row {
+            RowLayout {
                 id: modeRow
+                Layout.fillWidth: true
                 spacing: 0
                 Rectangle {
-                    width: (modeRow.width) / 2; height: 34; radius: 8
+                    Layout.fillWidth: true; Layout.preferredHeight: 34; radius: 8
                     color: loginMode === "password" ? Theme.accent : "transparent"
                     Text {
                         anchors.centerIn: parent
@@ -52,7 +55,7 @@ Item {
                     }
                 }
                 Rectangle {
-                    width: (modeRow.width) / 2; height: 34; radius: 8
+                    Layout.fillWidth: true; Layout.preferredHeight: 34; radius: 8
                     color: loginMode === "email" ? Theme.accent : "transparent"
                     Text {
                         anchors.centerIn: parent

@@ -80,7 +80,9 @@ Item {
                 // 档案编辑
                 GlassCard {
                     Layout.fillWidth: true
+                    implicitHeight: fdArchive.implicitHeight + 40
                     ColumnLayout {
+                        id: fdArchive
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 10
@@ -96,7 +98,9 @@ Item {
                 // 汇总指标
                 GlassCard {
                     Layout.fillWidth: true
+                    implicitHeight: fdSummary.implicitHeight + 40
                     ColumnLayout {
+                        id: fdSummary
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 10
@@ -115,7 +119,9 @@ Item {
                 GlassCard {
                     Layout.fillWidth: true
                     visible: Backend.farmAdvice.items !== undefined && Backend.farmAdvice.items.length > 0
+                    implicitHeight: fdAdvice.implicitHeight + 40
                     ColumnLayout {
+                        id: fdAdvice
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 8
@@ -140,7 +146,9 @@ Item {
                 // 报告归档
                 GlassCard {
                     Layout.fillWidth: true
+                    implicitHeight: fdReports.implicitHeight + 40
                     ColumnLayout {
+                        id: fdReports
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 8
@@ -167,7 +175,9 @@ Item {
                 // 照片
                 GlassCard {
                     Layout.fillWidth: true
+                    implicitHeight: fdPhotos.implicitHeight + 40
                     ColumnLayout {
+                        id: fdPhotos
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 10

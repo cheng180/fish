@@ -59,7 +59,9 @@ Item {
                 // 统计
                 GlassCard {
                     Layout.fillWidth: true
+                    implicitHeight: tdStats.implicitHeight + 40
                     ColumnLayout {
+                        id: tdStats
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 10
@@ -105,7 +107,9 @@ Item {
                 GlassCard {
                     Layout.fillWidth: true
                     visible: Backend.currentJob.mediaType !== "PHOTO" && Backend.currentJob.status === "SUCCEEDED"
+                    implicitHeight: tdVideo.implicitHeight + 40
                     ColumnLayout {
+                        id: tdVideo
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 12
@@ -154,7 +158,9 @@ Item {
                 GlassCard {
                     Layout.fillWidth: true
                     visible: Backend.currentJob.mediaType === "PHOTO" && Backend.currentJob.status === "SUCCEEDED"
+                    implicitHeight: tdPhotos.implicitHeight + 40
                     ColumnLayout {
+                        id: tdPhotos
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 10
@@ -189,7 +195,9 @@ Item {
                 // Attempts
                 GlassCard {
                     Layout.fillWidth: true
+                    implicitHeight: tdAttempts.implicitHeight + 40
                     ColumnLayout {
+                        id: tdAttempts
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 8

@@ -14,8 +14,10 @@ Item {
     GlassCard {
         anchors.centerIn: parent
         width: 420
+        height: regForm.implicitHeight + 68
 
         ColumnLayout {
+            id: regForm
             anchors.fill: parent
             anchors.margins: 34
             spacing: 13

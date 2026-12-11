@@ -39,7 +39,9 @@ Item {
 
         GlassCard {
             Layout.fillWidth: true
+            implicitHeight: anForm.implicitHeight + 60
             ColumnLayout {
+                id: anForm
                 anchors.fill: parent
                 anchors.margins: 30
                 spacing: 18

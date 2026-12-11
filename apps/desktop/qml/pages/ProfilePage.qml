@@ -23,7 +23,9 @@ Item {
 
         GlassCard {
             Layout.fillWidth: true
+            implicitHeight: pfForm.implicitHeight + 56
             ColumnLayout {
+                id: pfForm
                 anchors.fill: parent
                 anchors.margins: 28
                 spacing: 13
@@ -45,7 +47,7 @@ Item {
                         }
                     }
                     Column {
-                        anchors.verticalCenter: parent.verticalCenter
+                        y: (parent.height - height) / 2
                         spacing: 3
                         Text { text: Backend.user.username || ""; color: Theme.text; font.pixelSize: 18; font.bold: true }
                         Text { text: (Backend.user.email || "") + " · " + (Backend.user.role || ""); color: Theme.textMuted; font.pixelSize: 12 }

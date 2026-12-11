@@ -59,5 +59,9 @@ Item {
         else content.replace(target)
     }
 
-    Component.onCompleted: show(initialModule || "farms")
+    Component.onCompleted: {
+        var m = initialModule || "farms"
+        topBar.active = m
+        show(m)
+    }
 }

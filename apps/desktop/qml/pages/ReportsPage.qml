@@ -54,7 +54,7 @@ Item {
                 radius: 10
                 color: Theme.surface
                 border.color: Theme.border
-                Row {
+                RowLayout {
                     anchors.fill: parent
                     anchors.margins: 16
                     spacing: 16
@@ -64,43 +64,36 @@ Item {
                         font.pixelSize: 14
                         font.bold: true
                         elide: Text.ElideRight
-                        width: 260
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.preferredWidth: 260
                     }
                     Text {
                         text: modelData.farmName || "未挂靠养殖场"
                         color: Theme.textMuted
                         font.pixelSize: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 140
+                        Layout.preferredWidth: 140
                     }
                     Text {
                         text: modelData.mediaType === "PHOTO" ? "照片" : "视频"
                         color: Theme.textMuted
                         font.pixelSize: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 60
+                        Layout.preferredWidth: 60
                     }
                     Text {
                         text: "平均单帧 " + (modelData.averageFishPerFrame !== undefined ? Number(modelData.averageFishPerFrame).toFixed(1) : "-")
                         color: Theme.accent2
                         font.pixelSize: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 110
+                        Layout.preferredWidth: 110
                     }
                     Text {
                         text: (modelData.createdAt || "").substring(0, 16).replace("T", " ")
                         color: Theme.textMuted
                         font.pixelSize: 12
-                        anchors.verticalCenter: parent.verticalCenter
                     }
-                    Item { width: 1; height: 1 }
+                    Item { Layout.fillWidth: true }
                     Text {
                         text: "→"
                         color: Theme.accent2
                         font.pixelSize: 18
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.right: parent.right
                     }
                 }
                 MouseArea {

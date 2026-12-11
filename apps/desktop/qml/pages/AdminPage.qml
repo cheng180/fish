@@ -28,7 +28,9 @@ Item {
         // 系统总览
         GlassCard {
             Layout.fillWidth: true
+            implicitHeight: summaryRow.implicitHeight + 40
             RowLayout {
+                id: summaryRow
                 anchors.fill: parent
                 anchors.margins: 20
                 spacing: 30
@@ -66,19 +68,17 @@ Item {
                             height: 40
                             radius: 8
                             color: Theme.bg1
-                            Row {
+                            RowLayout {
                                 anchors.fill: parent
                                 anchors.margins: 12
                                 spacing: 10
-                                Text { text: modelData.username; color: Theme.text; font.pixelSize: 13; width: 120; elide: Text.ElideRight }
-                                Text { text: modelData.role; color: Theme.textMuted; font.pixelSize: 12; width: 70 }
-                                Text { text: modelData.status; color: Theme.statusColor(modelData.status); font.pixelSize: 12; width: 80 }
-                                Item { width: 1; height: 1 }
+                                Text { text: modelData.username; color: Theme.text; font.pixelSize: 13; Layout.preferredWidth: 120; elide: Text.ElideRight }
+                                Text { text: modelData.role; color: Theme.textMuted; font.pixelSize: 12; Layout.preferredWidth: 70 }
+                                Text { text: modelData.status; color: Theme.statusColor(modelData.status); font.pixelSize: 12; Layout.preferredWidth: 80 }
+                                Item { Layout.fillWidth: true }
                                 Rectangle {
-                                    width: 60; height: 26; radius: 8
+                                    Layout.preferredWidth: 60; Layout.preferredHeight: 26; radius: 8
                                     color: modelData.status === "ACTIVE" ? Theme.danger : Theme.success
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    anchors.right: parent.right
                                     Text {
                                         anchors.centerIn: parent
                                         text: modelData.status === "ACTIVE" ? "停用" : "启用"
@@ -117,24 +117,21 @@ Item {
                             height: 40
                             radius: 8
                             color: Theme.bg1
-                            Row {
+                            RowLayout {
                                 anchors.fill: parent
                                 anchors.margins: 12
                                 spacing: 10
-                                Text { text: (modelData.id || "").substring(0, 8); color: Theme.textMuted; font.pixelSize: 12; width: 80 }
-                                Text { text: modelData.status; color: Theme.statusColor(modelData.status); font.pixelSize: 12; width: 100 }
-                                Item { width: 1; height: 1 }
+                                Text { text: (modelData.id || "").substring(0, 8); color: Theme.textMuted; font.pixelSize: 12; Layout.preferredWidth: 80 }
+                                Text { text: modelData.status; color: Theme.statusColor(modelData.status); font.pixelSize: 12; Layout.preferredWidth: 100 }
+                                Item { Layout.fillWidth: true }
                                 Rectangle {
-                                    width: 52; height: 26; radius: 8; color: Theme.surface2
-                                    anchors.verticalCenter: parent.verticalCenter
+                                    Layout.preferredWidth: 52; Layout.preferredHeight: 26; radius: 8; color: Theme.surface2
                                     visible: modelData.status === "FAILED"
                                     Text { anchors.centerIn: parent; text: "重试"; color: Theme.text; font.pixelSize: 12 }
                                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Backend.retryAdminJob(modelData.id) }
                                 }
                                 Rectangle {
-                                    width: 52; height: 26; radius: 8; color: Theme.surface2
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    anchors.right: parent.right
+                                    Layout.preferredWidth: 52; Layout.preferredHeight: 26; radius: 8; color: Theme.surface2
                                     visible: modelData.status === "QUEUED" || modelData.status === "RUNNING"
                                     Text { anchors.centerIn: parent; text: "取消"; color: Theme.text; font.pixelSize: 12 }
                                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Backend.cancelAdminJob(modelData.id) }
