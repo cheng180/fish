@@ -618,7 +618,7 @@ data-router-view="home"
 </div>
 </div>
 <a
-href='/the-sea-we-breathe/journeys/?v=20261211'
+href='/the-sea-we-breathe/journeys/'
 data-transition='homeToJourneys'     data-audio-enter="ui.hover-alt" data-audio-click="ui.click-alt"
 class="btn btn--action  | js-home-enter-btn"
 >
@@ -1599,24 +1599,6 @@ cookie_flags:'secure;samesite=none',
 
 
 </div>
-<script id="fv-dive-watch">
-(function () {
-  // BMF 的 homeToJourneys 转场偶尔会卡在转场层/loader；播完约 5s 后如果菜单没出来，
-  // 强制整页进三条路线页，避免一直蓝屏无响应。
-  var link = document.querySelector("a[data-transition='homeToJourneys']");
-  if (!link) return;
-  link.addEventListener('click', function () {
-    setTimeout(function () {
-      var ui = document.querySelector('.js-ui');
-      var loader = document.querySelector('.js-site-loader');
-      var loaderVisible = loader && parseFloat(getComputedStyle(loader).opacity) > 0.1;
-      var uiVisible = ui && parseFloat(getComputedStyle(ui).opacity) > 0.1;
-      if (!uiVisible || loaderVisible) {
-        window.location.href = '/the-sea-we-breathe/journeys/?v=' + Date.now();
-      }
-    }, 5200);
-  });
-})();
-</script>
+
 </body>
 </html><!-- WP Fastest Cache file was created in 0.331 seconds, on 15 December 2025 @ 4:06 pm --><!-- via php -->
