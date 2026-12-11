@@ -18,6 +18,8 @@ class FishImageProvider;
  *
  * 异步结果通过属性变更（NOTIFY）+ 少量信号回传；错误统一进 lastError。
  */
+class QTcpServer;
+
 class Backend : public QObject {
     Q_OBJECT
 
@@ -65,7 +67,7 @@ public:
     bool busy() const { return m_busy; }
     bool hasWebEngine() const;
     // 3D 网页背景页：exe 旁 webui/the-sea-we-breathe/journeys/<scene>/index.html?section=1
-    Q_INVOKABLE QString webSceneUrl(const QString &scene) const;
+    Q_INVOKABLE QString webSceneUrl(const QString &scene);
     bool loggedIn() const { return !m_token.isEmpty(); }
     QVariantMap user() const { return m_user; }
     QString captchaSvg() const { return m_captchaSvg; }
@@ -218,6 +220,9 @@ private:
     QString m_captchaId;
     int m_emailCodeCooldown = 0;
     bool m_busy = false;
+    QTcpServer *m_webServer = nullptr;
+    int m_webPort = 0;
+    void startWebServer();
 
     QVariantList m_farms;
     QVariantMap m_currentFarm;

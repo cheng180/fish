@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>scene</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0a1c33}
+  #f{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:.94}
+</style>
+</head>
+<body>
+<iframe id="f" allow="autoplay"></iframe>
+<script>
+(function(){
+  var f = document.getElementById('f');
+  // 站点根页就是 3D 海洋场景（journey 直链在 Chromium/WebEngine 会停在黑屏）
+  f.src = 'the-sea-we-breathe/';
+  var HIDE = ['.header','.js-header','.hud','.js-hud','.js-navbar','.footer',
+    '.audio-btn-container','.js-audio-btn','.journey-progress-container','.js-project-nav',
+    '.js-custom-cursor-container','.js-cursor-controller','[class*="site-loader"]','.js-site-loader',
+    '.js-ui','.js-intro-text','.js-enter-site','.cmplz-cookiebanner'];
+  function doc(){ try { return f.contentDocument; } catch(e){ return null; } }
+  function hideCss(){ var d=doc(); if(!d||!d.head) return; if(d.getElementById('fv-hide')) return;
+    var st=d.createElement('style'); st.id='fv-hide';
+    st.textContent = HIDE.join(',') + '{opacity:0!important;pointer-events:none!important}';
+    d.head.appendChild(st); }
+  function hideUi(){ var d=doc(); if(!d) return;
+    HIDE.forEach(function(sel){ d.querySelectorAll(sel).forEach(function(e){
+      e.style.setProperty('opacity','0','important');
+      e.style.setProperty('pointer-events','none','important'); }); }); }
+  f.addEventListener('load', function(){
+    hideCss(); setTimeout(hideCss,1000); setTimeout(hideCss,3000);
+    setTimeout(hideUi,6000); setTimeout(hideUi,12000);
+  });
+  setTimeout(function(){ hideCss(); hideUi(); }, 8000);
+})();
+</script>
+</body>
+</html>

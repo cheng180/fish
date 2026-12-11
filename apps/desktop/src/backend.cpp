@@ -11,6 +11,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMimeDatabase>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QHostAddress>
 #include <QNetworkReply>
 #include <QSettings>
 #include <QStandardPaths>
@@ -107,12 +110,63 @@ bool Backend::hasWebEngine() const {
 #endif
 }
 
-QString Backend::webSceneUrl(const QString &scene) const {
+void Backend::startWebServer() {
+    if (m_webServer) return;
+    m_webServer = new QTcpServer(this);
+    if (!m_webServer->listen(QHostAddress::LocalHost, 0)) {
+        m_webPort = 0;
+        return;
+    }
+    m_webPort = m_webServer->serverPort();
+    connect(m_webServer, &QTcpServer::newConnection, this, [this]() {
+        while (m_webServer->hasPendingConnections()) {
+            QTcpSocket *sock = m_webServer->nextPendingConnection();
+            connect(sock, &QTcpSocket::readyRead, sock, [sock]() {
+                if (!sock->canReadLine()) return;
+                const QByteArray line = sock->readLine().trimmed();
+                const int sp1 = line.indexOf(' ');
+                const int sp2 = line.lastIndexOf(' ');
+                if (sp1 < 0 || sp2 <= sp1) { sock->disconnectFromHost(); return; }
+                QString path = QString::fromUtf8(line.mid(sp1 + 1, sp2 - sp1 - 1));
+                const int q = path.indexOf('?');
+                if (q >= 0) path = path.left(q);
+                path = QUrl::fromPercentEncoding(path.toUtf8());
+                if (path.isEmpty() || path == QLatin1String("/"))
+                    path = QStringLiteral("/the-sea-we-breathe/index.html");
+                const QString file = [&]() {
+                    QString f = QCoreApplication::applicationDirPath()
+                        + QStringLiteral("/webui") + path;
+                    if (QFileInfo(f).isDir()) f += QStringLiteral("/index.html");
+                    return f;
+                }();
+                QFile f(file);
+                if (!f.exists() || !f.open(QIODevice::ReadOnly)) {
+                    sock->write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                    sock->disconnectFromHost();
+                    return;
+                }
+                const QByteArray data = f.readAll();
+                const QByteArray mime = QMimeDatabase().mimeTypeForFile(file).name().toUtf8();
+                QByteArray resp = "HTTP/1.1 200 OK\r\n";
+                resp += "Content-Type: " + mime + "\r\n";
+                resp += "Content-Length: " + QByteArray::number(data.size()) + "\r\n";
+                resp += "Cache-Control: max-age=3600\r\n";
+                resp += "Connection: close\r\n\r\n";
+                sock->write(resp);
+                sock->write(data);
+                sock->disconnectFromHost();
+            });
+            connect(sock, &QTcpSocket::disconnected, sock, &QTcpSocket::deleteLater);
+        }
+    });
+}
+
+QString Backend::webSceneUrl(const QString &scene) {
     const QString s = scene.isEmpty() ? QStringLiteral("blue-carbon-habitats") : scene;
-    const QString path = QCoreApplication::applicationDirPath()
-        + QStringLiteral("/webui/the-sea-we-breathe/journeys/") + s
-        + QStringLiteral("/index.html");
-    return QUrl::fromLocalFile(path).toString() + QStringLiteral("?section=1");
+    if (!m_webServer || m_webPort == 0) startWebServer();
+    if (m_webPort == 0) return QString();
+    return QStringLiteral("http://127.0.0.1:%1/scene.html?scene=%2")
+        .arg(m_webPort).arg(s);
 }
 
 // ---------------------------------------------------------------- 请求底层
