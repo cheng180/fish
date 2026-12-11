@@ -9,8 +9,6 @@ Item {
     property string initialModule: ""
     signal logoutRequested()
 
-    WaveBackground { anchors.fill: parent }
-
     ColumnLayout {
         anchors.fill: parent
         spacing: 0

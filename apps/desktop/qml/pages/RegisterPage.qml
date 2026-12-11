@@ -9,8 +9,6 @@ Item {
     property string nextModule: ""
     signal back()
 
-    WaveBackground { anchors.fill: parent }
-
     GlassCard {
         anchors.centerIn: parent
         width: 420

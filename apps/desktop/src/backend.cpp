@@ -99,6 +99,22 @@ void Backend::saveServerUrl(const QString &url) {
     s.sync();
 }
 
+bool Backend::hasWebEngine() const {
+#ifdef FISH_HAS_WEBENGINE
+    return true;
+#else
+    return false;
+#endif
+}
+
+QString Backend::webSceneUrl(const QString &scene) const {
+    const QString s = scene.isEmpty() ? QStringLiteral("blue-carbon-habitats") : scene;
+    const QString path = QCoreApplication::applicationDirPath()
+        + QStringLiteral("/webui/the-sea-we-breathe/journeys/") + s
+        + QStringLiteral("/index.html");
+    return QUrl::fromLocalFile(path).toString() + QStringLiteral("?section=1");
+}
+
 // ---------------------------------------------------------------- 请求底层
 
 QNetworkRequest Backend::makeRequest(const QString &pathWithQuery) const {

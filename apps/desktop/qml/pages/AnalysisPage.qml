@@ -9,9 +9,6 @@ Item {
     property string jobId: ""
     signal openReport(string jobId)
 
-    WaveBackground { anchors.fill: parent }
-    Bubbles { anchors.fill: parent; count: 20 }
-
     Component.onCompleted: {
         Backend.loadJob(jobId)
         poll.start()

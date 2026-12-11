@@ -11,6 +11,9 @@ set(CMAKE_AUTOUIC ON)
 # 避免 qt_add_executable 触发 qmlimportscanner（在含中文的路径下会失败）。
 find_package(Qt6 REQUIRED COMPONENTS Core Quick Qml Network Multimedia QuickControls2)
 
+# WebEngine 只在 MSVC 套件可用；装了才编进 3D 网页背景，否则退回 2D 水波背景
+find_package(Qt6 QUIET COMPONENTS WebEngineQuick)
+
 add_executable(fish-desktop
     src/main.cpp
     src/backend.cpp
@@ -28,6 +31,14 @@ target_link_libraries(fish-desktop PRIVATE
     Qt6::Multimedia
     Qt6::QuickControls2
 )
+
+if(Qt6WebEngineQuick_FOUND)
+    target_link_libraries(fish-desktop PRIVATE Qt6::WebEngineQuick)
+    target_compile_definitions(fish-desktop PRIVATE FISH_HAS_WEBENGINE=1)
+    message(STATUS "fish-desktop: WebEngine enabled (3D web background)")
+else()
+    message(STATUS "fish-desktop: WebEngine not found (2D background fallback)")
+endif()
 
 # GUI app on Windows (no console)
 set_target_properties(fish-desktop PROPERTIES

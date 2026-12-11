@@ -24,6 +24,7 @@ class Backend : public QObject {
     // ---- 配置 ----
     Q_PROPERTY(QString baseUrl READ baseUrl WRITE setBaseUrl NOTIFY baseUrlChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+    Q_PROPERTY(bool hasWebEngine READ hasWebEngine CONSTANT)
 
     // ---- 认证 ----
     Q_PROPERTY(bool loggedIn READ loggedIn NOTIFY authChanged)
@@ -62,6 +63,9 @@ public:
     QString baseUrl() const { return m_baseUrl; }
     void setBaseUrl(const QString &u);
     bool busy() const { return m_busy; }
+    bool hasWebEngine() const;
+    // 3D 网页背景页：exe 旁 webui/the-sea-we-breathe/journeys/<scene>/index.html?section=1
+    Q_INVOKABLE QString webSceneUrl(const QString &scene) const;
     bool loggedIn() const { return !m_token.isEmpty(); }
     QVariantMap user() const { return m_user; }
     QString captchaSvg() const { return m_captchaSvg; }

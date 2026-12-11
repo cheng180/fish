@@ -8,6 +8,7 @@
         <file>qml/components/Bubbles.qml</file>
         <file>qml/components/WaveBackground.qml</file>
         <file>qml/components/ModuleCard.qml</file>
+        <file>qml/components/WebOceanBackground.qml</file>
         <file>qml/pages/HomeLauncher.qml</file>
         <file>qml/pages/LoginPage.qml</file>
         <file>qml/pages/RegisterPage.qml</file>

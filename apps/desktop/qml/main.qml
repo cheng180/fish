@@ -16,6 +16,15 @@ ApplicationWindow {
 
     property string pendingModule: ""
 
+    // 全局背景：装了 WebEngine 用 BMF 3D 海洋场景（真正 3D），否则退回 2D 水波
+    Loader {
+        anchors.fill: parent
+        z: -1
+        source: Backend.hasWebEngine
+                ? "components/WebOceanBackground.qml"
+                : "components/WaveBackground.qml"
+    }
+
     StackView {
         id: rootStack
         anchors.fill: parent

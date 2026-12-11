@@ -8,8 +8,6 @@ Item {
     id: root
     signal enter(string module)
 
-    WaveBackground { anchors.fill: parent }
-
     ColumnLayout {
         anchors.centerIn: parent
         spacing: 34
