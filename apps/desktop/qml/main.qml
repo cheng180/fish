@@ -10,12 +10,20 @@ ApplicationWindow {
     height: 800
     minimumWidth: 1000
     minimumHeight: 640
-    visible: true
+    visible: false
     color: Theme.bg0
     title: qsTr("Fish Vision")
-    icon.source: "qrc:/assets/app.png"
 
     property string pendingModule: ""
+    property bool entered: false
+
+    function enterMain() {
+        if (win.entered) return
+        win.entered = true
+        splashTimer.stop()
+        splash.visible = false
+        win.visible = true
+    }
 
     // 登录页（栈深度 1）用更深的海洋色调，与主界面区分
     readonly property bool atLogin: rootStack.depth <= 1
@@ -31,6 +39,12 @@ ApplicationWindow {
         onLoaded: {
             if (item && item.dim !== undefined)
                 item.dim = Qt.binding(function() { return win.atLogin ? 0.5 : 0 })
+            if (item && item.loadProgress !== undefined)
+                splash.progress = Qt.binding(function() { return item.loadProgress })
+            if (item && item.ready !== undefined)
+                item.ready.connect(win.enterMain)
+            else if (!Backend.hasWebEngine)
+                win.enterMain()
         }
     }
 
@@ -105,5 +119,17 @@ ApplicationWindow {
         z: 99
         running: Backend.busy
         visible: Backend.busy
+    }
+
+    // —— 启动 Splash（3D 就绪或 15s 超时后进主窗）——
+    Splash {
+        id: splash
+    }
+
+    Timer {
+        id: splashTimer
+        interval: 15000
+        running: true
+        onTriggered: win.enterMain()
     }
 }

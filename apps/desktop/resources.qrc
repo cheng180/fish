@@ -2,6 +2,7 @@
     <qresource prefix="/">
         <file>assets/app.png</file>
         <file>qml/main.qml</file>
+        <file>qml/Splash.qml</file>
         <file>qml/Theme.qml</file>
         <file>qml/components/Toast.qml</file>
         <file>qml/components/TopBar.qml</file>
