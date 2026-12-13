@@ -90,3 +90,10 @@ apps/desktop/
 - 风险：Qt Multimedia 对个别视频编码兼容性（Windows WMF 后端）；GitHub 网络不稳（与后端联调需本机 API 可达）；鉴权二进制资源需额外下载（非浏览器同源缓存）。
 - 回滚：删除 `apps/desktop` 目录即可，不影响 web/api/contracts。
 - 下一步：编译通过后逐页联调，补工作报告与验证截图，PR 到 `main`（仓库维护者合并）。
+
+## 8. 远程化与登录验证码（2026-12-13）
+
+- 默认后端改为云端 `http://47.99.72.89`（客户端自动拼 `/api/v1`），`config.ini` 的 `[server] baseUrl` 可覆盖；用户机器无需本地 Node/MySQL/worker。
+- 密码登录新增图形验证码：登录页从 `/auth/captcha` 拉取 SVG 渲染，登录携带 `captchaId` + `captchaCode`；后端返回 `CODE_INVALID` 时自动刷新验证码。
+- 3D 背景仍用包内本地 `webui/`（本地 HTTP 服务），不依赖云端静态资源。
+- 发行版：`v0.1.1`（zip 便携包），已上传 GitHub Release。
