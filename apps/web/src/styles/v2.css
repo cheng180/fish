@@ -792,3 +792,41 @@ html:not(.scene-bg-ready) .auth-card {
 .scene-bg__frame {
   z-index: 0;
 }
+
+/* 养殖场空态：不要白底，跟海洋场景统一成深色玻璃卡 */
+.empty-state {
+  background:
+    linear-gradient(135deg, rgba(8, 44, 68, 0.78), rgba(3, 20, 34, 0.88)) !important;
+  border: 1px solid rgba(158, 216, 199, 0.28) !important;
+  box-shadow:
+    0 24px 80px rgba(0, 8, 18, 0.38),
+    inset 0 1px 0 rgba(234, 250, 255, 0.08) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #eafaff;
+}
+
+.empty-state h2 {
+  margin: 0;
+  color: #eafaff;
+  letter-spacing: -0.02em;
+}
+
+.empty-state .panel-note {
+  max-width: 680px;
+  margin: 0;
+  color: rgba(234, 250, 255, 0.72);
+}
+
+.empty-state .primary-button {
+  margin-top: 8px;
+  border: 1px solid rgba(158, 216, 199, 0.45);
+  background: linear-gradient(135deg, rgba(126, 231, 216, 0.22), rgba(79, 173, 218, 0.20));
+  color: #eafaff;
+  box-shadow: 0 10px 30px rgba(0, 8, 18, 0.25);
+}
+
+.empty-state .primary-button:hover {
+  background: linear-gradient(135deg, rgba(126, 231, 216, 0.34), rgba(79, 173, 218, 0.30));
+  border-color: rgba(190, 245, 235, 0.65);
+}

@@ -32,8 +32,10 @@ services:
       - /home/ecs-user/fish/worker-app/apps/api:/app/apps/api
       - /home/ecs-user/fish/worker-app/training:/app/training
       - /home/ecs-user/fish/models:/models
+      - /home/ecs-user/fish/storage:/data/storage
     logging:
       driver: json-file
       options:
         max-size: "20m"
         max-file: "3"
+
