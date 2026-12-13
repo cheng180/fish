@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <QObject>
 #include <QNetworkAccessManager>
@@ -10,32 +10,29 @@
 class FishImageProvider;
 
 /**
- * Backend：桌面客户端的 QML 门面。
- *
- * 所有后端交互（REST /api/v1，JWT Bearer）都封装在这里；返回数据一律用
- * QVariantList / QVariantMap 直通 JSON 契约（字段名与 packages/contracts 一一对应），
- * QML 用 modelData.field 访问。
- *
- * 异步结果通过属性变更（NOTIFY）+ 少量信号回传；错误统一进 lastError。
- */
+ * Backend锛氭闈㈠鎴风鐨?QML 闂ㄩ潰銆? *
+ * 鎵€鏈夊悗绔氦浜掞紙REST /api/v1锛孞WT Bearer锛夐兘灏佽鍦ㄨ繖閲岋紱杩斿洖鏁版嵁涓€寰嬬敤
+ * QVariantList / QVariantMap 鐩撮€?JSON 濂戠害锛堝瓧娈靛悕涓?packages/contracts 涓€涓€瀵瑰簲锛夛紝
+ * QML 鐢?modelData.field 璁块棶銆? *
+ * 寮傛缁撴灉閫氳繃灞炴€у彉鏇达紙NOTIFY锛? 灏戦噺淇″彿鍥炰紶锛涢敊璇粺涓€杩?lastError銆? */
 class QTcpServer;
 
 class Backend : public QObject {
     Q_OBJECT
 
-    // ---- 配置 ----
+    // ---- 閰嶇疆 ----
     Q_PROPERTY(QString baseUrl READ baseUrl WRITE setBaseUrl NOTIFY baseUrlChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(bool hasWebEngine READ hasWebEngine CONSTANT)
 
-    // ---- 认证 ----
+    // ---- 璁よ瘉 ----
     Q_PROPERTY(bool loggedIn READ loggedIn NOTIFY authChanged)
     Q_PROPERTY(QVariantMap user READ user NOTIFY authChanged)
     Q_PROPERTY(QString captchaSvg READ captchaSvg NOTIFY captchaChanged)
     Q_PROPERTY(QString captchaId READ captchaId NOTIFY captchaChanged)
     Q_PROPERTY(int emailCodeCooldown READ emailCodeCooldown NOTIFY emailCodeCooldownChanged)
 
-    // ---- 数据 ----
+    // ---- 鏁版嵁 ----
     Q_PROPERTY(QVariantList farms READ farms NOTIFY farmsChanged)
     Q_PROPERTY(QVariantMap currentFarm READ currentFarm NOTIFY currentFarmChanged)
     Q_PROPERTY(QVariantMap farmSummary READ farmSummary NOTIFY farmSummaryChanged)
@@ -52,10 +49,10 @@ class Backend : public QObject {
     Q_PROPERTY(QVariantList adminUsers READ adminUsers NOTIFY adminUsersChanged)
     Q_PROPERTY(QVariantList adminJobs READ adminJobs NOTIFY adminJobsChanged)
 
-    // ---- 二进制结果 ----
+    // ---- 浜岃繘鍒剁粨鏋?----
     Q_PROPERTY(QString resultVideoPath READ resultVideoPath NOTIFY resultVideoPathChanged)
 
-    // ---- 错误 ----
+    // ---- 閿欒 ----
     Q_PROPERTY(QVariantMap lastError READ lastError NOTIFY lastErrorChanged)
 
 public:
@@ -66,7 +63,7 @@ public:
     void setBaseUrl(const QString &u);
     bool busy() const { return m_busy; }
     bool hasWebEngine() const;
-    // 3D 网页背景页：exe 旁 webui/the-sea-we-breathe/journeys/<scene>/index.html?section=1
+    // 3D 缃戦〉鑳屾櫙椤碉細exe 鏃?webui/the-sea-we-breathe/journeys/<scene>/index.html?section=1
     Q_INVOKABLE QString webSceneUrl(const QString &scene);
     bool loggedIn() const { return !m_token.isEmpty(); }
     QVariantMap user() const { return m_user; }
@@ -93,14 +90,13 @@ public:
 
     QString token() const { return m_token; }
 
-    // ---- 配置 ----
+    // ---- 閰嶇疆 ----
     Q_INVOKABLE void loadSettings();
     Q_INVOKABLE void saveServerUrl(const QString &url);
     Q_INVOKABLE void clearError();
-    // 构造鉴权图片源：传入 /api/v1 之后的路径（可带 /api/v1 前缀），返回 image://fish/... 编码串
-    Q_INVOKABLE QString imageSource(const QString &apiPath) const;
+    // 鏋勯€犻壌鏉冨浘鐗囨簮锛氫紶鍏?/api/v1 涔嬪悗鐨勮矾寰勶紙鍙甫 /api/v1 鍓嶇紑锛夛紝杩斿洖 image://fish/... 缂栫爜涓?    Q_INVOKABLE QString imageSource(const QString &apiPath) const;
 
-    // ---- 认证 ----
+    // ---- 璁よ瘉 ----
     Q_INVOKABLE void login(const QString &username, const QString &password,
                            const QString &captchaId, const QString &captchaCode);
     Q_INVOKABLE void registerUser(const QString &username, const QString &email,
@@ -111,11 +107,11 @@ public:
     Q_INVOKABLE void logout();
     Q_INVOKABLE void refreshMe();
 
-    // ---- 个人资料 ----
+    // ---- 涓汉璧勬枡 ----
     Q_INVOKABLE void loadProfile();
     Q_INVOKABLE void updateProfile(const QString &displayName, const QString &phone);
 
-    // ---- 养殖场 ----
+    // ---- 鍏绘畺鍦?----
     Q_INVOKABLE void listFarms(int page, int pageSize, const QString &q);
     Q_INVOKABLE void createFarm(const QVariantMap &input);
     Q_INVOKABLE void loadFarm(const QString &id);
@@ -128,11 +124,11 @@ public:
     Q_INVOKABLE void uploadFarmPhoto(const QString &id, const QString &fileUrl, const QString &caption);
     Q_INVOKABLE void deleteFarmPhoto(const QString &farmId, const QString &photoId);
 
-    // ---- 视频 / 照片分析 ----
+    // ---- 瑙嗛 / 鐓х墖鍒嗘瀽 ----
     Q_INVOKABLE void uploadVideo(const QString &fileUrl, const QString &farmId);
     Q_INVOKABLE void uploadPhotoAnalysis(const QVariantList &fileUrls, const QString &farmId);
 
-    // ---- 任务 ----
+    // ---- 浠诲姟 ----
     Q_INVOKABLE void listJobs(int page, int pageSize, const QString &status, const QString &videoId);
     Q_INVOKABLE void createAnalysisJob(const QString &videoId, const QString &modelVersion);
     Q_INVOKABLE void loadJob(const QString &id);
@@ -141,11 +137,11 @@ public:
     Q_INVOKABLE void loadReport(const QString &id);
     Q_INVOKABLE void fetchResultVideo(const QString &id);
 
-    // ---- 报告中心 ----
+    // ---- 鎶ュ憡涓績 ----
     Q_INVOKABLE void listReports(int page, int pageSize, const QString &q,
                                  const QString &farmId, const QString &status);
 
-    // ---- 管理后台 ----
+    // ---- 绠＄悊鍚庡彴 ----
     Q_INVOKABLE void loadAdminSummary();
     Q_INVOKABLE void listAdminUsers(int page, int pageSize, const QString &status, const QString &q);
     Q_INVOKABLE void setUserStatus(const QString &id, const QString &status);
@@ -177,8 +173,7 @@ signals:
     void resultVideoPathChanged();
     void lastErrorChanged();
 
-    // 关键动作成功通知（供 QML 跳转/刷新）
-    void loginSucceeded();
+    // 鍏抽敭鍔ㄤ綔鎴愬姛閫氱煡锛堜緵 QML 璺宠浆/鍒锋柊锛?    void loginSucceeded();
     void registerSucceeded();
     void sessionRestored();
     void uploadedVideo(const QVariantMap &asset);
@@ -212,8 +207,7 @@ private:
 
     QString configPath() const;
 
-    // 状态
-    QString m_baseUrl = QStringLiteral("http://47.99.72.89");
+    // 鐘舵€?    QString m_baseUrl = QStringLiteral("https://fish.pengweicheng.cn");
     QString m_token;
     QVariantMap m_user;
     QString m_captchaSvg;
@@ -245,3 +239,4 @@ private:
     QNetworkAccessManager m_nam;
     friend class FishImageProvider;
 };
+

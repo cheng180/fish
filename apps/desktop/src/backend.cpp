@@ -1,4 +1,4 @@
-#include "backend.h"
+﻿#include "backend.h"
 
 #include <QCoreApplication>
 #include <QDebug>
@@ -34,7 +34,7 @@ QString Backend::configPath() const {
 
 void Backend::setBaseUrl(const QString &u) {
     QString v = u.trimmed();
-    if (v.isEmpty()) v = QStringLiteral("http://47.99.72.89");
+    if (v.isEmpty()) v = QStringLiteral("https://fish.pengweicheng.cn");
     while (v.endsWith('/')) v.chop(1);
     if (v != m_baseUrl) {
         m_baseUrl = v;
@@ -82,12 +82,12 @@ QString Backend::imageSource(const QString &apiPath) const {
     return QStringLiteral("image://fish/") + QString::fromLatin1(QUrl::toPercentEncoding(p));
 }
 
-// ---------------------------------------------------------------- 配置
+// ---------------------------------------------------------------- 閰嶇疆
 
 void Backend::loadSettings() {
     QSettings s(configPath(), QSettings::IniFormat);
     setBaseUrl(s.value(QStringLiteral("server/baseUrl"),
-                       QStringLiteral("http://47.99.72.89")).toString());
+                       QStringLiteral("https://fish.pengweicheng.cn")).toString());
     m_token = s.value(QStringLiteral("auth/token")).toString();
     if (!m_token.isEmpty()) {
         emit authChanged();
@@ -169,7 +169,7 @@ QString Backend::webSceneUrl(const QString &scene) {
         .arg(m_webPort).arg(s);
 }
 
-// ---------------------------------------------------------------- 请求底层
+// ---------------------------------------------------------------- 璇锋眰搴曞眰
 
 QNetworkRequest Backend::makeRequest(const QString &pathWithQuery) const {
     QUrl url(m_baseUrl + QStringLiteral("/api/v1") + pathWithQuery);
@@ -196,7 +196,7 @@ void Backend::finishJson(QNetworkReply *reply, JsonCb cb) {
         const bool httpOk = (status >= 200 && status < 300) && reply->error() == QNetworkReply::NoError;
         if (!httpOk) {
             QString code = QStringLiteral("HTTP_ERROR");
-            QString msg = reply->errorString().isEmpty() ? QStringLiteral("请求失败") : reply->errorString();
+            QString msg = reply->errorString().isEmpty() ? QStringLiteral("璇锋眰澶辫触") : reply->errorString();
             if (doc.isObject()) {
                 const QJsonObject o = doc.object();
                 if (o.contains(QStringLiteral("code")))
@@ -289,7 +289,7 @@ void Backend::applyAuth(const QJsonObject &obj) {
     emit authChanged();
 }
 
-// ---------------------------------------------------------------- 认证
+// ---------------------------------------------------------------- 璁よ瘉
 
 void Backend::login(const QString &username, const QString &password,
                     const QString &captchaId, const QString &captchaCode) {
@@ -369,7 +369,7 @@ void Backend::logout() {
 void Backend::refreshMe() {
     getJson(QStringLiteral("/auth/me"), QUrlQuery(),
             [this](bool ok, int, const QString &, const QString &, const QJsonValue &body) {
-                if (!ok) return;  // 401 已在上层清 token
+                if (!ok) return;  // 401 宸插湪涓婂眰娓?token
                 const QJsonObject o = body.toObject();
                 if (o.contains(QStringLiteral("user")))
                     m_user = o.value(QStringLiteral("user")).toObject().toVariantMap();
@@ -378,7 +378,7 @@ void Backend::refreshMe() {
             });
 }
 
-// ---------------------------------------------------------------- 个人资料
+// ---------------------------------------------------------------- 涓汉璧勬枡
 
 void Backend::loadProfile() {
     getJson(QStringLiteral("/users/me"), QUrlQuery(),
@@ -402,8 +402,7 @@ void Backend::updateProfile(const QString &displayName, const QString &phone) {
               });
 }
 
-// ---------------------------------------------------------------- 养殖场
-
+// ---------------------------------------------------------------- 鍏绘畺鍦?
 static QUrlQuery query(const QList<QPair<QString, QString>> &pairs) {
     QUrlQuery q;
     for (const auto &p : pairs)
@@ -499,7 +498,7 @@ void Backend::uploadFarmPhoto(const QString &id, const QString &fileUrl, const Q
     const QString local = QUrl(fileUrl).toLocalFile();
     QFile f(local);
     if (!f.open(QIODevice::ReadOnly)) {
-        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("无法读取文件"));
+        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("鏃犳硶璇诲彇鏂囦欢"));
         return;
     }
     const QByteArray bytes = f.readAll();
@@ -524,7 +523,7 @@ void Backend::uploadFarmPhoto(const QString &id, const QString &fileUrl, const Q
     postMultipart(QStringLiteral("/farms/") + id + QStringLiteral("/photos"), parts,
                   [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &) {
                       if (!ok) { setLastError(code, msg); return; }
-                      // 刷新照片列表由调用方决定；这里只回执成功
+                      // 鍒锋柊鐓х墖鍒楄〃鐢辫皟鐢ㄦ柟鍐冲畾锛涜繖閲屽彧鍥炴墽鎴愬姛
                       emit farmPhotosChanged();
                   });
 }
@@ -537,7 +536,7 @@ void Backend::deleteFarmPhoto(const QString &farmId, const QString &photoId) {
                });
 }
 
-// ---------------------------------------------------------------- 视频 / 照片分析
+// ---------------------------------------------------------------- 瑙嗛 / 鐓х墖鍒嗘瀽
 
 static QHttpPart makeFilePart(const QString &local, const QString &name) {
     QFile f(local);
@@ -557,7 +556,7 @@ static QHttpPart makeFilePart(const QString &local, const QString &name) {
 void Backend::uploadVideo(const QString &fileUrl, const QString &farmId) {
     const QString local = QUrl(fileUrl).toLocalFile();
     if (local.isEmpty() || !QFile::exists(local)) {
-        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("文件不存在"));
+        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("鏂囦欢涓嶅瓨鍦?));
         return;
     }
     QList<QHttpPart> parts{makeFilePart(local, QStringLiteral("file"))};
@@ -586,7 +585,7 @@ void Backend::uploadPhotoAnalysis(const QVariantList &fileUrls, const QString &f
         parts << makeFilePart(local, QStringLiteral("files"));
     }
     if (parts.isEmpty()) {
-        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("没有可上传的文件"));
+        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("娌℃湁鍙笂浼犵殑鏂囦欢"));
         return;
     }
     if (!farmId.isEmpty()) {
@@ -603,7 +602,7 @@ void Backend::uploadPhotoAnalysis(const QVariantList &fileUrls, const QString &f
                   });
 }
 
-// ---------------------------------------------------------------- 任务
+// ---------------------------------------------------------------- 浠诲姟
 
 void Backend::listJobs(int page, int pageSize, const QString &status, const QString &videoId) {
     getJson(QStringLiteral("/analysis-jobs"),
@@ -668,7 +667,7 @@ void Backend::loadReport(const QString &id) {
 void Backend::fetchResultVideo(const QString &id) {
     getBinary(QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/result-video"),
               [this, id](bool ok, const QByteArray &data) {
-                  if (!ok || data.isEmpty()) { setLastError(QStringLiteral("NO_RESULT"), QStringLiteral("结果视频不可用")); return; }
+                  if (!ok || data.isEmpty()) { setLastError(QStringLiteral("NO_RESULT"), QStringLiteral("缁撴灉瑙嗛涓嶅彲鐢?)); return; }
                   const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
                   QDir().mkpath(dir);
                   const QString path = dir + QStringLiteral("/result-") + id + QStringLiteral(".mp4");
@@ -683,7 +682,7 @@ void Backend::fetchResultVideo(const QString &id) {
               });
 }
 
-// ---------------------------------------------------------------- 报告中心
+// ---------------------------------------------------------------- 鎶ュ憡涓績
 
 void Backend::listReports(int page, int pageSize, const QString &q,
                           const QString &farmId, const QString &status) {
@@ -700,7 +699,7 @@ void Backend::listReports(int page, int pageSize, const QString &q,
             });
 }
 
-// ---------------------------------------------------------------- 管理后台
+// ---------------------------------------------------------------- 绠＄悊鍚庡彴
 
 void Backend::loadAdminSummary() {
     getJson(QStringLiteral("/admin/system/summary"), QUrlQuery(),
@@ -760,3 +759,4 @@ void Backend::cancelAdminJob(const QString &id) {
                  emit adminJobsChanged();
              });
 }
+
