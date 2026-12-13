@@ -167,3 +167,22 @@ displayName: seg-jiang · 水下退化增强 · 2026-12-20 · mask mAP50 0.95
 2. **P1（只读列表）**：加 `GET /model-versions`，工作台只显示默认模型信息；
 3. **P2（可选测试）**：任务带 modelVersion；worker 支持按模型文件路由；
 4. **P3（管理闭环）**：模型卡、MinIO、转正/退役和报告展示全打通。
+
+## 8. 当前实现进度（2026-12-13）
+
+已完成：
+
+- `GET /api/v1/model-versions?task=segment`（登录用户，只返回 ACTIVE，默认模型排前）；
+- 返回值带 `displayName = name · version`；
+- API 启动 seed 会登记默认 `seg-002-fish10:v0.1`，并设置 `isDefault=true`；
+- 创建任务如果显式传 `modelVersion`，会校验 ACTIVE + 分割任务，不存在返回 `MODEL_VERSION_NOT_FOUND`。
+
+尚未完成：
+
+- 工作台模型下拉（前端）；
+- worker 按任务加载不同 ONNX；
+- 模型管理后台的 displayName/模型卡编辑；
+- 报告展示 displayName（目前仍展示 modelVersion 字符串）。
+
+因此**现在仍然只能安全使用默认模型**；不要在工作台把其他模型暴露成“可选”，直到 P2 worker 路由完成。
+
