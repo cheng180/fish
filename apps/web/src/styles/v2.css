@@ -667,12 +667,19 @@
 
 /* ---------- BMF 深色场景背景上的可读性 ---------- */
 .hero .eyebrow,
-.section-heading h2,
 .hero .hero-status {
   color: #0b2a44 !important;
   background: rgba(255, 255, 255, .92) !important;
   border-color: rgba(11, 42, 68, .16) !important;
   text-shadow: none;
+}
+
+/* 「养殖场档案」等 section 标题不要白色底块，直接融进海洋背景 */
+.section-heading h2 {
+  color: #eafaff !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  text-shadow: 0 2px 18px rgba(0, 8, 18, .65);
 }
 
 .badge.muted {
@@ -829,16 +836,4 @@ html:not(.scene-bg-ready) .auth-card {
 .empty-state .primary-button:hover {
   background: linear-gradient(135deg, rgba(126, 231, 216, 0.34), rgba(79, 173, 218, 0.30));
   border-color: rgba(190, 245, 235, 0.65);
-}
-
-/* 养殖场空态只保留主操作，不再显示突兀的白色标题/说明 */
-.empty-state--cta {
-  padding: 28px 32px;
-  justify-items: stretch;
-}
-
-.empty-state--cta .primary-button {
-  width: 100%;
-  margin-top: 0;
-  justify-content: center;
 }

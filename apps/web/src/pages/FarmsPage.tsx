@@ -144,7 +144,9 @@ export function FarmsPage() {
       {loading ? (
         <p className="panel-note">加载中…</p>
       ) : farms.length === 0 ? (
-        <section className="panel empty-state empty-state--cta" aria-label="新建第一个养殖场">
+        <section className="panel empty-state">
+          <h2>还没有养殖场</h2>
+          <p className="panel-note">先创建一个养殖场，再上传池塘视频；报告和汇总会自动归档到这里。</p>
           <button className="primary-button" type="button" onClick={() => setShowCreate(true)}>
             新建第一个养殖场
           </button>
