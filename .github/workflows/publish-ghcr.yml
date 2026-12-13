@@ -23,7 +23,7 @@ jobs:
             description: Fish Vision API
           - name: fish-worker
             context: services/model-service
-            file: Dockerfile
+            file: services/model-service/Dockerfile
             description: Fish Vision model worker
     steps:
       - name: Checkout
@@ -31,7 +31,9 @@ jobs:
 
       - name: Prepare worker Dockerfile
         if: matrix.name == 'fish-worker'
-        run: cp deploy/aliyun/Dockerfile.worker services/model-service/Dockerfile
+        run: |
+          cp deploy/aliyun/Dockerfile.worker services/model-service/Dockerfile
+          cp deploy/aliyun/download_models.sh services/model-service/download_models.sh
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
