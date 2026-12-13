@@ -830,3 +830,15 @@ html:not(.scene-bg-ready) .auth-card {
   background: linear-gradient(135deg, rgba(126, 231, 216, 0.34), rgba(79, 173, 218, 0.30));
   border-color: rgba(190, 245, 235, 0.65);
 }
+
+/* 养殖场空态只保留主操作，不再显示突兀的白色标题/说明 */
+.empty-state--cta {
+  padding: 28px 32px;
+  justify-items: stretch;
+}
+
+.empty-state--cta .primary-button {
+  width: 100%;
+  margin-top: 0;
+  justify-content: center;
+}
