@@ -4,10 +4,17 @@ set -euo pipefail
 
 cd /home/ecs-user/fish
 
-echo "[deploy] API bundle"
-rm -rf api-app.new
-mkdir -p api-app.new
-tar -xzf fish-api-app.tar.gz -C api-app.new
+if [ ! -d api-app/node_modules ]; then
+  echo "[deploy] api-app/node_modules missing; run a full API image/app deploy first" >&2
+  exit 1
+fi
+
+echo "[deploy] API dist"
+sudo rm -rf api-app/dist.prev
+if [ -d api-app/dist ]; then
+  mv api-app/dist api-app/dist.prev
+fi
+tar -xzf fish-api-dist.tar.gz -C api-app
 
 echo "[deploy] worker source"
 mkdir -p worker-app/apps/api worker-app/training
@@ -17,13 +24,6 @@ if [ -d worker-app/model_service ]; then
 fi
 tar -xzf fish-worker-src.tar.gz -C worker-app
 sudo chown -R ecs-user:ecs-user worker-app/model_service
-
-echo "[deploy] swap API with rollback copy"
-sudo rm -rf api-app.prev
-if [ -d api-app ]; then
-  mv api-app api-app.prev
-fi
-mv api-app.new api-app
 
 echo "[deploy] recreate api"
 docker compose up -d --force-recreate api
@@ -54,11 +54,11 @@ for i in $(seq 1 45); do
 done
 
 if [ "$healthy" -ne 1 ]; then
-  echo "[deploy] API health check failed; rolling back API bundle" >&2
+  echo "[deploy] API health check failed; rolling back dist" >&2
   docker logs --tail 100 fish-api >&2 || true
-  rm -rf api-app.failed
-  mv api-app api-app.failed
-  mv api-app.prev api-app
+  rm -rf api-app/dist.failed
+  mv api-app/dist api-app/dist.failed
+  mv api-app/dist.prev api-app/dist
   docker compose up -d --force-recreate api || true
   exit 1
 fi

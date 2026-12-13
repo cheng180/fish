@@ -30,10 +30,8 @@ jobs:
       - run: pnpm --filter @fish/api build
       - run: pnpm --filter @fish/web build
 
-      - name: Build API deploy bundle
-        run: |
-          pnpm --filter @fish/api deploy --prod --legacy --config.node-linker=hoisted /tmp/fish-api-deploy
-          tar -czf fish-api-app.tar.gz -C /tmp/fish-api-deploy .
+      - name: Build API dist bundle
+        run: tar -czf fish-api-dist.tar.gz -C apps/api dist
 
       - name: Build worker source bundle
         run: tar -czf fish-worker-src.tar.gz -C services/model-service model_service
@@ -45,7 +43,7 @@ jobs:
         with:
           name: fish-deploy
           path: |
-            fish-api-app.tar.gz
+            fish-api-dist.tar.gz
             fish-worker-src.tar.gz
             fish-web.tar.gz
           retention-days: 3
@@ -70,7 +68,7 @@ jobs:
           printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/fish_deploy
           chmod 600 ~/.ssh/fish_deploy
           scp -o StrictHostKeyChecking=accept-new -i ~/.ssh/fish_deploy \
-            fish-api-app.tar.gz \
+            fish-api-dist.tar.gz \
             fish-worker-src.tar.gz \
             fish-web.tar.gz \
             deploy/aliyun/docker-compose.yml \

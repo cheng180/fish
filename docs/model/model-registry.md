@@ -39,6 +39,7 @@ training/modules/classification/weights/<modelId>/
 | `cls-exp006-seed0` | EXP-006（重训，2026-12-08） | `ras-mortdb-grouped-seed0`（`42ce4c41…92fcad`） | 0.7093 | 0.6525 | `12793828…1bd1b4ec`（完整值见下方） | `2531059b…f7e5dae234` | `training/modules/classification/weights/cls-exp006-seed0/`（已入库） | 0.40 / 0.35 | **可部署**：权重/ONNX/模型卡/README 齐全，待 `model-service` 接入 |
 | `cls-exp006-seed1` | EXP-006 | 同上 | 0.7072 | 0.6546 | `9f09f075…` | 待导出 | **待上传** | 0.40 / 0.35 | 未部署：权重未保存，需重训补传 |
 | `cls-exp006-seed2` | EXP-006 | 同上 | 0.7078 | 0.6591 | `277d8057…` | 待导出 | **待上传** | 0.50 / 0.40 | 未部署：权重未保存，需重训补传 |
+| `seg-jiang-baseline-20261213` | EXP-20261213-01 | `Fish1 v1`（10 类，分组切分，manifest `c7b3b05a…`） | 0.7931（mask） | 0.8669（mask） | `c6b2f7e3453fe308…` | `024683f19e11770a…` | `training/modules/segmentation/seg-jiang/weights/seg-jiang-baseline-20261213/` | — | **可部署**：pt/onnx/模型卡/README 齐全，待 `model-service` 选用 |
 
 完整哈希与校验（`cls-exp006-seed0`，2026-12-08 重训并导出）：
 
