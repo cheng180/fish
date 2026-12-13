@@ -21,6 +21,27 @@ QtObject {
     readonly property int radius: 14
     readonly property int radiusSmall: 9
 
+    // —— 层次：卡片渐变、描边、弱化色 ——
+    readonly property color glassTop: "#1f4a75"     // 卡片渐变上端
+    readonly property color glassBottom: "#12293f"  // 卡片渐变下端
+    readonly property color glassDeep: "#0e2237"    // 深一档的卡面
+    readonly property color outline: "#3d7bb0"      // 高亮描边
+    readonly property color accentSoft: "#3a3cc4f5" // 强调色薄底
+    readonly property color tealSoft: "#3a55e0d8"
+    readonly property color violet: "#6f8df0"
+
+    // —— 间距与字号 ——
+    readonly property int pagePadding: 26
+    readonly property int gapSmall: 8
+    readonly property int gap: 14
+    readonly property int gapLarge: 22
+
+    readonly property int fontDisplay: 34
+    readonly property int fontTitle: 22
+    readonly property int fontSubtitle: 15
+    readonly property int fontBody: 13
+    readonly property int fontCaption: 11
+
     // 各状态色（任务状态映射）
     function statusColor(s) {
         switch (s) {

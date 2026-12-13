@@ -20,8 +20,73 @@ Item {
         }
     }
 
+    // 左侧品牌区：宽窗时显示，窄窗自动隐藏（不影响登录逻辑）
+    Column {
+        id: brand
+        visible: root.width > 1050
+        anchors.left: parent.left
+        anchors.leftMargin: 64
+        anchors.verticalCenter: parent.verticalCenter
+        width: 380
+        spacing: 14
+
+        Image {
+            source: "qrc:/assets/fish.png"
+            width: 88
+            height: 88
+        }
+
+        Text {
+            text: "Fish Vision"
+            color: Theme.text
+            font.pixelSize: 40
+            font.bold: true
+            font.letterSpacing: 2
+        }
+
+        Text {
+            text: "养殖鱼类视频 / 照片智能识别与分析"
+            color: Theme.textMuted
+            font.pixelSize: 15
+            font.letterSpacing: 1
+        }
+
+        Rectangle {
+            width: 120
+            height: 2
+            radius: 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: Theme.accent }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+        }
+
+        Repeater {
+            model: ["活鱼 / 死鱼识别", "活鱼分割与计数", "水下图像增强", "分析报告与结果回放"]
+            delegate: Row {
+                spacing: 9
+                Rectangle {
+                    width: 5
+                    height: 5
+                    radius: 3
+                    color: Theme.teal
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    text: modelData
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontBody
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+        }
+    }
+
     GlassCard {
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: brand.visible ? 210 : 0
+        anchors.verticalCenter: parent.verticalCenter
         width: 420
         height: loginForm.implicitHeight + 68
 

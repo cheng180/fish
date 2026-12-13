@@ -17,24 +17,20 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            Column {
+            spacing: Theme.gap
+
+            PageHeader {
                 Layout.fillWidth: true
-                Text {
-                    text: "我的养殖场"
-                    color: Theme.text
-                    font.pixelSize: 24
-                    font.bold: true
-                }
-                Text {
-                    text: "管理养殖场档案、照片与养殖建议"
-                    color: Theme.textMuted
-                    font.pixelSize: 13
-                }
+                title: "我的养殖场"
+                subtitle: "管理养殖场档案、照片与养殖建议"
+                badge: "共 " + (Backend.farms ? Backend.farms.length : 0) + " 个"
             }
+
             Rectangle {
+                Layout.alignment: Qt.AlignVCenter
                 height: 38
                 width: newFarmText.implicitWidth + 30
-                radius: 9
+                radius: Theme.radiusSmall
                 color: Theme.accent
                 Text {
                     id: newFarmText
