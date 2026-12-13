@@ -8,9 +8,9 @@ import os
 import re
 
 SRC = r"F:\se_lab\fish\build\msvc\Release"
-OUT = r"F:\se_lab\fish\build\release\fish-desktop-0.2.1.wxs"
+OUT = r"F:\se_lab\fish\build\release\fish-desktop-0.2.2.wxs"
 ICON = r"F:\se_lab\fish\apps\desktop\assets\app.ico"
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 SKIP = {"c.err", "c.out", "qml.log", "config.ini"}
 SKIP_DIRS = {"shots"}
 
