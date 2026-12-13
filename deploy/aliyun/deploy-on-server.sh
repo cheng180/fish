@@ -24,8 +24,8 @@ if [ -d api-app ]; then
 fi
 mv api-app.new api-app
 
-echo "[deploy] recreate api/worker"
-docker compose up -d --force-recreate api worker
+echo "[deploy] recreate api"
+docker compose up -d --force-recreate api
 
 echo "[deploy] extract web"
 rm -rf /tmp/fish-web-deploy
@@ -61,6 +61,9 @@ if [ "$healthy" -ne 1 ]; then
   docker compose up -d --force-recreate api || true
   exit 1
 fi
+
+echo "[deploy] recreate worker after API is ready"
+docker compose up -d --force-recreate worker
 
 echo "[deploy] public check"
 curl -fsS --max-time 10 -o /dev/null https://fish.pengweicheng.cn/
