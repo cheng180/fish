@@ -12,7 +12,7 @@
 
 > 线上后端使用阿里云 MySQL + MinIO 模型仓；邮箱验证码已配置 SMTP，注册/邮箱登录可用。
 
-> 关于 GitHub Packages：本仓库是 private pnpm workspace，没有向 npm / GitHub Packages 发布库包；可下载的桌面客户端在右侧 **Releases** 的 `v0.2.0-remote`，不是 Packages 页。
+> GitHub Packages 已发布 API / worker 容器镜像；桌面客户端 zip 在右侧 **Releases** 的 `v0.2.0-remote`。
 
 
 养殖鱼类视频/照片识别与分析系统。当前阶段以“用户上传养殖场视频或照片批次（单图/多图/ZIP），后台异步分析，播放分割掩码/检测框叠加视频或查看逐张标注图与报告”为交付目标；硬件摄像头实时接入作为后续适配能力。
@@ -42,6 +42,20 @@ training/                 Python 训练与模型导出
 ```
 
 GitHub 语言统计里 TypeScript（Web/API/contracts，约 130 个 `.ts/.tsx` 文件）和 Python（模型服务/训练）同时存在；语言栏显示占比会随代码量变化，但技术栈不是单一 Python。
+
+## 容器镜像（GitHub Packages）
+
+已发布到 GHCR（public）：
+
+- `ghcr.io/cheng180/fish-api:v0.2.0` / `:latest`
+- `ghcr.io/cheng180/fish-worker:v0.2.0` / `:latest`
+
+```bash
+docker pull ghcr.io/cheng180/fish-api:v0.2.0
+docker pull ghcr.io/cheng180/fish-worker:v0.2.0
+```
+
+镜像由 [`.github/workflows/publish-ghcr.yml`](.github/workflows/publish-ghcr.yml) 在手动触发或推送 `v*` tag 时构建并发布。
 
 ## 文档入口
 
