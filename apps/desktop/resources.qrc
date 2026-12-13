@@ -13,6 +13,8 @@
         <file>qml/components/WaveBackground.qml</file>
         <file>qml/components/ModuleCard.qml</file>
 
+        <file>qml/components/AppButton.qml</file>
+
         <file>qml/components/StatTile.qml</file>
 
         <file>qml/components/PageHeader.qml</file>

@@ -175,26 +175,13 @@ Item {
 
                     Item { Layout.fillHeight: true }
 
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 200
-                        Layout.maximumWidth: 220
+                    AppButton {
                         Layout.alignment: Qt.AlignRight
-                        height: 44
-                        radius: Theme.radiusSmall
-                        color: Theme.accent
-                        Text {
-                            anchors.centerIn: parent
-                            text: "保存修改"
-                            color: "white"
-                            font.pixelSize: 14
-                            font.bold: true
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: Backend.updateProfile(pfName.text, pfPhone.text)
-                        }
+                        Layout.preferredHeight: 44
+                        Layout.preferredWidth: 130
+                        text: "保存修改"
+                        fontSize: 14
+                        onClicked: Backend.updateProfile(pfName.text, pfPhone.text)
                     }
                 }
             }

@@ -124,8 +124,9 @@ Item {
                         Layout.minimumHeight: 170
                         radius: Theme.radius
                         color: Qt.rgba(0.06, 0.13, 0.22, 0.75)
-                        border.color: dropHover.hovered ? Theme.accent : Theme.border
-                        border.width: dropHover.hovered ? 2 : 1
+                        border.color: (dropHover.hovered || photoDrop.containsDrag)
+                                      ? Theme.accent : Theme.border
+                        border.width: (dropHover.hovered || photoDrop.containsDrag) ? 2 : 1
 
                         Column {
                             anchors.centerIn: parent
@@ -159,35 +160,44 @@ Item {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: photoDialog.open()
                         }
+
+                        // 从资源管理器拖入图片 / ZIP（支持多选，追加到本批次）
+                        DropArea {
+                            id: photoDrop
+                            anchors.fill: parent
+
+                            onDropped: function(drop) {
+                                if (!drop.hasUrls || drop.urls.length === 0)
+                                    return
+                                var arr = root.selectedFiles.slice()
+                                for (var i = 0; i < drop.urls.length && arr.length < 50; ++i) {
+                                    var p = drop.urls[i].toString()
+                                    if (/\.(jpg|jpeg|png|webp|zip)$/.test(p.toLowerCase()))
+                                        arr.push(p)
+                                }
+                                if (arr.length !== root.selectedFiles.length) {
+                                    root.selectedFiles = arr
+                                    root.pendingJobId = ""
+                                }
+                            }
+                        }
                     }
 
-                    Rectangle {
+                    AppButton {
                         Layout.fillWidth: true
-                        height: 46
-                        radius: Theme.radiusSmall
-                        color: Theme.accent
-                        opacity: root.selectedFiles.length > 0 ? 1 : 0.5
-                        Text {
-                            anchors.centerIn: parent
-                            text: "提交分析"
-                            color: "white"
-                            font.pixelSize: 15
-                            font.bold: true
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            enabled: root.selectedFiles.length > 0
-                            onClicked: {
-                                var fid = farmBox.currentIndex >= 0
-                                        ? Backend.farms[farmBox.currentIndex].id : ""
-                                root.farmName = farmBox.currentIndex >= 0
-                                        ? Backend.farms[farmBox.currentIndex].name : ""
-                                var urls = []
-                                for (var i = 0; i < root.selectedFiles.length; i++)
-                                    urls.push(root.selectedFiles[i].toString())
-                                Backend.uploadPhotoAnalysis(urls, fid)
-                            }
+                        Layout.preferredHeight: 46
+                        text: "提交分析"
+                        fontSize: 15
+                        enabled: root.selectedFiles.length > 0
+                        onClicked: {
+                            var fid = farmBox.currentIndex >= 0
+                                    ? Backend.farms[farmBox.currentIndex].id : ""
+                            root.farmName = farmBox.currentIndex >= 0
+                                    ? Backend.farms[farmBox.currentIndex].name : ""
+                            var urls = []
+                            for (var i = 0; i < root.selectedFiles.length; i++)
+                                urls.push(root.selectedFiles[i].toString())
+                            Backend.uploadPhotoAnalysis(urls, fid)
                         }
                     }
                 }

@@ -8,6 +8,7 @@ Item {
     id: root
     property string jobId: ""
     signal openReport(string jobId)
+    signal back()
 
     Component.onCompleted: {
         Backend.loadJob(jobId)
@@ -119,7 +120,7 @@ Item {
                         Layout.fillWidth: true
                         height: 42; radius: 10; color: Theme.surface2; border.color: Theme.border
                         Text { anchors.centerIn: parent; text: "返回"; color: Theme.text; font.pixelSize: 14 }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: StackView.view.pop() }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.back() }
                     }
                 }
             }

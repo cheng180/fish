@@ -359,23 +359,12 @@ Item {
             }
 
             // 登录按钮
-            Rectangle {
+            AppButton {
                 Layout.fillWidth: true
-                height: 44
-                radius: 10
-                color: Theme.accent
-                Text {
-                    anchors.centerIn: parent
-                    text: "登录"
-                    color: "white"
-                    font.pixelSize: 15
-                    font.bold: true
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.doLogin()
-                }
+                Layout.preferredHeight: 44
+                text: "登录"
+                fontSize: 15
+                onClicked: root.doLogin()
             }
 
             Row {

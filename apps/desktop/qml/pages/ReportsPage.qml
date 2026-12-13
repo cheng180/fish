@@ -63,24 +63,11 @@ Item {
                 onAccepted: refresh()
             }
 
-            Rectangle {
+            AppButton {
                 Layout.alignment: Qt.AlignVCenter
-                height: 36
-                width: 62
-                radius: Theme.radiusSmall
-                color: Theme.accent
-                Text {
-                    anchors.centerIn: parent
-                    text: "查询"
-                    color: "white"
-                    font.pixelSize: 13
-                    font.bold: true
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: refresh()
-                }
+                Layout.preferredHeight: 36
+                text: "查询"
+                onClicked: refresh()
             }
         }
 

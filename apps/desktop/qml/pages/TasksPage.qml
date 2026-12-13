@@ -44,25 +44,12 @@ Item {
                 badge: countAll() + " 个任务"
             }
 
-            Rectangle {
+            AppButton {
                 Layout.alignment: Qt.AlignVCenter
-                height: 36
-                width: refText.implicitWidth + 28
-                radius: Theme.radiusSmall
-                color: Theme.surface2
-                border.color: Theme.border
-                Text {
-                    id: refText
-                    anchors.centerIn: parent
-                    text: "刷新"
-                    color: Theme.text
-                    font.pixelSize: 13
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: refresh()
-                }
+                Layout.preferredHeight: 36
+                text: "刷新"
+                variant: "ghost"
+                onClicked: refresh()
             }
         }
 

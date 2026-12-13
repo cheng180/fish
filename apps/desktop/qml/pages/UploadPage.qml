@@ -115,8 +115,9 @@ Item {
                         Layout.minimumHeight: 170
                         radius: Theme.radius
                         color: Qt.rgba(0.06, 0.13, 0.22, 0.75)
-                        border.color: dropHover.hovered ? Theme.accent : Theme.border
-                        border.width: dropHover.hovered ? 2 : 1
+                        border.color: (dropHover.hovered || videoDrop.containsDrag)
+                                      ? Theme.accent : Theme.border
+                        border.width: (dropHover.hovered || videoDrop.containsDrag) ? 2 : 1
 
                         Column {
                             anchors.centerIn: parent
@@ -151,32 +152,37 @@ Item {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: videoDialog.open()
                         }
+
+                        // 从资源管理器拖入视频
+                        DropArea {
+                            id: videoDrop
+                            anchors.fill: parent
+
+                            onDropped: function(drop) {
+                                if (!drop.hasUrls || drop.urls.length === 0)
+                                    return
+                                var p = drop.urls[0].toString()
+                                var low = p.toLowerCase()
+                                if (!/\.(mp4|mov|avi|mkv|webm)$/.test(low))
+                                    return
+                                root.selectedVideo = p
+                                root.selectedVideoName = p.substring(p.lastIndexOf("/") + 1)
+                            }
+                        }
                     }
 
-                    Rectangle {
+                    AppButton {
                         Layout.fillWidth: true
-                        height: 46
-                        radius: Theme.radiusSmall
-                        color: Theme.accent
-                        opacity: root.selectedVideo ? 1 : 0.5
-                        Text {
-                            anchors.centerIn: parent
-                            text: "提交分析"
-                            color: "white"
-                            font.pixelSize: 15
-                            font.bold: true
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            enabled: root.selectedVideo
-                            onClicked: {
-                                var fid = farmBox.currentIndex >= 0
-                                        ? Backend.farms[farmBox.currentIndex].id : ""
-                                root.farmName = farmBox.currentIndex >= 0
-                                        ? Backend.farms[farmBox.currentIndex].name : ""
-                                Backend.uploadVideo(root.selectedVideo, fid)
-                            }
+                        Layout.preferredHeight: 46
+                        text: "提交分析"
+                        fontSize: 15
+                        enabled: root.selectedVideo !== ""
+                        onClicked: {
+                            var fid = farmBox.currentIndex >= 0
+                                    ? Backend.farms[farmBox.currentIndex].id : ""
+                            root.farmName = farmBox.currentIndex >= 0
+                                    ? Backend.farms[farmBox.currentIndex].name : ""
+                            Backend.uploadVideo(root.selectedVideo, fid)
                         }
                     }
 

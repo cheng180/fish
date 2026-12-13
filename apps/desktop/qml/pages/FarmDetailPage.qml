@@ -8,6 +8,7 @@ import "../components"
 Item {
     id: root
     property string farmId: ""
+    signal back()
 
     Component.onCompleted: {
         Backend.loadFarm(farmId)
@@ -26,14 +27,27 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
-            Text {
-                text: "←"
-                color: Theme.accent2
-                font.pixelSize: 22
+            // 返回：给足热区，别只让箭头字形可点
+            Rectangle {
+                Layout.alignment: Qt.AlignTop
+                width: 34
+                height: 34
+                radius: 9
+                color: backHover.hovered ? Theme.surface2 : "transparent"
+                border.color: backHover.hovered ? Theme.outline : "transparent"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "←"
+                    color: Theme.accent2
+                    font.pixelSize: 18
+                }
                 MouseArea {
+                    id: backHover
                     anchors.fill: parent
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: StackView.view.pop()
+                    onClicked: root.back()
                 }
             }
             Column {

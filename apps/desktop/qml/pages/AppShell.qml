@@ -26,6 +26,12 @@ Item {
             id: content
             Layout.fillWidth: true
             Layout.fillHeight: true
+
+            // 页面切换淡入淡出，避免生硬跳变
+            pushEnter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 } }
+            pushExit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0.5; duration: 120 } }
+            popEnter: Transition { NumberAnimation { property: "opacity"; from: 0.5; to: 1; duration: 120 } }
+            popExit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 120 } }
         }
     }
 
@@ -46,9 +52,12 @@ Item {
     Component { id: profilePage; ProfilePage {} }
     Component { id: adminPage; AdminPage {} }
 
-    Component { id: farmDetail; FarmDetailPage {} }
-    Component { id: taskDetail; TaskDetailPage {} }
-    Component { id: analysisPage; AnalysisPage { onOpenReport: function(id) { content.push(taskDetail, { jobId: id }) } } }
+    Component { id: farmDetail; FarmDetailPage { onBack: content.pop() } }
+    Component { id: taskDetail; TaskDetailPage { onBack: content.pop() } }
+    Component { id: analysisPage; AnalysisPage {
+        onOpenReport: function(id) { content.push(taskDetail, { jobId: id }) }
+        onBack: content.pop()
+    } }
 
     function show(module) {
         var target

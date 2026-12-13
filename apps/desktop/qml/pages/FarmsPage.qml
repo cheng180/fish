@@ -26,25 +26,12 @@ Item {
                 badge: "共 " + (Backend.farms ? Backend.farms.length : 0) + " 个"
             }
 
-            Rectangle {
+            AppButton {
                 Layout.alignment: Qt.AlignVCenter
-                height: 38
-                width: newFarmText.implicitWidth + 30
-                radius: Theme.radiusSmall
-                color: Theme.accent
-                Text {
-                    id: newFarmText
-                    anchors.centerIn: parent
-                    text: "+ 新建养殖场"
-                    color: "white"
-                    font.pixelSize: 14
-                    font.bold: true
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: { clearForm(); farmDialog.open() }
-                }
+                Layout.preferredHeight: 38
+                text: "+ 新建养殖场"
+                fontSize: 14
+                onClicked: { clearForm(); farmDialog.open() }
             }
         }
 
