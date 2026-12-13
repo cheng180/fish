@@ -13,6 +13,7 @@ ApplicationWindow {
     visible: true
     color: Theme.bg0
     title: qsTr("Fish Vision")
+    icon.source: "qrc:/assets/app.png"
 
     property string pendingModule: ""
 

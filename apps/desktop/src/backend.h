@@ -94,8 +94,8 @@ public:
     Q_INVOKABLE void loadSettings();
     Q_INVOKABLE void saveServerUrl(const QString &url);
     Q_INVOKABLE void clearError();
-    // 鏋勯€犻壌鏉冨浘鐗囨簮锛氫紶鍏?/api/v1 涔嬪悗鐨勮矾寰勶紙鍙甫 /api/v1 鍓嶇紑锛夛紝杩斿洖 image://fish/... 缂栫爜涓?    Q_INVOKABLE QString imageSource(const QString &apiPath) const;
-
+    // 图片源：传入 /api/v1 之后的路径
+    Q_INVOKABLE QString imageSource(const QString &apiPath) const;
     // ---- 璁よ瘉 ----
     Q_INVOKABLE void login(const QString &username, const QString &password,
                            const QString &captchaId, const QString &captchaCode);
@@ -173,7 +173,9 @@ signals:
     void resultVideoPathChanged();
     void lastErrorChanged();
 
-    // 鍏抽敭鍔ㄤ綔鎴愬姛閫氱煡锛堜緵 QML 璺宠浆/鍒锋柊锛?    void loginSucceeded();
+    // 动作成功通知
+
+    void loginSucceeded();
     void registerSucceeded();
     void sessionRestored();
     void uploadedVideo(const QVariantMap &asset);
@@ -207,7 +209,9 @@ private:
 
     QString configPath() const;
 
-    // 鐘舵€?    QString m_baseUrl = QStringLiteral("https://fish.pengweicheng.cn");
+    // 后端地址
+
+    QString m_baseUrl = QStringLiteral("https://fish.pengweicheng.cn");
     QString m_token;
     QVariantMap m_user;
     QString m_captchaSvg;

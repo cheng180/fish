@@ -556,7 +556,7 @@ static QHttpPart makeFilePart(const QString &local, const QString &name) {
 void Backend::uploadVideo(const QString &fileUrl, const QString &farmId) {
     const QString local = QUrl(fileUrl).toLocalFile();
     if (local.isEmpty() || !QFile::exists(local)) {
-        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("鏂囦欢涓嶅瓨鍦?));
+        setLastError(QStringLiteral("IO_ERROR"), QStringLiteral("文件不存在"));
         return;
     }
     QList<QHttpPart> parts{makeFilePart(local, QStringLiteral("file"))};
@@ -667,7 +667,7 @@ void Backend::loadReport(const QString &id) {
 void Backend::fetchResultVideo(const QString &id) {
     getBinary(QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/result-video"),
               [this, id](bool ok, const QByteArray &data) {
-                  if (!ok || data.isEmpty()) { setLastError(QStringLiteral("NO_RESULT"), QStringLiteral("缁撴灉瑙嗛涓嶅彲鐢?)); return; }
+                  if (!ok || data.isEmpty()) { setLastError(QStringLiteral("NO_RESULT"), QStringLiteral("结果视频不可用")); return; }
                   const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
                   QDir().mkpath(dir);
                   const QString path = dir + QStringLiteral("/result-") + id + QStringLiteral(".mp4");

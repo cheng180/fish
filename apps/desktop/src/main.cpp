@@ -35,7 +35,7 @@ int main(int argc, char *argv[]) {
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     app.setOrganizationName(QStringLiteral("fish"));
     app.setApplicationName(QStringLiteral("FishVision"));
-    app.setApplicationVersion(QStringLiteral("0.1.0"));
+    app.setApplicationVersion(QStringLiteral("0.1.2"));
 
     Backend backend;
     backend.loadSettings();
