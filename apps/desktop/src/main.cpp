@@ -84,8 +84,9 @@ int main(int argc, char *argv[]) {
     // 必须用独立顶层窗口承载；嵌在 ApplicationWindow 里时父窗 visible:false，
     // 子窗口的 visible 会被压成 false，Splash 永远不显示。
     QQuickView splashView;
-    splashView.setFlags(Qt::SplashScreen | Qt::FramelessWindowHint);
-    splashView.setColor(QColor(QStringLiteral("#04080f")));
+    // 置顶，否则启动瞬间会被浏览器等前台窗口盖住，等于没显示
+    splashView.setFlags(Qt::SplashScreen | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+    splashView.setColor(Qt::transparent);
     splashView.setSource(QUrl(QStringLiteral("qrc:/qml/Splash.qml")));
     splashView.show();
     // 让首帧真正画出来，否则后面的初始化会把渲染一直挡住

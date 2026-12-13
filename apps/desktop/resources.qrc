@@ -1,6 +1,8 @@
-﻿<RCC>
+<RCC>
     <qresource prefix="/">
         <file>assets/app.png</file>
+
+        <file>assets/fish.png</file>
         <file>qml/main.qml</file>
         <file>qml/Splash.qml</file>
         <file>qml/Theme.qml</file>
