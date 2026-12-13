@@ -31,7 +31,18 @@ Backend::Backend(QObject *parent) : QObject(parent) {
 Backend *Backend::instance() { return s_instance; }
 
 QString Backend::configPath() const {
-    return QCoreApplication::applicationDirPath() + QStringLiteral("/config.ini");
+    // 配置写在用户可写目录。装到 Program Files 时 exe 同目录不可写，
+    // QSettings 保存会静默失败，表现为每次启动都要重新登录。
+    static const QString cached = [] {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+        QDir().mkpath(dir);
+        const QString path = dir + QStringLiteral("/config.ini");
+        const QString legacy = QCoreApplication::applicationDirPath() + QStringLiteral("/config.ini");
+        if (!QFile::exists(path) && QFile::exists(legacy))
+            QFile::copy(legacy, path);   // 旧便携版配置迁移过来
+        return path;
+    }();
+    return cached;
 }
 
 void Backend::setBaseUrl(const QString &u) {
