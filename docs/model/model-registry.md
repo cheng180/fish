@@ -36,25 +36,12 @@ training/modules/classification/weights/<modelId>/
 
 | 模型 ID | 实验 | 数据版本 | val mAP50-95 | test mAP50-95 | 权重 SHA256 | ONNX SHA256 | 存储位置 | dead/live 阈值 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| `cls-exp006-seed0` | EXP-006（重训，2026-12-08） | `ras-mortdb-grouped-seed0`（`42ce4c41…92fcad`） | 0.7093 | 0.6525 | `12793828…1bd1b4ec`（完整值见下方） | `2531059b…f7e5dae234` | MinIO `s3://fish-models/models/cls-exp006-seed0.onnx`（+仓库副本 `training/modules/classification/weights/cls-exp006-seed0/`） | 0.40 / 0.35 | **已上传 MinIO**（2026-12-13）：onnx/card/metrics/manifest 五个对象，哈希校验通过；待运行时接入 |
+| `cls-exp006-seed0` | EXP-006（重训，2026-12-08） | `ras-mortdb-grouped-seed0`（`42ce4c41…92fcad`） | 0.7093 | 0.6525 | `12793828…1bd1b4ec`（完整值见下方） | `2531059b…f7e5dae234` | `training/modules/classification/weights/cls-exp006-seed0/`（已入库） | 0.40 / 0.35 | **可部署**：权重/ONNX/模型卡/README 齐全，待 `model-service` 接入 |
 | `cls-exp006-seed1` | EXP-006 | 同上 | 0.7072 | 0.6546 | `9f09f075…` | 待导出 | **待上传** | 0.40 / 0.35 | 未部署：权重未保存，需重训补传 |
 | `cls-exp006-seed2` | EXP-006 | 同上 | 0.7078 | 0.6591 | `277d8057…` | 待导出 | **待上传** | 0.50 / 0.40 | 未部署：权重未保存，需重训补传 |
 
 完整哈希与校验（`cls-exp006-seed0`，2026-12-08 重训并导出）：
 
-MinIO 上传记录（2026-12-13，bucket `fish-models`，前缀 `models/`）：
-
-```text
-models/cls-exp006-seed0.onnx              9,756,225 B  sha256 2531059bde55…
-models/cls-exp006-seed0.card.json             1,171 B  sha256 8e950f9ff3a3…
-models/cls-exp006-seed0-val.json             37,932 B  sha256 005ce549a66d…
-models/cls-exp006-seed0-test.json            38,014 B  sha256 2d99e91288a1…
-models/cls-exp006-seed0.manifest.sha256         382 B
-```
-
-上传后逐个回读并比对 sha256，全部一致。worker 的 `download_models.sh` 启动列表已含
-`models/cls-exp006-seed0.onnx`；接入时把 `.env.worker` 的 `MODEL_PATH` 指向
-`/models/cls-exp006-seed0.onnx` 后 `docker restart fish-worker`。
 
 - 权重 `best.pt`：`12793828399306d91ffefb205fca22219a87b82e405a4fc436049e510bd1b4ec`（5.2 MB）
 - ONNX：`2531059bde555d75b264a96805073b2cc965001e51ed7ac6138f53f7e5dae234`（9,756,225 字节，
