@@ -33,3 +33,10 @@ pwsh scripts/package-desktop.ps1 -Version v0.2.0-remote `
 ## 宸茬煡闄愬埗
 
 - `fish.pengweicheng.cn` 闇€瑕佸厛鎶?DNS `fish` A 璁板綍鎸囧悜 `47.99.72.89`锛涘綋鍓嶅彲鐩存帴鐢?IP銆?- 褰撳墠鏈嶅姟鏄?HTTP锛宼oken 浼氭槑鏂囦紶杈擄紱瀵瑰鍙戣鍓嶅簲鍒囨崲鍒?HTTPS銆?- Qt WebEngine 渚濊禆 D3D11锛涜€佹満鍣?閮ㄥ垎铏氭嫙鏈哄彲鑳介粦灞忋€?- 鏆傛棤鑷姩鏇存柊锛涙湰鐗堜负 zip 渚挎惡鐗堛€?- 鏈嶅姟鍣?2C/1.6G锛屽唴瀛樼揣寮狅紱澶ц棰戝垎鏋愬苟鍙戜笉瀹滈珮銆?
+
+## 发布资产
+
+- GitHub Release：`https://github.com/cheng180/fish/releases/tag/v0.2.0-remote`
+- 资产：`fish-desktop-win64-v0.2.0-remote.zip`
+
+> 本 zip 基于已有 v0.1.1 Qt 客户端二进制重新写入 `config.ini`（HTTPS 地址）；源码中的默认地址、README 和打包脚本已同步改为 HTTPS。

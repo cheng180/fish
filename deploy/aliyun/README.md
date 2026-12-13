@@ -107,6 +107,30 @@ curl.exe --aws-sigv4 "aws:amz:us-east-1:s3" --user "cheng:cheng123456" `
 
 服务器上下载到 `models/` 后 `docker restart fish-worker`。
 
+## 邮箱验证码（SMTP）
+
+已在服务器 `.env.api` 配置 163 SMTP，注册/邮箱登录验证码可用：
+
+```ini
+SMTP_HOST=smtp.163.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=lhy_sender@163.com
+SMTP_PASS=***（163 客户端授权码，存在服务器，不提交仓库）
+SMTP_FROM=lhy_sender@163.com
+AUTH_EMAIL_DEBUG=false
+```
+
+验证方式：
+
+```bash
+curl -sS https://fish.pengweicheng.cn/api/v1/auth/register/email-code \
+  -H 'content-type: application/json' \
+  -d '{"email":"lhy_sender@163.com"}'
+```
+
+返回 `{"ok":true,"cooldownSeconds":60}` 即已提交 SMTP 发送；如收件箱没收到，检查 163 授权码/发件频率限制。
+
 ## HTTPS
 
 证书由 certbot 管理：

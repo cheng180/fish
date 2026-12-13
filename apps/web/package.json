@@ -28,5 +28,12 @@
     "typescript": "5.9.3",
     "vite": "6.4.1",
     "vitest": "3.2.4"
+  },
+  "description": "Fish Vision Web 前端（React + Vite）",
+  "homepage": "https://fish.pengweicheng.cn",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cheng180/fish.git",
+    "directory": "apps/web"
   }
 }

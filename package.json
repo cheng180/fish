@@ -18,5 +18,26 @@
     "build:contracts": "pnpm --filter @fish/contracts build",
     "build:api": "pnpm --filter @fish/api build",
     "build:web": "pnpm --filter @fish/web build"
-  }
+  },
+  "description": "Fish Vision · 养殖鱼类视频/照片智能分析系统（Web + API + Python worker + Qt 桌面客户端）",
+  "homepage": "https://fish.pengweicheng.cn",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cheng180/fish.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cheng180/fish/issues"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "fish",
+    "aquaculture",
+    "computer-vision",
+    "yolo",
+    "onnx",
+    "react",
+    "nestjs",
+    "qt",
+    "aliyun"
+  ]
 }
