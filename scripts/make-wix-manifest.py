@@ -122,6 +122,10 @@ def build_wxs(entries, dir_ids):
 
     # ---- 安装界面：单页式（安装位置 + 桌面快捷方式）----
     a('    <UI>')
+    a('      <UIRef Id="WixUI_Common" />')
+    a('      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />')
+    a('      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />')
+    a('      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />')
     for ref in ("BrowseDlg", "CancelDlg", "ProgressDlg", "ExitDialog",
                 "FatalError", "UserExit", "WaitForCostingDlg", "InvalidDirDlg",
                 "OutOfDiskDlg", "OutOfRbDiskDlg", "FilesInUse", "MsiRMFilesInUse"):
@@ -145,7 +149,7 @@ def build_wxs(entries, dir_ids):
     a('                 Text="创建桌面快捷方式" />')
     a('        <Control Id="Hint" Type="Text" X="15" Y="156" Width="340" Height="30"')
     a('                 Transparent="yes" NoPrefix="yes"')
-    a('                 Text="开始菜单快捷方式始终会创建。程序本体约 180 MB，请确认目标磁盘空间充足。" />')
+    a('                 Text="可点「浏览...」选择目录，也可直接编辑路径。开始菜单快捷方式始终创建，程序本体约 180 MB。" />')
     a('        <Control Id="Line" Type="Line" X="15" Y="250" Width="340" Height="0" />')
     a('        <Control Id="Install" Type="PushButton" X="236" Y="262" Width="56" Height="17"')
     a('                 Default="yes" Text="安装" />')
@@ -153,12 +157,21 @@ def build_wxs(entries, dir_ids):
     a('                 Cancel="yes" Text="取消" />')
     a('      </Dialog>')
 
+    # BrowseDlg 的 PathEdit 靠 _BrowseProperty 定位目标属性，少这一步会报 2819
+    # （"Control needs a property linked to it"）。
+    a('      <Publish Dialog="OptionsDlg" Control="Browse" Property="_BrowseProperty"')
+    a('               Value="[WIXUI_INSTALLDIR]" Order="1" Condition="1" />')
     a('      <Publish Dialog="OptionsDlg" Control="Browse" Event="SpawnDialog"')
-    a('               Value="BrowseDlg" Order="1" Condition="1" />')
+    a('               Value="BrowseDlg" Order="2" Condition="1" />')
     a('      <Publish Dialog="OptionsDlg" Control="Install" Event="EndDialog"')
     a('               Value="Return" Order="1" Condition="1" />')
     a('      <Publish Dialog="OptionsDlg" Control="Cancel" Event="SpawnDialog"')
     a('               Value="CancelDlg" Order="1" Condition="1" />')
+
+    # 通用页大多自带按钮事件，但 ExitDialog 的「完成」是由对话框集接的，
+    # 自建 UI 必须自己接，否则点了没反应。
+    a('      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog"'
+      ' Value="Return" Order="1" Condition="1" />')
 
     a('      <InstallUISequence>')
     a('        <Show Dialog="OptionsDlg" Before="ProgressDlg" Condition="NOT Installed" />')
