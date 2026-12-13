@@ -674,12 +674,14 @@
   text-shadow: none;
 }
 
-/* 「养殖场档案」等 section 标题不要白色底块，直接融进海洋背景 */
+/* 「养殖场档案」等 section 标题：不要白色底块，用明显但不刺眼的暖金色 */
 .section-heading h2 {
-  color: #eafaff !important;
+  color: #ffd166 !important;
   background: transparent !important;
   border-color: transparent !important;
-  text-shadow: 0 2px 18px rgba(0, 8, 18, .65);
+  text-shadow:
+    0 2px 10px rgba(0, 8, 18, .9),
+    0 1px 2px rgba(0, 0, 0, .65);
 }
 
 .badge.muted {
