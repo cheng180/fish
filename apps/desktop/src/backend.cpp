@@ -12,6 +12,7 @@
 #include <QJsonObject>
 #include <QMimeDatabase>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QHostAddress>
@@ -375,9 +376,9 @@ static bool versionNewer(const QString &a, const QString &b) {
 }
 
 void Backend::checkUpdate() {
-    QNetworkRequest req(QUrl(QStringLiteral("https://api.github.com/repos/cheng180/fish/releases/latest")));
+    // 用 releases.atom 而不是 REST API：不存在未认证 60 次/小时的限流
+    QNetworkRequest req{QUrl(QStringLiteral("https://github.com/cheng180/fish/releases.atom"))};
     req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("fish-desktop"));
-    req.setRawHeader("Accept", "application/vnd.github+json");
     QNetworkReply *reply = m_nam.get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
@@ -385,20 +386,18 @@ void Backend::checkUpdate() {
             emit updateCheckFailed(reply->errorString());
             return;
         }
-        const QJsonObject o = QJsonDocument::fromJson(reply->readAll()).object();
-        const QString tag = o.value(QStringLiteral("tag_name")).toString();
-        m_latestVersion = tag.startsWith(QLatin1Char('v')) ? tag.mid(1) : tag;
-        m_latestNotes = o.value(QStringLiteral("body")).toString();
-        m_updateUrl.clear();
-        for (const QJsonValue &v : o.value(QStringLiteral("assets")).toArray()) {
-            const QJsonObject a = v.toObject();
-            const QString name = a.value(QStringLiteral("name")).toString();
-            if (name.startsWith(QStringLiteral("fish-desktop-win64-")) && name.endsWith(QStringLiteral(".zip"))) {
-                m_updateUrl = a.value(QStringLiteral("browser_download_url")).toString();
-                break;
-            }
+        const QString xml = QString::fromUtf8(reply->readAll());
+        const QRegularExpression re(QStringLiteral("<id>tag:github.com,2008:Repository/\\d+/([^<]+)</id>"));
+        const QRegularExpressionMatch m = re.match(xml);
+        if (!m.hasMatch()) {
+            emit updateCheckFailed(QStringLiteral("无法解析版本信息"));
+            return;
         }
-        m_updateAvailable = !m_updateUrl.isEmpty() && versionNewer(m_latestVersion, appVersion());
+        const QString tag = m.captured(1);
+        m_latestVersion = tag.startsWith(QLatin1Char('v')) ? tag.mid(1) : tag;
+        m_latestNotes.clear();
+        m_updateUrl = QStringLiteral("https://github.com/cheng180/fish/releases/download/%1/fish-desktop-win64-%1.zip").arg(tag);
+        m_updateAvailable = versionNewer(m_latestVersion, appVersion());
         emit updateStateChanged();
         emit updateChecked(m_updateAvailable);
     });

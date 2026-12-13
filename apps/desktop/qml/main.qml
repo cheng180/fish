@@ -24,6 +24,7 @@ ApplicationWindow {
         splashTimer.stop()
         splash.visible = false
         win.visible = true
+        updateDelay.restart()
     }
 
     // 登录页（栈深度 1）用更深的海洋色调，与主界面区分
@@ -144,10 +145,10 @@ ApplicationWindow {
         onTriggered: win.enterMain()
     }
 
-    // 启动后检查更新；有新版本弹窗
+    // 启动后检查更新（进主窗时触发，见 enterMain）
     Timer {
-        interval: 3000
-        running: true
+        id: updateDelay
+        interval: 1200
         repeat: false
         onTriggered: Backend.checkUpdate()
     }
