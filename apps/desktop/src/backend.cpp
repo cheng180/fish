@@ -1,4 +1,4 @@
-﻿#include "backend.h"
+#include "backend.h"
 
 #include <QCoreApplication>
 #include <QDebug>
@@ -11,6 +11,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMimeDatabase>
+#include <QProcess>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QHostAddress>
@@ -356,6 +357,98 @@ void Backend::getCaptcha() {
                 m_captchaSvg = o.value(QStringLiteral("image")).toString();
                 emit captchaChanged();
             });
+}
+
+QString Backend::appVersion() const {
+    return QCoreApplication::applicationVersion();
+}
+
+static bool versionNewer(const QString &a, const QString &b) {
+    const QStringList pa = a.split(QLatin1Char('.')), pb = b.split(QLatin1Char('.'));
+    const int n = qMax(pa.size(), pb.size());
+    for (int i = 0; i < n; ++i) {
+        const int va = i < pa.size() ? pa.at(i).toInt() : 0;
+        const int vb = i < pb.size() ? pb.at(i).toInt() : 0;
+        if (va != vb) return va > vb;
+    }
+    return false;
+}
+
+void Backend::checkUpdate() {
+    QNetworkRequest req(QUrl(QStringLiteral("https://api.github.com/repos/cheng180/fish/releases/latest")));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("fish-desktop"));
+    req.setRawHeader("Accept", "application/vnd.github+json");
+    QNetworkReply *reply = m_nam.get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError) {
+            emit updateCheckFailed(reply->errorString());
+            return;
+        }
+        const QJsonObject o = QJsonDocument::fromJson(reply->readAll()).object();
+        const QString tag = o.value(QStringLiteral("tag_name")).toString();
+        m_latestVersion = tag.startsWith(QLatin1Char('v')) ? tag.mid(1) : tag;
+        m_latestNotes = o.value(QStringLiteral("body")).toString();
+        m_updateUrl.clear();
+        for (const QJsonValue &v : o.value(QStringLiteral("assets")).toArray()) {
+            const QJsonObject a = v.toObject();
+            const QString name = a.value(QStringLiteral("name")).toString();
+            if (name.startsWith(QStringLiteral("fish-desktop-win64-")) && name.endsWith(QStringLiteral(".zip"))) {
+                m_updateUrl = a.value(QStringLiteral("browser_download_url")).toString();
+                break;
+            }
+        }
+        m_updateAvailable = !m_updateUrl.isEmpty() && versionNewer(m_latestVersion, appVersion());
+        emit updateStateChanged();
+        emit updateChecked(m_updateAvailable);
+    });
+}
+
+void Backend::downloadUpdate() {
+    if (m_updating || m_updateUrl.isEmpty()) return;
+    m_updating = true;
+    m_updateProgress = 0;
+    emit updateProgressChanged();
+    QNetworkRequest req{QUrl(m_updateUrl)};
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("fish-desktop"));
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    m_updateReply = m_nam.get(req);
+    connect(m_updateReply, &QNetworkReply::downloadProgress, this, [this](qint64 r, qint64 t) {
+        if (t > 0) { m_updateProgress = double(r) / double(t); emit updateProgressChanged(); }
+    });
+    connect(m_updateReply, &QNetworkReply::finished, this, [this]() {
+        QNetworkReply *reply = m_updateReply;
+        m_updateReply = nullptr;
+        if (!reply) return;
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError) {
+            m_updating = false;
+            emit updateProgressChanged();
+            emit updateCheckFailed(reply->errorString());
+            return;
+        }
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+            + QStringLiteral("/pending");
+        QDir().mkpath(dir);
+        QFile f(dir + QStringLiteral("/update.zip"));
+        if (!f.open(QIODevice::WriteOnly)) {
+            m_updating = false;
+            emit updateProgressChanged();
+            emit updateCheckFailed(QStringLiteral("无法写入更新文件"));
+            return;
+        }
+        f.write(reply->readAll());
+        f.close();
+        m_updating = false;
+        m_updateProgress = 1.0;
+        emit updateProgressChanged();
+        emit updateReady();
+    });
+}
+
+void Backend::restartApp() {
+    QProcess::startDetached(QCoreApplication::applicationFilePath(), QStringList());
+    QCoreApplication::quit();
 }
 
 void Backend::logout() {

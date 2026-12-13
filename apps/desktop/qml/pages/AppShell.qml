@@ -8,6 +8,7 @@ Item {
     id: root
     property string initialModule: ""
     signal logoutRequested()
+    signal updateRequested()
 
     ColumnLayout {
         anchors.fill: parent
@@ -18,6 +19,7 @@ Item {
             Layout.fillWidth: true
             onNavigate: function(module) { topBar.active = module; show(module) }
             onLogout: root.logoutRequested()
+            onUpdateRequested: root.updateRequested()
         }
 
         StackView {

@@ -10,6 +10,7 @@ Rectangle {
 
     signal navigate(string module)
     signal logout()
+    signal updateRequested()
 
     property string active: "farms"
 
@@ -120,6 +121,30 @@ Rectangle {
                 text: Backend.user ? (Backend.user.username + " · " + Backend.user.role) : ""
                 color: Theme.textMuted
                 font.pixelSize: 12
+            }
+        }
+
+        // 检查更新
+        Rectangle {
+            Layout.alignment: Qt.AlignVCenter
+            width: updText.implicitWidth + 26
+            height: 32
+            radius: 8
+            color: updHover.hovered ? Theme.surface2 : Theme.surface
+            border.color: Theme.border
+            Text {
+                id: updText
+                anchors.centerIn: parent
+                text: "更新"
+                color: Theme.text
+                font.pixelSize: 13
+            }
+            MouseArea {
+                id: updHover
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.updateRequested()
             }
         }
 

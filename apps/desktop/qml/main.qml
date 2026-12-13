@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import FishDesktop 1.0
 import "pages"
 import "components"
@@ -80,6 +81,13 @@ ApplicationWindow {
                 Backend.logout()
                 rootStack.pop(null)   // 回到登录页
             }
+            onUpdateRequested: win.showUpdate()
+        }
+    }
+    Component {
+        id: updatePage
+        UpdatePage {
+            onBack: rootStack.pop()
         }
     }
 
@@ -88,6 +96,9 @@ ApplicationWindow {
     }
     function enterApp(module) {
         rootStack.push(app, { "initialModule": module })
+    }
+    function showUpdate() {
+        rootStack.push(updatePage)
     }
 
     Connections {
@@ -131,5 +142,82 @@ ApplicationWindow {
         interval: 15000
         running: true
         onTriggered: win.enterMain()
+    }
+
+    // 启动后检查更新；有新版本弹窗
+    Timer {
+        interval: 3000
+        running: true
+        repeat: false
+        onTriggered: Backend.checkUpdate()
+    }
+
+    Connections {
+        target: Backend
+        function onUpdateChecked(hasUpdate) {
+            if (hasUpdate && win.entered)
+                updateDialog.open()
+        }
+        function onUpdateCheckFailed(message) {
+            if (win.entered)
+                toast.show("检查更新失败：" + message)
+        }
+    }
+
+    Dialog {
+        id: updateDialog
+        title: "发现新版本"
+        modal: true
+        anchors.centerIn: parent
+        width: 420
+        header: Rectangle {
+            height: 46
+            color: Theme.surface2
+            radius: Theme.radius
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 18
+                anchors.verticalCenter: parent.verticalCenter
+                text: updateDialog.title
+                color: Theme.text
+                font.pixelSize: 15
+                font.bold: true
+            }
+        }
+        background: Rectangle {
+            color: Theme.surface
+            radius: Theme.radius
+            border.color: Theme.border
+        }
+        contentItem: ColumnLayout {
+            spacing: 14
+            Text {
+                Layout.fillWidth: true
+                text: "发现新版本 v" + Backend.latestVersion + "，当前 v" + Backend.appVersion
+                color: Theme.text
+                font.pixelSize: 14
+                wrapMode: Text.WordWrap
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: "稍后"
+                    onClicked: updateDialog.close()
+                    background: Rectangle { color: Theme.surface2; radius: 8 }
+                    contentItem: Text { text: parent.text; color: Theme.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                }
+                Button {
+                    text: "去更新"
+                    onClicked: {
+                        updateDialog.close()
+                        win.showUpdate()
+                    }
+                    background: Rectangle { color: Theme.accent; radius: 8 }
+                    contentItem: Text { text: parent.text; color: "white"; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                }
+            }
+        }
     }
 }

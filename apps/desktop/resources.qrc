@@ -1,4 +1,4 @@
-<RCC>
+﻿<RCC>
     <qresource prefix="/">
         <file>assets/app.png</file>
         <file>qml/main.qml</file>
@@ -20,6 +20,8 @@
         <file>qml/pages/UploadPage.qml</file>
         <file>qml/pages/PhotoUploadPage.qml</file>
         <file>qml/pages/AnalysisPage.qml</file>
+
+        <file>qml/pages/UpdatePage.qml</file>
         <file>qml/pages/TasksPage.qml</file>
         <file>qml/pages/TaskDetailPage.qml</file>
         <file>qml/pages/ReportsPage.qml</file>

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <QObject>
 #include <QNetworkAccessManager>
@@ -55,6 +55,15 @@ class Backend : public QObject {
     // ---- 閿欒 ----
     Q_PROPERTY(QVariantMap lastError READ lastError NOTIFY lastErrorChanged)
 
+    // ---- 更新 ----
+    Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
+    Q_PROPERTY(bool updateAvailable READ updateAvailable NOTIFY updateStateChanged)
+    Q_PROPERTY(QString latestVersion READ latestVersion NOTIFY updateStateChanged)
+    Q_PROPERTY(QString latestNotes READ latestNotes NOTIFY updateStateChanged)
+    Q_PROPERTY(QString updateUrl READ updateUrl NOTIFY updateStateChanged)
+    Q_PROPERTY(double updateProgress READ updateProgress NOTIFY updateProgressChanged)
+    Q_PROPERTY(bool updating READ updating NOTIFY updateProgressChanged)
+
 public:
     explicit Backend(QObject *parent = nullptr);
     static Backend *instance();
@@ -70,6 +79,13 @@ public:
     QString captchaSvg() const { return m_captchaSvg; }
     QString captchaId() const { return m_captchaId; }
     int emailCodeCooldown() const { return m_emailCodeCooldown; }
+    QString appVersion() const;
+    bool updateAvailable() const { return m_updateAvailable; }
+    QString latestVersion() const { return m_latestVersion; }
+    QString latestNotes() const { return m_latestNotes; }
+    QString updateUrl() const { return m_updateUrl; }
+    double updateProgress() const { return m_updateProgress; }
+    bool updating() const { return m_updating; }
     QVariantList farms() const { return m_farms; }
     QVariantMap currentFarm() const { return m_currentFarm; }
     QVariantMap farmSummary() const { return m_farmSummary; }
@@ -104,6 +120,9 @@ public:
     Q_INVOKABLE void requestEmailCode(const QString &email, bool isRegister);
     Q_INVOKABLE void loginWithEmailCode(const QString &email, const QString &code);
     Q_INVOKABLE void getCaptcha();
+    Q_INVOKABLE void checkUpdate();
+    Q_INVOKABLE void downloadUpdate();
+    Q_INVOKABLE void restartApp();
     Q_INVOKABLE void logout();
     Q_INVOKABLE void refreshMe();
 
@@ -154,6 +173,11 @@ signals:
     void busyChanged();
     void authChanged();
     void captchaChanged();
+    void updateChecked(bool hasUpdate);
+    void updateCheckFailed(const QString &message);
+    void updateStateChanged();
+    void updateProgressChanged();
+    void updateReady();
     void emailCodeCooldownChanged();
     void farmsChanged();
     void currentFarmChanged();
@@ -241,6 +265,13 @@ private:
     QVariantMap m_lastError;
 
     QNetworkAccessManager m_nam;
+    QString m_latestVersion;
+    QString m_latestNotes;
+    QString m_updateUrl;
+    bool m_updateAvailable = false;
+    bool m_updating = false;
+    double m_updateProgress = 0;
+    QNetworkReply *m_updateReply = nullptr;
     friend class FishImageProvider;
 };
 
