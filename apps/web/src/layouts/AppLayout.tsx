@@ -26,7 +26,7 @@ export function AppLayout() {
           {user?.role === "ADMIN" && <NavLink to="/admin">管理后台</NavLink>}
         </nav>
         <div className="topbar-user">
-          <a className="ghost-button compact" href="/" data-router-disabled>
+          <a className="ghost-button compact" href="/the-sea-we-breathe/" data-router-disabled>
             返回首页
           </a>
           <span className="badge muted">{user ? `${user.username} · ${user.role}` : ""}</span>

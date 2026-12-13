@@ -197,7 +197,7 @@ export function RecordsPage() {
                 <a href="/tasks" style={actionStyle}>
                   返回工作台
                 </a>
-                <a href="/" style={actionStyle}>
+                <a href="/the-sea-we-breathe/" style={actionStyle}>
                   返回首页
                 </a>
               </div>

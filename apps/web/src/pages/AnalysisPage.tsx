@@ -171,9 +171,9 @@ export function AnalysisPage() {
           <Link className="analysis-ghost-button" to="/tasks">
             返回任务列表
           </Link>
-          <Link className="analysis-ghost-button" to="/">
+          <a className="analysis-ghost-button" href="/the-sea-we-breathe/">
             返回首页
-          </Link>
+          </a>
         </div>
       </header>
 
