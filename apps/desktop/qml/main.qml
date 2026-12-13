@@ -120,7 +120,6 @@ ApplicationWindow {
                 rootStack.push(home)
         }
         function onRegisterSucceeded() { rootStack.push(home) }
-        function onSessionRestored() { rootStack.push(home) }
     }
 
     // —— 全局错误提示 ——
