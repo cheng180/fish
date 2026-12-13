@@ -67,7 +67,7 @@ docker pull ghcr.io/cheng180/fish-api:v0.2.0
 docker pull ghcr.io/cheng180/fish-worker:v0.2.0
 ```
 
-镜像由 [`.github/workflows/publish-ghcr.yml`](.github/workflows/publish-ghcr.yml) 在手动触发或推送 `v*` tag 时构建并发布。
+镜像由 [`.github/workflows/publish-ghcr.yml`](.github/workflows/publish-ghcr.yml) 在手动触发或推送 `ghcr-v*` tag 时构建并发布；客户端 `v*` release tag 不会触发镜像构建。
 
 ## 文档入口
 
