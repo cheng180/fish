@@ -24,6 +24,9 @@ ApplicationWindow {
         splashTimer.stop()
         SplashWindow.visible = false
         win.visible = true
+        // 自动登录：登录态已恢复就直接进启动器，不再停在登录页
+        if (Backend.autoLogin && Backend.loggedIn && rootStack.depth === 1)
+            rootStack.push(home)
         updateDelay.restart()
     }
 
@@ -107,7 +110,11 @@ ApplicationWindow {
         // 登录/注册成功、或 token 有效自动登录 → 进三卡片启动器
         // 自动登录时 onAuthChanged 已经推进过一次，这里要防重复入栈
         function onLoginSucceeded() { if (rootStack.depth === 1) rootStack.push(home) }
-        // 勾了「自动登录」：启动时若登录态仍有效，直接进主界面，不再停在登录页
+        // 启动时用本地 token 恢复登录态（/auth/me 成功）→ 直接进主界面
+        function onSessionRestored() {
+            if (Backend.autoLogin && rootStack.depth === 1)
+                rootStack.push(home)
+        }
         function onAuthChanged() {
             if (Backend.autoLogin && Backend.loggedIn && rootStack.depth === 1)
                 rootStack.push(home)

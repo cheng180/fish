@@ -199,13 +199,7 @@ Item {
                     color: Theme.success
                     font.pixelSize: Theme.fontCaption
                 }
-                Text {
-                    text: "后端 · " + Backend.baseUrl
-                    color: Theme.textMuted
-                    font.pixelSize: Theme.fontCaption
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                }
+                Item { Layout.fillWidth: true }
                 Text {
                     text: "v" + Backend.appVersion
                     color: Theme.textMuted

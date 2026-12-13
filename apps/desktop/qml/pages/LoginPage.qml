@@ -158,6 +158,7 @@ Item {
                     id: usernameField
                     Layout.fillWidth: true
                     placeholderText: "用户名或邮箱"
+                    onAccepted: passwordField.forceActiveFocus()
                     color: Theme.text
                     placeholderTextColor: Theme.textMuted
                     background: Rectangle {
@@ -171,6 +172,7 @@ Item {
                     Layout.fillWidth: true
                     placeholderText: "密码"
                     echoMode: TextInput.Password
+                    onAccepted: captchaField.forceActiveFocus()
                     color: Theme.text
                     placeholderTextColor: Theme.textMuted
                     background: Rectangle {
@@ -185,6 +187,7 @@ Item {
                         id: captchaField
                         Layout.fillWidth: true
                         placeholderText: "图形验证码"
+                        onAccepted: root.doLogin()
                         color: Theme.text
                         placeholderTextColor: Theme.textMuted
                         background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border }
@@ -231,6 +234,7 @@ Item {
                         id: loginCodeField
                         Layout.fillWidth: true
                         placeholderText: "6 位验证码"
+                        onAccepted: root.doLogin()
                         color: Theme.text
                         placeholderTextColor: Theme.textMuted
                         background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border }
@@ -370,13 +374,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (loginMode === "password")
-                            Backend.login(usernameField.text, passwordField.text,
-                                          Backend.captchaId, captchaField.text)
-                        else
-                            Backend.loginWithEmailCode(loginEmailField.text, loginCodeField.text)
-                    }
+                    onClicked: root.doLogin()
                 }
             }
 
@@ -406,4 +404,16 @@ Item {
     property string loginMode: "password"
     property bool rememberChecked: Backend.rememberMe
     property bool autoLoginChecked: Backend.autoLogin
+
+    function doLogin() {
+        if (loginMode === "password")
+            Backend.login(usernameField.text, passwordField.text,
+                          Backend.captchaId, captchaField.text)
+        else
+            Backend.loginWithEmailCode(loginEmailField.text, loginCodeField.text)
+    }
+
+    // 没聚焦到输入框时按回车也能登录
+    Keys.onReturnPressed: doLogin()
+    Keys.onEnterPressed: doLogin()
 }
