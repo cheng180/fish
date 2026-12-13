@@ -299,6 +299,61 @@ Item {
                 Item { Layout.fillWidth: true }
             }
 
+            // 自动登录
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Item {
+                    width: 18
+                    height: 18
+                    Layout.alignment: Qt.AlignVCenter
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 4
+                        color: root.autoLoginChecked ? Theme.accent : "transparent"
+                        border.color: root.autoLoginChecked ? Theme.accent : Theme.border
+                        border.width: 1.5
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "✓"
+                            color: "white"
+                            font.pixelSize: 12
+                            font.bold: true
+                            visible: root.autoLoginChecked
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.autoLoginChecked = !root.autoLoginChecked
+                            Backend.autoLogin = root.autoLoginChecked
+                        }
+                    }
+                }
+
+                Text {
+                    text: "自动登录（下次启动直接进入）"
+                    color: Theme.textMuted
+                    font.pixelSize: 12
+                    Layout.alignment: Qt.AlignVCenter
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.autoLoginChecked = !root.autoLoginChecked
+                            Backend.autoLogin = root.autoLoginChecked
+                        }
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+            }
+
             // 登录按钮
             Rectangle {
                 Layout.fillWidth: true
@@ -350,4 +405,5 @@ Item {
 
     property string loginMode: "password"
     property bool rememberChecked: Backend.rememberMe
+    property bool autoLoginChecked: Backend.autoLogin
 }

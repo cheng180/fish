@@ -94,6 +94,24 @@ QString Backend::configPath() const {
     return cached;
 }
 
+void Backend::setAutoLogin(bool v) {
+    if (m_autoLogin == v)
+        return;
+    m_autoLogin = v;
+    QSettings s(configPath(), QSettings::IniFormat);
+    s.setValue(QStringLiteral("auth/autoLogin"), v);
+    s.sync();
+    emit autoLoginChanged();
+}
+
+double Backend::localFileSize(const QString &pathOrUrl) {
+    QString p = pathOrUrl;
+    const QUrl u(pathOrUrl);
+    if (u.isLocalFile())
+        p = u.toLocalFile();
+    return double(QFileInfo(p).size());
+}
+
 void Backend::setRememberMe(bool v) {
     if (m_rememberMe == v)
         return;
@@ -192,11 +210,13 @@ void Backend::loadSettings() {
                        QStringLiteral("https://fish.pengweicheng.cn")).toString());
     m_token = s.value(QStringLiteral("auth/token")).toString();
     m_rememberMe = s.value(QStringLiteral("auth/rememberMe"), false).toBool();
+    m_autoLogin = s.value(QStringLiteral("auth/autoLogin"), false).toBool();
     if (m_rememberMe) {
         m_savedUser = s.value(QStringLiteral("auth/savedUser")).toString();
         m_savedPass = unprotectSecret(s.value(QStringLiteral("auth/savedPass")).toString());
     }
     emit rememberMeChanged();
+    emit autoLoginChanged();
     emit savedCredentialsChanged();
     if (!m_token.isEmpty()) {
         emit authChanged();

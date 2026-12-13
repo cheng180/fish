@@ -10,21 +10,29 @@ Item {
     signal jobStarted(string jobId)
     signal openJob(string jobId)
 
-    Component.onCompleted: {
-        Backend.listFarms(1, 60, "")
-        Backend.listJobs(1, 20, "", "")
-    }
+    Component.onCompleted: Backend.listFarms(1, 60, "")
 
     property var selectedFiles: []
+    property string pendingJobId: ""
+    property string farmName: ""
 
-    // 只看照片任务，最多 15 条
-    function recentJobs() {
-        var out = []
-        if (!Backend.jobs) return out
-        for (var i = 0; i < Backend.jobs.length && out.length < 15; ++i) {
-            if (Backend.jobs[i].mediaType === "PHOTO") out.push(Backend.jobs[i])
-        }
-        return out
+    function zipCount() {
+        var n = 0
+        for (var i = 0; i < selectedFiles.length; ++i)
+            if (selectedFiles[i].toString().toLowerCase().endsWith(".zip")) n++
+        return n
+    }
+    function totalBytes() {
+        var sum = 0
+        for (var i = 0; i < selectedFiles.length; ++i)
+            sum += Backend.localFileSize(selectedFiles[i].toString())
+        return sum
+    }
+    function formatBytes(b) {
+        if (!b) return "—"
+        if (b < 1024) return Math.round(b) + " B"
+        if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB"
+        return (b / 1024 / 1024).toFixed(1) + " MB"
     }
 
     ColumnLayout {
@@ -36,7 +44,7 @@ Item {
             Layout.fillWidth: true
             title: "照片工作台"
             subtitle: "上传单图 / 多图 / ZIP，逐张识别鱼种与数量"
-            badge: "一次 ≤ 50 个文件"
+            badge: "JPG · PNG · WEBP · ZIP"
         }
 
         RowLayout {
@@ -44,6 +52,7 @@ Item {
             Layout.fillHeight: true
             spacing: Theme.gap
 
+            // —— 01 / 输入 ——
             GlassCard {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 600
@@ -52,11 +61,27 @@ Item {
                 ColumnLayout {
                     id: phForm
                     anchors.fill: parent
-                    anchors.margins: 26
-                    spacing: 14
+                    anchors.margins: 24
+                    spacing: 12
+
+                    Column {
+                        spacing: 2
+                        Text {
+                            text: "01 / INPUT"
+                            color: Theme.accent2
+                            font.pixelSize: 10
+                            font.letterSpacing: 1.6
+                        }
+                        Text {
+                            text: "选择照片或 ZIP"
+                            color: Theme.text
+                            font.pixelSize: Theme.fontSubtitle
+                            font.bold: true
+                        }
+                    }
 
                     Text {
-                        text: "挂靠养殖场（可选）"
+                        text: "归属养殖场"
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontCaption
                     }
@@ -66,6 +91,9 @@ Item {
                         model: Backend.farms
                         textRole: "name"
                         currentIndex: -1
+                        onCurrentIndexChanged: {
+                            root.farmName = currentIndex >= 0 ? Backend.farms[currentIndex].name : ""
+                        }
                         background: Rectangle {
                             color: Theme.bg1
                             radius: Theme.radiusSmall
@@ -74,17 +102,26 @@ Item {
                         contentItem: Text {
                             text: farmBox.currentIndex >= 0
                                   ? Backend.farms[farmBox.currentIndex].name
-                                  : "不挂靠养殖场"
+                                  : "不指定养殖场"
                             color: Theme.text
                             verticalAlignment: Text.AlignVCenter
                             leftPadding: 10
                         }
                     }
 
+                    Text {
+                        Layout.fillWidth: true
+                        visible: Backend.farms && Backend.farms.length === 0
+                        text: "还没有养殖场，先到「养殖场」新建一个，照片才能按农场归档。"
+                        color: Theme.warning
+                        font.pixelSize: Theme.fontCaption
+                        wrapMode: Text.WordWrap
+                    }
+
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.minimumHeight: 180
+                        Layout.minimumHeight: 170
                         radius: Theme.radius
                         color: Qt.rgba(0.06, 0.13, 0.22, 0.75)
                         border.color: dropHover.hovered ? Theme.accent : Theme.border
@@ -92,25 +129,25 @@ Item {
 
                         Column {
                             anchors.centerIn: parent
-                            spacing: 10
+                            spacing: 8
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "🖼"
+                                text: "↥"
+                                color: Theme.accent2
                                 font.pixelSize: 34
-                                opacity: 0.85
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: root.selectedFiles.length > 0
                                       ? ("已选 " + root.selectedFiles.length + " 个文件")
-                                      : "点击选择图片或 ZIP"
+                                      : "选择照片或 ZIP"
                                 color: root.selectedFiles.length > 0 ? Theme.accent2 : Theme.text
                                 font.pixelSize: 15
                                 font.bold: true
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "jpg / png / webp / zip，一次 ≤ 50 个文件"
+                                text: "可多选；单文件 ≤ 25 MB，一次最多 50 个"
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.fontCaption
                             }
@@ -132,7 +169,7 @@ Item {
                         opacity: root.selectedFiles.length > 0 ? 1 : 0.5
                         Text {
                             anchors.centerIn: parent
-                            text: "上传并分析"
+                            text: "提交分析"
                             color: "white"
                             font.pixelSize: 15
                             font.bold: true
@@ -144,6 +181,8 @@ Item {
                             onClicked: {
                                 var fid = farmBox.currentIndex >= 0
                                         ? Backend.farms[farmBox.currentIndex].id : ""
+                                root.farmName = farmBox.currentIndex >= 0
+                                        ? Backend.farms[farmBox.currentIndex].name : ""
                                 var urls = []
                                 for (var i = 0; i < root.selectedFiles.length; i++)
                                     urls.push(root.selectedFiles[i].toString())
@@ -154,136 +193,148 @@ Item {
                 }
             }
 
-            // —— 右：最近任务与进度 ——
-            GlassCard {
+            // —— 右：本批次文件 + 说明 ——
+            ColumnLayout {
                 Layout.preferredWidth: 360
                 Layout.fillHeight: true
+                spacing: Theme.gap
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 18
-                    spacing: 10
+                GlassCard {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Text {
-                            text: "最近的图片任务"
-                            color: Theme.text
-                            font.pixelSize: Theme.fontBody
-                            font.bold: true
-                        }
-                        Item { Layout.fillWidth: true }
-                        Text {
-                            text: recentList.count
-                            color: Theme.textMuted
-                            font.pixelSize: Theme.fontCaption
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 1
-                        color: Theme.border
-                        opacity: 0.5
-                    }
-
-                    ListView {
-                        id: recentList
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 20
                         spacing: 8
-                        model: root.recentJobs()
 
-                        delegate: Rectangle {
-                            width: recentList.width
-                            height: 64
-                            radius: Theme.radiusSmall
-                            color: Qt.rgba(0.07, 0.15, 0.25, 0.85)
-                            border.width: 1
-                            border.color: rowHover.hovered ? Theme.outline : "transparent"
-
-                            ColumnLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 12
-                                anchors.rightMargin: 12
-                                anchors.topMargin: 9
-                                anchors.bottomMargin: 9
-                                spacing: 5
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    Text {
-                                        text: "ID " + (modelData.id || "").substring(0, 8)
-                                        color: Theme.textMuted
-                                        font.pixelSize: 10
-                                    }
-                                    Item { Layout.fillWidth: true }
-                                    Text {
-                                        text: modelData.status || ""
-                                        color: Theme.statusColor(modelData.status)
-                                        font.pixelSize: 10
-                                        font.bold: true
-                                    }
-                                }
-
-                                Rectangle {
-                                    Layout.fillWidth: true
-                                    height: 6
-                                    radius: 3
-                                    color: Theme.bg0
-                                    border.color: Theme.border
-                                    border.width: 1
-
-                                    Rectangle {
-                                        width: parent.width * Math.min(1, Math.max(0.02,
-                                               (modelData.progress || 0) / 100))
-                                        height: parent.height
-                                        radius: 3
-                                        color: Theme.statusColor(modelData.status)
-                                    }
-                                }
-
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Column {
+                                spacing: 2
                                 Text {
-                                    text: (modelData.createdAt || "").substring(0, 16).replace("T", " ")
-                                    color: Theme.textMuted
-                                    font.pixelSize: 9
+                                    text: "02 / SELECTION"
+                                    color: Theme.accent2
+                                    font.pixelSize: 10
+                                    font.letterSpacing: 1.6
+                                }
+                                Text {
+                                    text: "本批次文件"
+                                    color: Theme.text
+                                    font.pixelSize: Theme.fontSubtitle
+                                    font.bold: true
                                 }
                             }
-
-                            MouseArea {
-                                id: rowHover
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.openJob(modelData.id)
+                            Item { Layout.fillWidth: true }
+                            Rectangle {
+                                width: cntText.implicitWidth + 18
+                                height: 22
+                                radius: 11
+                                color: Theme.accentSoft
+                                border.color: Theme.outline
+                                Text {
+                                    id: cntText
+                                    anchors.centerIn: parent
+                                    text: root.selectedFiles.length + " 个文件"
+                                    color: Theme.accent2
+                                    font.pixelSize: 10
+                                    font.bold: true
+                                }
                             }
                         }
-                    }
 
-                    Column {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignHCenter
-                        visible: recentList.count === 0
-                        spacing: 8
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "🖼"
-                            font.pixelSize: 30
-                            opacity: 0.7
+                        Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border; opacity: 0.5 }
+
+                        MetricRow { label: "文件数"; value: "" + root.selectedFiles.length }
+                        MetricRow {
+                            label: "总大小"
+                            value: root.selectedFiles.length > 0 ? root.formatBytes(root.totalBytes()) : "—"
                         }
+                        MetricRow {
+                            label: "压缩包"
+                            value: root.zipCount() > 0 ? (root.zipCount() + " 个 ZIP") : "无"
+                        }
+                        MetricRow {
+                            label: "养殖场"
+                            value: root.farmName !== "" ? root.farmName : "未指定"
+                        }
+                        MetricRow {
+                            label: "状态"
+                            value: root.pendingJobId !== "" ? "已排队，即将跳转" : "待提交"
+                            valueColor: root.pendingJobId !== "" ? Theme.success : Theme.text
+                        }
+
+                        Item { Layout.fillHeight: true }
+
                         Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "还没有图片任务"
+                            Layout.fillWidth: true
+                            text: "提交后跳转到分析进度页；逐张分割与掩码标注图由模型服务完成。"
                             color: Theme.textMuted
                             font.pixelSize: Theme.fontCaption
+                            wrapMode: Text.WordWrap
                         }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "上传后进度会显示在这里"
-                            color: Theme.textMuted
-                            font.pixelSize: 10
-                            opacity: 0.8
+                    }
+                }
+
+                GlassCard {
+                    Layout.fillWidth: true
+                    implicitHeight: notes.implicitHeight + 36
+
+                    ColumnLayout {
+                        id: notes
+                        anchors.fill: parent
+                        anchors.margins: 18
+                        spacing: 8
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Column {
+                                spacing: 2
+                                Text {
+                                    text: "03 / NOTES"
+                                    color: Theme.accent2
+                                    font.pixelSize: 10
+                                    font.letterSpacing: 1.6
+                                }
+                                Text {
+                                    text: "照片批次怎么分析"
+                                    color: Theme.text
+                                    font.pixelSize: Theme.fontBody
+                                    font.bold: true
+                                }
+                            }
+                            Item { Layout.fillWidth: true }
+                        }
+
+                        Repeater {
+                            model: [
+                                ["输入", "单张 / 多张 / ZIP 批量"],
+                                ["检测", "逐张识别鱼种与数量"],
+                                ["报告", "汇总指标与明细"]
+                            ]
+                            delegate: RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                Rectangle {
+                                    width: 4; height: 4; radius: 2
+                                    color: Theme.teal
+                                    Layout.alignment: Qt.AlignVCenter
+                                }
+                                Text {
+                                    text: modelData[0]
+                                    color: Theme.text
+                                    font.pixelSize: Theme.fontCaption
+                                    font.bold: true
+                                    Layout.preferredWidth: 40
+                                }
+                                Text {
+                                    text: modelData[1]
+                                    color: Theme.textMuted
+                                    font.pixelSize: 10
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                }
+                            }
                         }
                     }
                 }
@@ -302,11 +353,17 @@ Item {
             for (var i = 0; i < photoDialog.selectedFiles.length; i++)
                 arr.push(photoDialog.selectedFiles[i].toString())
             root.selectedFiles = arr
+            root.pendingJobId = ""
         }
     }
 
     Connections {
         target: Backend
-        function onUploadedPhotos(resp) { if (resp.job) root.jobStarted(resp.job.id) }
+        function onUploadedPhotos(resp) {
+            if (resp.job) {
+                root.pendingJobId = resp.job.id
+                root.jobStarted(resp.job.id)
+            }
+        }
     }
 }

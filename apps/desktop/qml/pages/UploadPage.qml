@@ -17,15 +17,13 @@ Item {
 
     property string selectedVideo: ""
     property string selectedVideoName: ""
+    property string jobId: ""
+    property string videoId: ""
+    property string farmName: ""
+    readonly property var cur: Backend.currentJob
 
-    // 只看视频任务，最多 15 条
-    function recentJobs() {
-        var out = []
-        if (!Backend.jobs) return out
-        for (var i = 0; i < Backend.jobs.length && out.length < 15; ++i) {
-            if (Backend.jobs[i].mediaType !== "PHOTO") out.push(Backend.jobs[i])
-        }
-        return out
+    function isTerminal(s) {
+        return s === "SUCCEEDED" || s === "FAILED" || s === "CANCELLED"
     }
 
     ColumnLayout {
@@ -36,8 +34,8 @@ Item {
         PageHeader {
             Layout.fillWidth: true
             title: "视频工作台"
-            subtitle: "上传养殖场视频，发起智能识别分析"
-            badge: "单文件 ≤ 25MB"
+            subtitle: "选择养殖场并上传池塘视频，系统排队交给模型服务分析"
+            badge: "MP4 · MOV · AVI · MKV"
         }
 
         RowLayout {
@@ -45,7 +43,7 @@ Item {
             Layout.fillHeight: true
             spacing: Theme.gap
 
-            // —— 左：上传表单 ——
+            // —— 01 / 输入 ——
             GlassCard {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 600
@@ -54,11 +52,27 @@ Item {
                 ColumnLayout {
                     id: upForm
                     anchors.fill: parent
-                    anchors.margins: 26
-                    spacing: 14
+                    anchors.margins: 24
+                    spacing: 12
+
+                    Column {
+                        spacing: 2
+                        Text {
+                            text: "01 / INPUT"
+                            color: Theme.accent2
+                            font.pixelSize: 10
+                            font.letterSpacing: 1.6
+                        }
+                        Text {
+                            text: "上传池塘视频"
+                            color: Theme.text
+                            font.pixelSize: Theme.fontSubtitle
+                            font.bold: true
+                        }
+                    }
 
                     Text {
-                        text: "挂靠养殖场（可选）"
+                        text: "归属养殖场"
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontCaption
                     }
@@ -68,6 +82,9 @@ Item {
                         model: Backend.farms
                         textRole: "name"
                         currentIndex: -1
+                        onCurrentIndexChanged: {
+                            root.farmName = currentIndex >= 0 ? Backend.farms[currentIndex].name : ""
+                        }
                         background: Rectangle {
                             color: Theme.bg1
                             radius: Theme.radiusSmall
@@ -76,17 +93,26 @@ Item {
                         contentItem: Text {
                             text: farmBox.currentIndex >= 0
                                   ? Backend.farms[farmBox.currentIndex].name
-                                  : "不挂靠养殖场"
+                                  : "不指定养殖场"
                             color: Theme.text
                             verticalAlignment: Text.AlignVCenter
                             leftPadding: 10
                         }
                     }
 
+                    Text {
+                        Layout.fillWidth: true
+                        visible: Backend.farms && Backend.farms.length === 0
+                        text: "还没有养殖场，先到「养殖场」新建一个，视频才能按农场归档。"
+                        color: Theme.warning
+                        font.pixelSize: Theme.fontCaption
+                        wrapMode: Text.WordWrap
+                    }
+
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.minimumHeight: 180
+                        Layout.minimumHeight: 170
                         radius: Theme.radius
                         color: Qt.rgba(0.06, 0.13, 0.22, 0.75)
                         border.color: dropHover.hovered ? Theme.accent : Theme.border
@@ -94,16 +120,16 @@ Item {
 
                         Column {
                             anchors.centerIn: parent
-                            spacing: 10
+                            spacing: 8
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "🎬"
+                                text: "↥"
+                                color: Theme.accent2
                                 font.pixelSize: 34
-                                opacity: 0.85
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: root.selectedVideo ? root.selectedVideoName : "点击选择视频文件"
+                                text: root.selectedVideo ? root.selectedVideoName : "选择视频文件"
                                 color: root.selectedVideo ? Theme.accent2 : Theme.text
                                 font.pixelSize: 15
                                 font.bold: true
@@ -113,7 +139,7 @@ Item {
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "mp4 / mov / avi / mkv / webm，单文件 ≤ 25MB"
+                                text: "MP4 / MOV / AVI / MKV，单文件 ≤ 25MB"
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.fontCaption
                             }
@@ -135,7 +161,7 @@ Item {
                         opacity: root.selectedVideo ? 1 : 0.5
                         Text {
                             anchors.centerIn: parent
-                            text: "上传并分析"
+                            text: "提交分析"
                             color: "white"
                             font.pixelSize: 15
                             font.bold: true
@@ -147,148 +173,177 @@ Item {
                             onClicked: {
                                 var fid = farmBox.currentIndex >= 0
                                         ? Backend.farms[farmBox.currentIndex].id : ""
+                                root.farmName = farmBox.currentIndex >= 0
+                                        ? Backend.farms[farmBox.currentIndex].name : ""
                                 Backend.uploadVideo(root.selectedVideo, fid)
                             }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Text {
+                            text: "照片工作台 →"
+                            color: Theme.accent2
+                            font.pixelSize: Theme.fontCaption
+                        }
+                        Text {
+                            text: "单张 / 多张照片或 ZIP 可在照片工作台逐张检测"
+                            color: Theme.textMuted
+                            font.pixelSize: 10
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
                         }
                     }
                 }
             }
 
-            // —— 右：最近任务与进度 ——
+            // —— 02 / 当前任务 ——
             GlassCard {
                 Layout.preferredWidth: 360
                 Layout.fillHeight: true
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 18
-                    spacing: 10
+                    anchors.margins: 20
+                    spacing: 8
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Text {
-                            text: "最近的视频任务"
-                            color: Theme.text
-                            font.pixelSize: Theme.fontBody
-                            font.bold: true
+
+                        Column {
+                            spacing: 2
+                            Text {
+                                text: "02 / PROCESSING"
+                                color: Theme.accent2
+                                font.pixelSize: 10
+                                font.letterSpacing: 1.6
+                            }
+                            Text {
+                                text: "当前任务"
+                                color: Theme.text
+                                font.pixelSize: Theme.fontSubtitle
+                                font.bold: true
+                            }
                         }
+
                         Item { Layout.fillWidth: true }
-                        Text {
-                            text: recentList.count
-                            color: Theme.textMuted
-                            font.pixelSize: Theme.fontCaption
+
+                        Rectangle {
+                            visible: root.jobId !== ""
+                            width: stText.implicitWidth + 18
+                            height: 22
+                            radius: 11
+                            color: Qt.rgba(Theme.statusColor(root.cur.status).r,
+                                           Theme.statusColor(root.cur.status).g,
+                                           Theme.statusColor(root.cur.status).b, 0.16)
+                            border.color: Qt.rgba(Theme.statusColor(root.cur.status).r,
+                                                  Theme.statusColor(root.cur.status).g,
+                                                  Theme.statusColor(root.cur.status).b, 0.5)
+                            Text {
+                                id: stText
+                                anchors.centerIn: parent
+                                text: root.cur.status || ""
+                                color: Theme.statusColor(root.cur.status)
+                                font.pixelSize: 10
+                                font.bold: true
+                            }
                         }
+                    }
+
+                    Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border; opacity: 0.5 }
+
+                    MetricRow { label: "养殖场"; value: root.farmName !== "" ? root.farmName : "—" }
+                    MetricRow { label: "视频"; value: root.videoId !== "" ? root.videoId.substring(0, 8) : "—" }
+                    MetricRow { label: "任务"; value: root.jobId !== "" ? root.jobId.substring(0, 8) : "—" }
+                    MetricRow { label: "进度"; value: root.jobId !== "" ? (root.cur.progress || 0) + "%" : "—" }
+                    MetricRow {
+                        label: "阶段"
+                        value: (root.cur.progressDetail && root.cur.progressDetail.stage)
+                               ? root.cur.progressDetail.stage : "—"
+                    }
+                    MetricRow {
+                        label: "attempt"
+                        value: root.cur.attemptCount !== undefined ? ("" + root.cur.attemptCount) : "—"
                     }
 
                     Rectangle {
                         Layout.fillWidth: true
-                        height: 1
-                        color: Theme.border
-                        opacity: 0.5
-                    }
-
-                    ListView {
-                        id: recentList
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
-                        spacing: 8
-                        model: root.recentJobs()
-
-                        delegate: Rectangle {
-                            width: recentList.width
-                            height: 64
-                            radius: Theme.radiusSmall
-                            color: Qt.rgba(0.07, 0.15, 0.25, 0.85)
-                            border.width: 1
-                            border.color: rowHover.hovered ? Theme.outline : "transparent"
-
-                            ColumnLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 12
-                                anchors.rightMargin: 12
-                                anchors.topMargin: 9
-                                anchors.bottomMargin: 9
-                                spacing: 5
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    Text {
-                                        text: "ID " + (modelData.id || "").substring(0, 8)
-                                        color: Theme.textMuted
-                                        font.pixelSize: 10
-                                    }
-                                    Item { Layout.fillWidth: true }
-                                    Text {
-                                        text: modelData.status || ""
-                                        color: Theme.statusColor(modelData.status)
-                                        font.pixelSize: 10
-                                        font.bold: true
-                                    }
-                                }
-
-                                Rectangle {
-                                    Layout.fillWidth: true
-                                    height: 6
-                                    radius: 3
-                                    color: Theme.bg0
-                                    border.color: Theme.border
-                                    border.width: 1
-
-                                    Rectangle {
-                                        width: parent.width * Math.min(1, Math.max(0.02,
-                                               (modelData.progress || 0) / 100))
-                                        height: parent.height
-                                        radius: 3
-                                        color: Theme.statusColor(modelData.status)
-                                    }
-                                }
-
-                                Text {
-                                    text: (modelData.createdAt || "").substring(0, 16).replace("T", " ")
-                                    color: Theme.textMuted
-                                    font.pixelSize: 9
-                                }
-                            }
-
-                            MouseArea {
-                                id: rowHover
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.openJob(modelData.id)
-                            }
+                        Layout.topMargin: 4
+                        height: 8
+                        radius: 4
+                        visible: root.jobId !== ""
+                        color: Theme.bg0
+                        border.color: Theme.border
+                        border.width: 1
+                        Rectangle {
+                            width: parent.width * Math.min(1, Math.max(0.02,
+                                   (root.cur.progress || 0) / 100))
+                            height: parent.height
+                            radius: 4
+                            color: Theme.statusColor(root.cur.status)
                         }
                     }
 
-                    Column {
+                    Text {
                         Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignHCenter
-                        visible: recentList.count === 0
-                        spacing: 8
+                        visible: root.cur.failureMessage !== undefined && root.cur.failureMessage !== ""
+                        text: (root.cur.failureCode || "") + " " + (root.cur.failureMessage || "")
+                        color: Theme.danger
+                        font.pixelSize: Theme.fontCaption
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Item { Layout.fillHeight: true }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: root.jobId === ""
+                        text: "提交后，这里会显示任务状态、进度与阶段，每 2 秒刷新一次。"
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontCaption
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 40
+                        radius: Theme.radiusSmall
+                        visible: root.jobId !== ""
+                        color: Theme.accent
                         Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "🎬"
-                            font.pixelSize: 30
-                            opacity: 0.7
+                            anchors.centerIn: parent
+                            text: "查看任务详情与报告"
+                            color: "white"
+                            font.pixelSize: 13
+                            font.bold: true
                         }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "还没有视频任务"
-                            color: Theme.textMuted
-                            font.pixelSize: Theme.fontCaption
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.openJob(root.jobId)
                         }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "上传后进度会显示在这里"
-                            color: Theme.textMuted
-                            font.pixelSize: 10
-                            opacity: 0.8
-                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "没有 worker 领取时，任务会停在排队中。"
+                        color: Theme.textMuted
+                        font.pixelSize: 10
+                        wrapMode: Text.WordWrap
+                        opacity: 0.85
                     }
                 }
             }
         }
+    }
+
+    Timer {
+        interval: 2000
+        repeat: true
+        running: root.jobId !== "" && !root.isTerminal(root.cur.status)
+        onTriggered: Backend.loadJob(root.jobId)
     }
 
     FileDialog {
@@ -304,7 +359,14 @@ Item {
 
     Connections {
         target: Backend
-        function onUploadedVideo(asset) { Backend.createAnalysisJob(asset.id, "") }
-        function onJobCreated(job) { root.jobStarted(job.id) }
+        function onUploadedVideo(asset) {
+            root.videoId = asset.id
+            Backend.createAnalysisJob(asset.id, "")
+        }
+        function onJobCreated(job) {
+            root.jobId = job.id
+            Backend.loadJob(job.id)
+            root.jobStarted(job.id)
+        }
     }
 }

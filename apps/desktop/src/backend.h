@@ -68,6 +68,7 @@ class Backend : public QObject {
     Q_PROPERTY(bool rememberMe READ rememberMe WRITE setRememberMe NOTIFY rememberMeChanged)
     Q_PROPERTY(QString savedUsername READ savedUsername NOTIFY savedCredentialsChanged)
     Q_PROPERTY(QString savedPassword READ savedPassword NOTIFY savedCredentialsChanged)
+    Q_PROPERTY(bool autoLogin READ autoLogin WRITE setAutoLogin NOTIFY autoLoginChanged)
 
 public:
     explicit Backend(QObject *parent = nullptr);
@@ -96,6 +97,10 @@ public:
     void setRememberMe(bool v);
     QString savedUsername() const { return m_savedUser; }
     QString savedPassword() const { return m_savedPass; }
+    bool autoLogin() const { return m_autoLogin; }
+    void setAutoLogin(bool v);
+    /// 供 QML 统计待上传文件大小（接受本地路径或 file:// URL）
+    Q_INVOKABLE double localFileSize(const QString &pathOrUrl);
     QVariantList farms() const { return m_farms; }
     QVariantMap currentFarm() const { return m_currentFarm; }
     QVariantMap farmSummary() const { return m_farmSummary; }
@@ -190,6 +195,7 @@ signals:
     void updateReady();
     void rememberMeChanged();
     void savedCredentialsChanged();
+    void autoLoginChanged();
     void emailCodeCooldownChanged();
     void farmsChanged();
     void currentFarmChanged();
@@ -250,6 +256,7 @@ private:
     QString m_baseUrl = QStringLiteral("https://fish.pengweicheng.cn");
     QString m_token;
     bool m_rememberMe = false;
+    bool m_autoLogin = false;
     QString m_savedUser;
     QString m_savedPass;
 

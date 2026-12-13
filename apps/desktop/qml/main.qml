@@ -105,7 +105,13 @@ ApplicationWindow {
     Connections {
         target: Backend
         // 登录/注册成功、或 token 有效自动登录 → 进三卡片启动器
-        function onLoginSucceeded() { rootStack.push(home) }
+        // 自动登录时 onAuthChanged 已经推进过一次，这里要防重复入栈
+        function onLoginSucceeded() { if (rootStack.depth === 1) rootStack.push(home) }
+        // 勾了「自动登录」：启动时若登录态仍有效，直接进主界面，不再停在登录页
+        function onAuthChanged() {
+            if (Backend.autoLogin && Backend.loggedIn && rootStack.depth === 1)
+                rootStack.push(home)
+        }
         function onRegisterSucceeded() { rootStack.push(home) }
         function onSessionRestored() { rootStack.push(home) }
     }
