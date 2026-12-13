@@ -64,7 +64,8 @@ def build_wxs(entries, dir_ids):
     a('  <Package Name="Fish Vision" Manufacturer="Fish Vision" Version="%s"' % VERSION)
     a('           UpgradeCode="8f3b2c1a-9d4e-4f6a-8b0c-1d2e3f4a5b6c"')
     a('           Scope="perUser" Language="2052" Codepage="936">')
-    a('    <MajorUpgrade DowngradeErrorMessage="已安装更新版本的 Fish Vision，请先卸载。" />')
+    a('    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"')
+    a('                  DowngradeErrorMessage="已安装更新版本的 Fish Vision，请先卸载。" />')
     a('    <MediaTemplate EmbedCab="yes" />')
     a('    <Icon Id="AppIcon" SourceFile="%s" />' % ICON)
     a('    <Property Id="ARPPRODUCTICON" Value="AppIcon" />')
@@ -123,7 +124,7 @@ def build_wxs(entries, dir_ids):
     a('    <UI>')
     for ref in ("BrowseDlg", "CancelDlg", "ProgressDlg", "ExitDialog",
                 "FatalError", "UserExit", "WaitForCostingDlg", "InvalidDirDlg",
-                "OutOfDiskDlg", "OutOfRbDiskDlg"):
+                "OutOfDiskDlg", "OutOfRbDiskDlg", "FilesInUse", "MsiRMFilesInUse"):
         a(f'      <DialogRef Id="{ref}" />')
 
     a('      <Dialog Id="OptionsDlg" Width="370" Height="290"')
