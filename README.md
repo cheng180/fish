@@ -17,6 +17,32 @@
 
 养殖鱼类视频/照片识别与分析系统。当前阶段以“用户上传养殖场视频或照片批次（单图/多图/ZIP），后台异步分析，播放分割掩码/检测框叠加视频或查看逐张标注图与报告”为交付目标；硬件摄像头实时接入作为后续适配能力。
 
+## 技术栈
+
+**TypeScript 是业务主线**：Web 前端、业务 API、共享契约全部使用 TypeScript；Python 只负责模型推理 worker 和训练工程，不是整个项目只有 Python。
+
+| 层 | 技术 |
+|---|---|
+| Web 前端 | React 19 + Vite 6 + TypeScript + React Router + CSS |
+| 业务 API | NestJS 11 + TypeScript + TypeORM + MySQL 8 + JWT + Zod |
+| 共享契约 | TypeScript + Zod（`packages/contracts`） |
+| 模型服务 | Python 3.12 + onnxruntime + NumPy + Pillow + imageio-ffmpeg |
+| 桌面客户端 | Qt 6.5 + C++17 + QML + Qt WebEngine |
+| 存储/部署 | MySQL、MinIO、Docker、Nginx、阿里云 ECS、Let's Encrypt |
+
+代码结构：
+
+```text
+apps/web/                 React + Vite + TypeScript 前端
+apps/api/                 NestJS + TypeScript 业务 API
+packages/contracts/       TypeScript + Zod 前后端共享契约
+apps/desktop/             Qt6 + C++/QML 桌面客户端
+services/model-service/   Python 模型推理 worker
+training/                 Python 训练与模型导出
+```
+
+GitHub 语言统计里 TypeScript（Web/API/contracts，约 130 个 `.ts/.tsx` 文件）和 Python（模型服务/训练）同时存在；语言栏显示占比会随代码量变化，但技术栈不是单一 Python。
+
 ## 文档入口
 
 - [产品需求文档](docs/requirements/product-requirements.md)
