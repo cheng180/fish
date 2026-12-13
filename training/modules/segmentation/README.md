@@ -117,3 +117,11 @@ python training/modules/segmentation/src/prepare_fish12_seg.py `
 - **负责**：分割配置、数据转换与切分、box/mask 类别级指标、实验记录、权重与 ONNX 导出。
 - **不负责**：活死判断（`modules/classification/`）、水下数据增强与版本（`modules/underwater/`）、
   逐帧推理、结果视频渲染与网页展示（`model-service` / `apps/web`）。
+
+
+## 个人工作区：seg-jiang（姜翰镇）
+
+- 目录：`training/modules/segmentation/seg-jiang/`；
+- 负责人：姜翰镇；分支：`train/seg-jiang`；
+- 只放个人训练/优化代码、配置、实验记录和权重，不改共享 `configs/`/`src/`/`fish_train/`；
+- 训练、导出、模型卡和 MinIO 入库步骤见 [`seg-jiang/README.md`](seg-jiang/README.md)。

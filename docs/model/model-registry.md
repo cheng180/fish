@@ -62,3 +62,13 @@ training/modules/classification/weights/<modelId>/
    - 回填本表对应行（把「待上传」换成实际路径与完整 sha256）。
 2. 三个种子都补齐更好；至少 seed0 一份先让 `model-service` 能联调。
 3. 超过 3 个种子的版本才需要重新评估阈值——阈值随权重走，见设计 §6.2。
+
+
+## seg 模型登记
+
+| modelId | displayName | 数据版本 | mask mAP50 (test) | ONNX sha256 | MinIO artifactUri | 状态 |
+|---|---|---|---|---|---|---|
+| seg-002-fish10 | Fish10 基线 · 2026-12-07 · mask mAP50 0.933 | Fish1 v1 / fish10-seg | 0.933 | 3bbff7de… | ish-models/models/seg/seg-002-fish10/best.onnx | 默认生产 |
+| seg-jiang-<short>-<date> | 待姜翰镇填写 | Fish1 v1 / fish10-seg | 待填 | 待填 | ish-models/models/seg-jiang/<modelId>/best.onnx | 计划/训练中 |
+
+规则：模型文件、模型卡、MinIO 路径和 sha256 必须同时存在；未登记的模型不得进生产。命名和上传流程见 skills/deep-learning/fish-model-management/SKILL.md。

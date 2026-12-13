@@ -1,4 +1,6 @@
-# Fish Farm Video Intelligence
+# Fish Farm
+
+> Fish Farm：养殖鱼类视频/照片智能分析系统。文档、Skill 与代码一起交付。
 
 ## 在线访问
 
@@ -43,6 +45,16 @@ training/                 Python 训练与模型导出
 
 GitHub 语言统计里 TypeScript（Web/API/contracts，约 130 个 `.ts/.tsx` 文件）和 Python（模型服务/训练）同时存在；语言栏显示占比会随代码量变化，但技术栈不是单一 Python。
 
+## 文档与 Skill 驱动的协作架构
+
+Fish Farm 是新版软件工程协作架构的实践：**先文档、后实现；先 Skill、后动作；每个交付都可追溯**。
+
+- 需求/设计/接口/实验/模型卡/工作报告都在仓库里，不靠聊天记录和口头约定；
+- 每个角色加载对应 Skill：`skills/required/*` 是所有成员必读，模型成员再加载 `skills/deep-learning/*`；
+- 模型资产按 `skills/deep-learning/fish-model-management` 管理：modelId、模型卡、MinIO、GitHub 各一份；
+- 每个持续工作有 `docs/reports/YYYY-MM-DD-姓名-工作内容/` 报告和 PNG 证据；
+- 分支/Issue/PR/验收按 [`CONTRIBUTING.md`](CONTRIBUTING.md) 和 [`docs/team/project-governance.md`](docs/team/project-governance.md) 执行。
+
 ## 容器镜像（GitHub Packages）
 
 已发布到 GHCR（public）：
@@ -71,15 +83,23 @@ docker pull ghcr.io/cheng180/fish-worker:v0.2.0
 - [工作报告归档](docs/reports/README.md)
 - [阶段汇总/周报规范](docs/summaries/README.md)
 - [共享 skills 目录](skills/README.md)
+- [数据集来源总表](docs/datasets/sources.md)
+- [数据集版本登记](docs/datasets/dataset-registry.md)
+- [模型选择与测试工作台（设计）](docs/model/model-selection-and-testing.md)
+- [模型路线建议（不只 YOLO）](docs/model/model-alternatives.md)
+- [模型管理 Skill](skills/deep-learning/fish-model-management/SKILL.md)
+- [姜翰镇分割工作区](training/modules/segmentation/seg-jiang/README.md)
+- [贡献指南](CONTRIBUTING.md)
+- [MIT License](LICENSE)
 
 ## 当前范围
 
 - 业务应用：TypeScript monorepo；Web 前端和业务 API、任务编排、共享类型统一使用 TypeScript。
 - Agent（可选）：只有需要自然语言报告解读、问答或流程编排时，才增加独立 Java 21 + Spring Boot + Spring AI 服务。
 - 模型运行时：`services/model-service`（Python worker，onnxruntime CPU）负责视频探测/抽帧、十类鱼种实例分割（seg-002-fish10）、照片批次逐张分割、掩码+鱼种标签叠加与结构化报告回填；活死分类权重已入库但运行时尚未接入，跟踪和 GPU 推理仍为后续能力（健康状态仍以 `uncertain` + `limitations` 如实标注）。
-- 认证：JWT + 用户名/密码 + 图形验证码；已实现邮箱验证码注册/登录，真实 SMTP 需在部署环境配置。
+- 认证：JWT + 用户名/密码 + 图形验证码；邮箱验证码注册/登录已接入 163 SMTP，生产需在 `.env.api` 配置真实发件账号。
 - 模型资产：默认 `seg-002-fish10`（ONNX 可部署）；`cls-exp006-seed0` 活死分类（pt/ONNX/model card，运行时未接入）；潘禹恒 `seg_pan` 提供 E0/E1 水下退化增强候选权重（pt + model card，E1 需先导出 ONNX）；det-008 为十类检测最终选型（需导出 ONNX）。
-- 模型选择（计划）：后端扫描 `model.card.json`，任务创建时选择 seg/det/cls 模型并展示名称、指标、数据口径和限制；当前仍是单模型默认部署。
+- 模型选择（计划）：工作台当前还不能选模型；需求、命名、API 和 worker 路由设计见 [`docs/model/model-selection-and-testing.md`](docs/model/model-selection-and-testing.md)。
 - 训练：AutoDL + Conda + Python；深度学习训练和 GPU 推理保留 Python，不强行改成 TypeScript。
 - 详细报告：在检测/分割结果之上提供像素尺寸、相对画面长边/面积、按类别尺寸明细；没有相机标定或景深校正时不输出厘米/体重等物理尺寸。
 
@@ -357,3 +377,8 @@ Copy-Item .\skills\deep-learning\fish-deep-learning $skillRoot -Recurse -Force
 - 把密码、Token、SSH 私钥、用户视频、数据集压缩包或模型权重提交到仓库。
 - 用“效果更好”“已经完成”等没有命令和数据支撑的描述替代验证证据。
 - 用新的外部文档平台替代本仓库的需求、设计、实验和工作报告。
+
+
+## License
+
+本项目使用 [MIT License](LICENSE)。第三方数据集/模型/素材仍归原权利人，许可与署名见 [docs/datasets/sources.md](docs/datasets/sources.md) 和各模型卡。
