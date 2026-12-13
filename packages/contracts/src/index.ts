@@ -371,6 +371,7 @@ export const ModelVersionSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   version: z.string().min(1),
+  displayName: z.string().optional(),
   task: ModelTaskSchema,
   classes: z.array(z.string().min(1)).min(1),
   inputSize: z.number().int().positive().optional(),
