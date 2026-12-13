@@ -2,16 +2,13 @@ name: fish
 
 services:
   api:
-    image: fish-api:latest
+    image: ghcr.io/cheng180/fish-api:latest
     container_name: fish-api
     network_mode: host
     restart: unless-stopped
     init: true
-    working_dir: /app
-    command: ["sh", "-c", "node dist/database/migrate.js && node dist/database/seed.js && node dist/main.js"]
     env_file: .env.api
     volumes:
-      - /home/ecs-user/fish/api-app:/app
       - /home/ecs-user/fish/storage:/data/storage
     logging:
       driver: json-file
@@ -20,7 +17,7 @@ services:
         max-file: "3"
 
   worker:
-    image: fish-worker:latest
+    image: ghcr.io/cheng180/fish-worker:latest
     container_name: fish-worker
     network_mode: host
     restart: unless-stopped
@@ -29,8 +26,6 @@ services:
       - api
     env_file: .env.worker
     volumes:
-      - /home/ecs-user/fish/worker-app/apps/api:/app/apps/api
-      - /home/ecs-user/fish/worker-app/training:/app/training
       - /home/ecs-user/fish/models:/models
       - /home/ecs-user/fish/storage:/data/storage
     logging:
@@ -38,4 +33,3 @@ services:
       options:
         max-size: "20m"
         max-file: "3"
-
