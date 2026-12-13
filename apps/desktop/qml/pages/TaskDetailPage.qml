@@ -47,19 +47,12 @@ Item {
                     onClicked: root.back()
                 }
             }
-            Column {
+            PageHeader {
                 Layout.fillWidth: true
-                Text {
-                    text: "任务详情"
-                    color: Theme.text
-                    font.pixelSize: 24
-                    font.bold: true
-                }
-                Text {
-                    text: "ID " + jobId + " · " + (Backend.currentJob.status || "")
-                    color: Theme.statusColor(Backend.currentJob.status)
-                    font.pixelSize: 13
-                }
+                title: "任务详情"
+                subtitle: "ID " + jobId
+                badge: Backend.currentJob.status || ""
+                badgeColor: Theme.statusColor(Backend.currentJob.status)
             }
         }
 
@@ -86,7 +79,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 10
-                        Text { text: "分析统计"; color: Theme.accent2; font.pixelSize: 14; font.bold: true }
+                        Text { text: "分析统计"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true }
                         Row {
                             spacing: 24
                             Text { text: "平均单帧鱼数 " + (Backend.report.counts ? Number(Backend.report.counts.averageFishPerFrame).toFixed(2) : "-"); color: Theme.text; font.pixelSize: 15; font.bold: true }
@@ -128,13 +121,13 @@ Item {
                         spacing: 12
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { text: "结果视频（检测叠加）"; color: Theme.accent2; font.pixelSize: 14; font.bold: true; Layout.fillWidth: true }
-                            Rectangle {
-                                Layout.preferredWidth: dlText.implicitWidth + 24
+                            Text { text: "结果视频（检测叠加）"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true; Layout.fillWidth: true }
+                            AppButton {
                                 Layout.preferredHeight: 32
-                                radius: 8; color: Theme.surface2
-                                Text { id: dlText; anchors.centerIn: parent; text: "加载视频"; color: Theme.text; font.pixelSize: 13 }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Backend.fetchResultVideo(jobId) }
+                                text: "加载视频"
+                                variant: "ghost"
+                                fontSize: 12
+                                onClicked: Backend.fetchResultVideo(jobId)
                             }
                         }
                         Rectangle {
@@ -179,7 +172,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 10
-                        Text { text: "逐张标注结果"; color: Theme.accent2; font.pixelSize: 14; font.bold: true }
+                        Text { text: "逐张标注结果"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true }
                         GridView {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 340
@@ -216,7 +209,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 8
-                        Text { text: "执行记录 (attempt)"; color: Theme.accent2; font.pixelSize: 14; font.bold: true }
+                        Text { text: "执行记录 (attempt)"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true }
                         Repeater {
                             model: Backend.attempts
                             delegate: Row {

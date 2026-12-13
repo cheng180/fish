@@ -108,19 +108,22 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 12
-                    Rectangle {
+                    AppButton {
                         visible: Backend.currentJob.status === "SUCCEEDED"
                         Layout.fillWidth: true
-                        height: 42; radius: 10; color: Theme.accent
-                        Text { anchors.centerIn: parent; text: "查看完整报告"; color: "white"; font.pixelSize: 14; font.bold: true }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Backend.loadReport(jobId); root.openReport(jobId) } }
+                        Layout.preferredHeight: 42
+                        text: "查看完整报告"
+                        fontSize: 14
+                        onClicked: { Backend.loadReport(jobId); root.openReport(jobId) }
                     }
-                    Rectangle {
+                    AppButton {
                         visible: Backend.currentJob.status === "SUCCEEDED" || Backend.currentJob.status === "FAILED" || Backend.currentJob.status === "CANCELLED"
                         Layout.fillWidth: true
-                        height: 42; radius: 10; color: Theme.surface2; border.color: Theme.border
-                        Text { anchors.centerIn: parent; text: "返回"; color: Theme.text; font.pixelSize: 14 }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.back() }
+                        Layout.preferredHeight: 42
+                        text: "返回"
+                        variant: "ghost"
+                        fontSize: 14
+                        onClicked: root.back()
                     }
                 }
             }

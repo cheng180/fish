@@ -9,8 +9,68 @@ Item {
     property string nextModule: ""
     signal back()
 
+    // 左侧品牌区：与登录页保持一致（窄窗自动隐藏）
+    Column {
+        id: brand
+        visible: root.width > 1050
+        anchors.left: parent.left
+        anchors.leftMargin: 64
+        anchors.verticalCenter: parent.verticalCenter
+        width: 360
+        spacing: 14
+
+        Image {
+            source: "qrc:/assets/fish.png"
+            width: 80
+            height: 80
+        }
+        Text {
+            text: "加入 Fish Vision"
+            color: Theme.text
+            font.pixelSize: 34
+            font.bold: true
+            font.letterSpacing: 1
+        }
+        Text {
+            text: "注册后即可建立养殖场档案、上传视频与照片，获取识别与分析报告。"
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontBody
+            wrapMode: Text.WordWrap
+            width: parent.width
+        }
+        Rectangle {
+            width: 120
+            height: 2
+            radius: 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: Theme.accent }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+        }
+        Repeater {
+            model: ["一个账号管理多个养殖场", "分析结果自动归档", "支持管理员统一查看"]
+            delegate: Row {
+                spacing: 9
+                Rectangle {
+                    width: 5; height: 5; radius: 3
+                    color: Theme.teal
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    text: modelData
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontBody
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+        }
+    }
+
     GlassCard {
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: brand.visible ? 210 : 0
+        anchors.verticalCenter: parent.verticalCenter
         width: 420
         height: regForm.implicitHeight + 68
 

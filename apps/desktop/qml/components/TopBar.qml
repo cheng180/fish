@@ -81,21 +81,42 @@ Rectangle {
                     width: tabText.implicitWidth + 24
                     height: 38
                     visible: !modelData.adminOnly || (Backend.user && Backend.user.role === "ADMIN")
+
                     Rectangle {
                         anchors.fill: parent
+                        anchors.margins: 3
                         radius: 8
-                        color: root.active === modelData.name ? Theme.surface2 : "transparent"
-                        visible: root.active === modelData.name
+                        border.width: 1
+                        border.color: root.active === modelData.name ? Theme.outline : "transparent"
+                        color: root.active === modelData.name
+                               ? Theme.accentSoft
+                               : (tabHover.hovered ? Qt.rgba(1, 1, 1, 0.05) : "transparent")
+                        Behavior on color { ColorAnimation { duration: 120 } }
                     }
+
                     Text {
                         id: tabText
                         anchors.centerIn: parent
                         text: modelData.label
-                        color: root.active === modelData.name ? Theme.accent2 : Theme.textMuted
+                        color: (root.active === modelData.name || tabHover.hovered)
+                               ? Theme.accent2 : Theme.textMuted
                         font.pixelSize: 14
                         font.bold: root.active === modelData.name
                     }
+
+                    // 底部指示条：切换时宽度动画
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: root.active === modelData.name ? tabText.implicitWidth : 0
+                        height: 2
+                        radius: 1
+                        color: Theme.accent
+                        Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    }
+
                     MouseArea {
+                        id: tabHover
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true

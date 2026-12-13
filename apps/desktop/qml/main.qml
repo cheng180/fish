@@ -194,9 +194,13 @@ ApplicationWindow {
             }
         }
         background: Rectangle {
-            color: Theme.surface
             radius: Theme.radius
             border.color: Theme.border
+            border.width: 1
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Theme.glassTop }
+                GradientStop { position: 1.0; color: Theme.glassBottom }
+            }
         }
         contentItem: ColumnLayout {
             spacing: 14

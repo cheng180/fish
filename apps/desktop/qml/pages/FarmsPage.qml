@@ -111,8 +111,7 @@ Item {
         width: 460
         header: Rectangle {
             height: 46
-            color: Theme.surface2
-            radius: Theme.radius
+            color: "transparent"
             Text {
                 anchors.left: parent.left
                 anchors.leftMargin: 18
@@ -123,7 +122,15 @@ Item {
                 font.bold: true
             }
         }
-        background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
+        background: Rectangle {
+            radius: Theme.radius
+            border.color: Theme.border
+            border.width: 1
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Theme.glassTop }
+                GradientStop { position: 1.0; color: Theme.glassBottom }
+            }
+        }
         contentItem: ColumnLayout {
             spacing: 12
             AppTextField { id: fName; Layout.fillWidth: true; placeholderText: "名称（必填）" }
@@ -140,12 +147,14 @@ Item {
                 Layout.fillWidth: true
                 spacing: 10
                 Item { Layout.fillWidth: true }
-                Button {
-                    text: "取消"; onClicked: farmDialog.close()
-                    background: Rectangle { color: Theme.surface2; radius: 8 }
-                    contentItem: Text { text: parent.text; color: Theme.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                AppButton {
+                    Layout.preferredHeight: 38
+                    text: "取消"
+                    variant: "ghost"
+                    onClicked: farmDialog.close()
                 }
-                Button {
+                AppButton {
+                    Layout.preferredHeight: 38
                     text: "创建"
                     onClicked: {
                         var input = { name: fName.text, location: fLocation.text, species: fSpecies.text, description: fDesc.text }
@@ -155,8 +164,6 @@ Item {
                         Backend.createFarm(input)
                         farmDialog.close()
                     }
-                    background: Rectangle { color: Theme.accent; radius: 8 }
-                    contentItem: Text { text: parent.text; color: "white"; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
             }
         }

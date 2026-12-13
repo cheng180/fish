@@ -155,7 +155,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 8
-                        Text { text: "养殖建议"; color: Theme.accent2; font.pixelSize: 14; font.bold: true }
+                        Text { text: "养殖建议"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true }
                         Repeater {
                             model: Backend.farmAdvice.items || []
                             delegate: Column {
@@ -182,19 +182,60 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 8
-                        Text { text: "报告归档"; color: Theme.accent2; font.pixelSize: 14; font.bold: true }
+                        Text { text: "报告归档"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true }
                         Repeater {
                             model: Backend.farmReports
                             delegate: Rectangle {
                                 Layout.fillWidth: true
-                                height: 30
-                                color: "transparent"
-                                Row {
+                                height: 38
+                                radius: Theme.radiusSmall
+                                color: reportHover.hovered ? Qt.rgba(0.10, 0.22, 0.36, 0.9)
+                                                          : Qt.rgba(0.07, 0.15, 0.25, 0.75)
+                                border.width: 1
+                                border.color: reportHover.hovered ? Theme.outline : "transparent"
+
+                                RowLayout {
                                     anchors.fill: parent
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
                                     spacing: 10
-                                    Text { text: modelData.fileName || ""; color: Theme.text; font.pixelSize: 13; elide: Text.ElideRight; width: 260 }
-                                    Text { text: modelData.status || ""; color: Theme.statusColor(modelData.status); font.pixelSize: 12 }
-                                    Text { text: (modelData.createdAt || "").substring(0, 10); color: Theme.textMuted; font.pixelSize: 12 }
+                                    Text {
+                                        text: modelData.fileName || ""
+                                        color: Theme.text
+                                        font.pixelSize: Theme.fontCaption
+                                        elide: Text.ElideRight
+                                        Layout.fillWidth: true
+                                    }
+                                    Rectangle {
+                                        width: stText.implicitWidth + 16
+                                        height: 20
+                                        radius: 10
+                                        color: Qt.rgba(Theme.statusColor(modelData.status).r,
+                                                       Theme.statusColor(modelData.status).g,
+                                                       Theme.statusColor(modelData.status).b, 0.16)
+                                        border.color: Qt.rgba(Theme.statusColor(modelData.status).r,
+                                                              Theme.statusColor(modelData.status).g,
+                                                              Theme.statusColor(modelData.status).b, 0.5)
+                                        Text {
+                                            id: stText
+                                            anchors.centerIn: parent
+                                            text: modelData.status || ""
+                                            color: Theme.statusColor(modelData.status)
+                                            font.pixelSize: 10
+                                        }
+                                    }
+                                    Text {
+                                        text: (modelData.createdAt || "").substring(0, 10)
+                                        color: Theme.textMuted
+                                        font.pixelSize: 10
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: reportHover
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    acceptedButtons: Qt.NoButton
                                 }
                             }
                         }
@@ -213,11 +254,14 @@ Item {
                         spacing: 10
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { text: "养殖场照片"; color: Theme.accent2; font.pixelSize: 14; font.bold: true; Layout.fillWidth: true }
-                            Rectangle {
-                                height: 32; width: upPhotoText.implicitWidth + 24; radius: 8; color: Theme.surface2
-                                Text { id: upPhotoText; anchors.centerIn: parent; text: "+ 上传照片"; color: Theme.text; font.pixelSize: 13 }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: photoDialog.open() }
+                            Text { text: "养殖场照片"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true; Layout.fillWidth: true }
+                            AppButton {
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.preferredHeight: 32
+                                text: "+ 上传照片"
+                                variant: "ghost"
+                                fontSize: 12
+                                onClicked: photoDialog.open()
                             }
                         }
                         GridView {
