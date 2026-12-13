@@ -140,7 +140,7 @@ Item {
                         font.pixelSize: Theme.fontCaption
                         Layout.topMargin: 6
                     }
-                    TextField {
+                    AppTextField {
                         id: pfName
                         Layout.fillWidth: true
                         placeholderText: "显示名"
@@ -159,7 +159,7 @@ Item {
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontCaption
                     }
-                    TextField {
+                    AppTextField {
                         id: pfPhone
                         Layout.fillWidth: true
                         placeholderText: "电话"

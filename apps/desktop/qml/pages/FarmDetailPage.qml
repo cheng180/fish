@@ -50,32 +50,23 @@ Item {
                     onClicked: root.back()
                 }
             }
-            Column {
+            PageHeader {
                 Layout.fillWidth: true
-                Text {
-                    text: Backend.currentFarm.name || "养殖场详情"
-                    color: Theme.text
-                    font.pixelSize: 24
-                    font.bold: true
-                }
-                Text {
-                    text: (Backend.currentFarm.location || "") + " · " + (Backend.currentFarm.species || "")
-                    color: Theme.textMuted
-                    font.pixelSize: 13
-                }
+                title: Backend.currentFarm.name || "养殖场详情"
+                subtitle: (Backend.currentFarm.location || "未填写位置")
+                          + " · " + (Backend.currentFarm.species || "未填写鱼种")
             }
-            Rectangle {
-                height: 36; width: saveText.implicitWidth + 30; radius: 9; color: Theme.accent
-                Text { id: saveText; anchors.centerIn: parent; text: "保存档案"; color: "white"; font.pixelSize: 14; font.bold: true }
-                MouseArea {
-                    anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        Backend.updateFarm(farmId, {
-                            name: efName.text, location: efLocation.text,
-                            species: efSpecies.text, waterType: efWater.text,
-                            description: efDesc.text
-                        })
-                    }
+            AppButton {
+                Layout.alignment: Qt.AlignVCenter
+                Layout.preferredHeight: 38
+                text: "保存档案"
+                fontSize: 14
+                onClicked: {
+                    Backend.updateFarm(farmId, {
+                        name: efName.text, location: efLocation.text,
+                        species: efSpecies.text, waterType: efWater.text,
+                        description: efDesc.text
+                    })
                 }
             }
         }
@@ -103,12 +94,12 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 10
-                        Text { text: "养殖场档案"; color: Theme.accent2; font.pixelSize: 14; font.bold: true }
-                        TextField { id: efName; Layout.fillWidth: true; placeholderText: "名称"; text: Backend.currentFarm.name || ""; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
-                        TextField { id: efLocation; Layout.fillWidth: true; placeholderText: "位置"; text: Backend.currentFarm.location || ""; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
-                        TextField { id: efSpecies; Layout.fillWidth: true; placeholderText: "鱼种"; text: Backend.currentFarm.species || ""; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
-                        TextField { id: efWater; Layout.fillWidth: true; placeholderText: "水体类型"; text: Backend.currentFarm.waterType || ""; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
-                        TextField { id: efDesc; Layout.fillWidth: true; placeholderText: "描述"; text: Backend.currentFarm.description || ""; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
+                        Text { text: "养殖场档案"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true }
+                        AppTextField { id: efName; Layout.fillWidth: true; placeholderText: "名称"; text: Backend.currentFarm.name || "" }
+                        AppTextField { id: efLocation; Layout.fillWidth: true; placeholderText: "位置"; text: Backend.currentFarm.location || "" }
+                        AppTextField { id: efSpecies; Layout.fillWidth: true; placeholderText: "鱼种"; text: Backend.currentFarm.species || "" }
+                        AppTextField { id: efWater; Layout.fillWidth: true; placeholderText: "水体类型"; text: Backend.currentFarm.waterType || "" }
+                        AppTextField { id: efDesc; Layout.fillWidth: true; placeholderText: "描述"; text: Backend.currentFarm.description || "" }
                     }
                 }
 
@@ -121,13 +112,35 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 10
-                        Text { text: "汇总指标"; color: Theme.accent2; font.pixelSize: 14; font.bold: true }
-                        Row {
-                            spacing: 26
-                            Text { text: "视频 " + (Backend.farmSummary.videoCount || 0); color: Theme.text; font.pixelSize: 15 }
-                            Text { text: "任务 " + (Backend.farmSummary.jobCount || 0); color: Theme.text; font.pixelSize: 15 }
-                            Text { text: "报告 " + (Backend.farmSummary.reportCount || 0); color: Theme.text; font.pixelSize: 15 }
-                            Text { text: "平均单帧鱼数 " + (Backend.farmSummary.averageFishPerFrame !== undefined ? Number(Backend.farmSummary.averageFishPerFrame).toFixed(1) : "-"); color: Theme.text; font.pixelSize: 15 }
+                        Text { text: "汇总指标"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Theme.gap
+                            StatTile {
+                                Layout.fillWidth: true
+                                label: "视频"
+                                value: Backend.farmSummary.videoCount || 0
+                                accent: Theme.accent
+                            }
+                            StatTile {
+                                Layout.fillWidth: true
+                                label: "任务"
+                                value: Backend.farmSummary.jobCount || 0
+                                accent: Theme.accent2
+                            }
+                            StatTile {
+                                Layout.fillWidth: true
+                                label: "报告"
+                                value: Backend.farmSummary.reportCount || 0
+                                accent: Theme.violet
+                            }
+                            StatTile {
+                                Layout.fillWidth: true
+                                label: "平均单帧鱼数"
+                                value: Backend.farmSummary.averageFishPerFrame !== undefined
+                                       ? Number(Backend.farmSummary.averageFishPerFrame).toFixed(1) : "—"
+                                accent: Theme.teal
+                            }
                         }
                     }
                 }

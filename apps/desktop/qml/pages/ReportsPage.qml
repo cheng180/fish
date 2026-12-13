@@ -47,7 +47,7 @@ Item {
                 badge: reportCount() + " 份报告"
             }
 
-            TextField {
+            AppTextField {
                 id: searchField
                 Layout.alignment: Qt.AlignVCenter
                 width: 220

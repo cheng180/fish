@@ -32,7 +32,7 @@ Item {
                 font.pixelSize: 13
             }
 
-            TextField {
+            AppTextField {
                 id: regUsername
                 Layout.fillWidth: true
                 placeholderText: "用户名（3-64 字符）"
@@ -40,7 +40,7 @@ Item {
                 placeholderTextColor: Theme.textMuted
                 background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border }
             }
-            TextField {
+            AppTextField {
                 id: regEmail
                 Layout.fillWidth: true
                 placeholderText: "邮箱"
@@ -50,7 +50,7 @@ Item {
             }
             RowLayout {
                 spacing: 10
-                TextField {
+                AppTextField {
                     id: regCode
                     Layout.fillWidth: true
                     placeholderText: "邮箱验证码（6 位数字）"
@@ -66,7 +66,7 @@ Item {
                     contentItem: Text { text: parent.text; color: Theme.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
             }
-            TextField {
+            AppTextField {
                 id: regPassword
                 Layout.fillWidth: true
                 placeholderText: "密码（至少 8 位）"

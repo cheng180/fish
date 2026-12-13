@@ -126,16 +126,16 @@ Item {
         background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
         contentItem: ColumnLayout {
             spacing: 12
-            TextField { id: fName; Layout.fillWidth: true; placeholderText: "名称（必填）"; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
-            TextField { id: fLocation; Layout.fillWidth: true; placeholderText: "位置"; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
+            AppTextField { id: fName; Layout.fillWidth: true; placeholderText: "名称（必填）" }
+            AppTextField { id: fLocation; Layout.fillWidth: true; placeholderText: "位置" }
             RowLayout {
                 spacing: 10
-                TextField { id: fArea; Layout.fillWidth: true; placeholderText: "面积（亩）"; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
-                TextField { id: fWater; Layout.fillWidth: true; placeholderText: "水体类型"; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
+                AppTextField { id: fArea; Layout.fillWidth: true; placeholderText: "面积（亩）" }
+                AppTextField { id: fWater; Layout.fillWidth: true; placeholderText: "水体类型" }
             }
-            TextField { id: fSpecies; Layout.fillWidth: true; placeholderText: "鱼种"; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
-            TextField { id: fDensity; Layout.fillWidth: true; placeholderText: "放养密度"; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
-            TextField { id: fDesc; Layout.fillWidth: true; placeholderText: "描述"; color: Theme.text; placeholderTextColor: Theme.textMuted; background: Rectangle { color: Theme.bg1; radius: 8; border.color: Theme.border } }
+            AppTextField { id: fSpecies; Layout.fillWidth: true; placeholderText: "鱼种" }
+            AppTextField { id: fDensity; Layout.fillWidth: true; placeholderText: "放养密度" }
+            AppTextField { id: fDesc; Layout.fillWidth: true; placeholderText: "描述" }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10

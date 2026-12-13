@@ -154,36 +154,22 @@ Item {
                 spacing: 12
                 visible: loginMode === "password"
 
-                TextField {
+                AppTextField {
                     id: usernameField
                     Layout.fillWidth: true
                     placeholderText: "用户名或邮箱"
                     onAccepted: passwordField.forceActiveFocus()
-                    color: Theme.text
-                    placeholderTextColor: Theme.textMuted
-                    background: Rectangle {
-                        color: Theme.bg1
-                        radius: 8
-                        border.color: Theme.border
-                    }
                 }
-                TextField {
+                AppTextField {
                     id: passwordField
                     Layout.fillWidth: true
                     placeholderText: "密码"
                     echoMode: TextInput.Password
                     onAccepted: captchaField.forceActiveFocus()
-                    color: Theme.text
-                    placeholderTextColor: Theme.textMuted
-                    background: Rectangle {
-                        color: Theme.bg1
-                        radius: 8
-                        border.color: Theme.border
-                    }
                 }
                 RowLayout {
                     spacing: 10
-                    TextField {
+                    AppTextField {
                         id: captchaField
                         Layout.fillWidth: true
                         placeholderText: "图形验证码"
@@ -220,7 +206,7 @@ Item {
                 spacing: 12
                 visible: loginMode === "email"
 
-                TextField {
+                AppTextField {
                     id: loginEmailField
                     Layout.fillWidth: true
                     placeholderText: "邮箱"
@@ -230,7 +216,7 @@ Item {
                 }
                 RowLayout {
                     spacing: 10
-                    TextField {
+                    AppTextField {
                         id: loginCodeField
                         Layout.fillWidth: true
                         placeholderText: "6 位验证码"
