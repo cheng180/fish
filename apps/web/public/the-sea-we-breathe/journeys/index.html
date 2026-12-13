@@ -136,6 +136,18 @@ var wpml_cookies = {"wp-wpml_current_language":{"value":"en","expires":1,"path":
   .fv-github-link span { line-height: 1; }
   .fv-github-link:hover { background: rgba(2,24,42,.7); border-color: rgba(223,247,255,.6); }
 </style>
+
+<style id="fv-menu-force-global">
+  main[data-router-view="journeys"] { opacity: 1 !important; visibility: visible !important; }
+  main[data-router-view="journeys"] .js-ui,
+  main[data-router-view="journeys"] .js-journey-title,
+  main[data-router-view="journeys"] .js-journey-title span,
+  main[data-router-view="journeys"] .js-enter-journey-btn,
+  main[data-router-view="journeys"] .js-intro-text {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+</style>
 </head>
 
 	<body
@@ -755,8 +767,7 @@ var wpml_cookies = {"wp-wpml_current_language":{"value":"en","expires":1,"path":
 
 <div class="t-center | js-ui js-ui-sf">
 	<h2 class="t-24 t-32@sm t-40@md t-500 t-title t-lh-0.9 t-uppercase mb-1 t-overflow-split-fix | js-journey-title">FARM<br>ARCHIVE</h2>
-    <p class="fv-card-copy" style="margin-top:10px;color:rgba(234,250,255,.72);font:500 12px/1.6 'IBM Plex Mono',monospace;letter-spacing:.02em;text-transform:none;"><b style="color:#eafaff">养殖场档案</b><br>档案、照片、汇总指标与养殖建议</p>
-	<a
+    <a
     href='/the-sea-we-breathe/journeys/blue-carbon-habitats/?scene=1&section=1&next=%2Flogin%3Fnext%3D%2Ffarms'
     
     
@@ -780,7 +791,6 @@ var wpml_cookies = {"wp-wpml_current_language":{"value":"en","expires":1,"path":
 
 <div class="t-center | js-ui js-ui-mpa">
 	<h2 class="t-24 t-32@sm t-40@md t-500 t-title t-lh-0.9 t-uppercase mb-1 t-overflow-split-fix | js-journey-title">ANALYSIS<br>SYSTEM</h2>
-	<p class="fv-card-copy" style="margin-top:10px;color:rgba(234,250,255,.72);font:500 12px/1.6 'IBM Plex Mono',monospace;letter-spacing:.02em;text-transform:none;"><b style="color:#eafaff">处理分析系统</b><br>直接进入视频工作台，上传分析、任务与记录</p>
 	<a
     href='/the-sea-we-breathe/journeys/sustainable-fisheries/?scene=1&section=1&next=%2Flogin%3Fnext%3D%2Fupload'
     
@@ -805,7 +815,6 @@ var wpml_cookies = {"wp-wpml_current_language":{"value":"en","expires":1,"path":
 
 <div class="t-center | js-ui js-ui-bch">
 	<h2 class="t-24 t-32@sm t-40@md t-500 t-title t-lh-0.9 t-uppercase mb-1 t-overflow-split-fix | js-journey-title">REPORT<br>ARCHIVE</h2>
-	<p class="fv-card-copy" style="margin-top:10px;color:rgba(234,250,255,.72);font:500 12px/1.6 'IBM Plex Mono',monospace;letter-spacing:.02em;text-transform:none;"><b style="color:#eafaff">报告记录</b><br>按关键词/养殖场/状态检索历史报告</p>
 	<a
     href='/the-sea-we-breathe/journeys/marine-protected-areas/?scene=1&section=1&next=%2Flogin%3Fnext%3D%2Freports'
     
