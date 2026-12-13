@@ -11,14 +11,15 @@ tar -xzf fish-api-app.tar.gz -C api-app.new
 
 echo "[deploy] worker source"
 mkdir -p worker-app/apps/api worker-app/training
-rm -rf worker-app/model_service.prev
+sudo rm -rf worker-app/model_service.prev
 if [ -d worker-app/model_service ]; then
   mv worker-app/model_service worker-app/model_service.prev
 fi
 tar -xzf fish-worker-src.tar.gz -C worker-app
+sudo chown -R ecs-user:ecs-user worker-app/model_service
 
 echo "[deploy] swap API with rollback copy"
-rm -rf api-app.prev
+sudo rm -rf api-app.prev
 if [ -d api-app ]; then
   mv api-app api-app.prev
 fi
