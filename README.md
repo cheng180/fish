@@ -86,6 +86,7 @@ docker pull ghcr.io/cheng180/fish-worker:v0.2.0
 - [数据集来源总表](docs/datasets/sources.md)
 - [数据集版本登记](docs/datasets/dataset-registry.md)
 - [模型选择与测试工作台（设计）](docs/model/model-selection-and-testing.md)
+- [模型训练交付规范（代码入 Git / 权重入 MinIO）](docs/model/model-delivery-spec.md)
 - [模型路线建议（不只 YOLO）](docs/model/model-alternatives.md)
 - [模型管理 Skill](skills/deep-learning/fish-model-management/SKILL.md)
 - [姜翰镇分割工作区](training/modules/segmentation/seg-jiang/README.md)

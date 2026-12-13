@@ -180,6 +180,8 @@ pwsh scripts/upload-model-minio.ps1 `
   -Card "training/modules/segmentation/seg-jiang/weights/seg-jiang-uw-20261220/model.card.json"
 ```
 
+团队现有的通用交付规范见 [`docs/model/model-delivery-spec.md`](../../../../docs/model/model-delivery-spec.md)；本目录的模型文件、模型卡、MinIO 路径和 GitHub 副本按该规范执行。
+
 脚本会打印 sha256 和最终对象路径；把对象路径写进 `model.card.json` 的 `artifactUri`。
 
 ### 4.4 模型卡字段
