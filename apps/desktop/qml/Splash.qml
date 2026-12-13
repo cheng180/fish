@@ -3,15 +3,14 @@ import QtQuick.Controls
 import FishDesktop 1.0
 import "components"
 
-// 启动 Splash：鱼形 Logo + 海浪气泡 + 预加载进度
-Window {
-    id: splash
+// 启动 Splash：鱼形 Logo + 海浪气泡 + 预加载进度。
+// 根节点是 Item，由 C++ 用独立的 QQuickView 承载。
+// 不能写成 Window 并嵌在 ApplicationWindow 里——父窗 visible:false 时
+// 子窗口的 visible 会被压成 false，Splash 永远不显示。
+Item {
+    id: root
     width: 460
     height: 340
-    flags: Qt.SplashScreen
-    color: Theme.bg0
-    title: "Fish Vision"
-    visible: true
 
     property real progress: 0.05
 
@@ -65,7 +64,7 @@ Window {
                     border.color: Theme.border
                 }
                 Rectangle {
-                    width: Math.max(6, parent.width * Math.max(0.03, Math.min(1, splash.progress)))
+                    width: Math.max(6, parent.width * Math.max(0.03, Math.min(1, root.progress)))
                     height: parent.height
                     radius: 4
                     color: Theme.accent
@@ -74,7 +73,7 @@ Window {
             }
 
             Text {
-                text: "正在加载海洋场景… " + Math.round(Math.min(1, splash.progress) * 100) + "%"
+                text: "正在加载海洋场景… " + Math.round(Math.min(1, root.progress) * 100) + "%"
                 color: Theme.textMuted
                 font.pixelSize: 12
                 anchors.horizontalCenter: parent.horizontalCenter

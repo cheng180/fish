@@ -5,6 +5,8 @@
 #include <QDir>
 #include <QProcess>
 #include <QStandardPaths>
+#include <QQuickView>
+#include <QColor>
 #include <QQuickStyle>
 #include <QtQml>
 
@@ -63,6 +65,7 @@ int main(int argc, char *argv[]) {
     // 允许 file:// 页面加载本地 3D 资源（BMF 镜像页用 fetch 加载 glb/贴图）
     qputenv("QTWEBENGINE_CHROMIUM_FLAGS",
             "--allow-file-access-from-files --autoplay-policy=no-user-gesture-required");
+    // 必须早于 QGuiApplication：挪到后面 Qt 会警告 deprecated 且未来可能失败
     QtWebEngineQuick::initialize();
 #endif
     QGuiApplication app(argc, argv);
@@ -73,19 +76,35 @@ int main(int argc, char *argv[]) {
     app.setApplicationName(QStringLiteral("FishVision"));
     app.setApplicationVersion(QStringLiteral("0.2.1"));
 
+    // 注册 QML 主题单例（Splash 也要用，所以提前注册）
+    qmlRegisterSingletonType(QUrl(QStringLiteral("qrc:/qml/Theme.qml")),
+                             "FishDesktop", 1, 0, "Theme");
+
+    // 先弹 Splash。主 QML 与 WebEngine 初始化要 2s 上下，这期间必须有东西可见。
+    // 必须用独立顶层窗口承载；嵌在 ApplicationWindow 里时父窗 visible:false，
+    // 子窗口的 visible 会被压成 false，Splash 永远不显示。
+    QQuickView splashView;
+    splashView.setFlags(Qt::SplashScreen | Qt::FramelessWindowHint);
+    splashView.setColor(QColor(QStringLiteral("#04080f")));
+    splashView.setSource(QUrl(QStringLiteral("qrc:/qml/Splash.qml")));
+    splashView.show();
+    // 让首帧真正画出来，否则后面的初始化会把渲染一直挡住
+    QCoreApplication::processEvents(QEventLoop::AllEvents, 60);
+
     if (applyPendingUpdate())
         return 0;
 
     Backend backend;
     backend.loadSettings();
 
-    // 注册 QML 主题单例：import FishDesktop 1.0 → Theme.xxx
-    qmlRegisterSingletonType(QUrl(QStringLiteral("qrc:/qml/Theme.qml")),
-                             "FishDesktop", 1, 0, "Theme");
-
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("fish"), new FishImageProvider);
     engine.rootContext()->setContextProperty(QStringLiteral("Backend"), &backend);
+    engine.rootContext()->setContextProperty(QStringLiteral("SplashWindow"), &splashView);
+    // 注意：不能叫 Splash——qml/Splash.qml 的类型名就是 Splash，会被类型解析抢先
+    if (splashView.rootObject())
+        engine.rootContext()->setContextProperty(QStringLiteral("SplashRoot"),
+                                                 splashView.rootObject());
 
     const QUrl url(QStringLiteral("qrc:/qml/main.qml"));
     QObject::connect(

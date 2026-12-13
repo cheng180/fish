@@ -22,7 +22,7 @@ ApplicationWindow {
         if (win.entered) return
         win.entered = true
         splashTimer.stop()
-        splash.visible = false
+        SplashWindow.visible = false
         win.visible = true
         updateDelay.restart()
     }
@@ -41,8 +41,8 @@ ApplicationWindow {
         onLoaded: {
             if (item && item.dim !== undefined)
                 item.dim = Qt.binding(function() { return win.atLogin ? 0.5 : 0 })
-            if (item && item.loadProgress !== undefined)
-                splash.progress = Qt.binding(function() { return item.loadProgress })
+            if (item && item.loadProgress !== undefined && typeof SplashRoot !== "undefined" && SplashRoot)
+                SplashRoot.progress = Qt.binding(function() { return item.loadProgress })
             if (item && item.ready !== undefined)
                 item.ready.connect(win.enterMain)
             else if (!Backend.hasWebEngine)
@@ -133,11 +133,7 @@ ApplicationWindow {
         visible: Backend.busy
     }
 
-    // —— 启动 Splash（3D 就绪或 15s 超时后进主窗）——
-    Splash {
-        id: splash
-    }
-
+    // —— Splash 由 C++ 的独立 QQuickView 承载，3D 就绪或 15s 超时后进主窗 ——
     Timer {
         id: splashTimer
         interval: 15000
