@@ -30,8 +30,14 @@ Item {
     }
 
     Component { id: farmsPage; FarmsPage { onOpenFarm: function(id) { content.push(farmDetail, { farmId: id }) } } }
-    Component { id: uploadPage; UploadPage { onJobStarted: function(id) { content.push(analysisPage, { jobId: id }) } } }
-    Component { id: photosPage; PhotoUploadPage { onJobStarted: function(id) { content.push(analysisPage, { jobId: id }) } } }
+    Component { id: uploadPage; UploadPage {
+        onJobStarted: function(id) { content.push(analysisPage, { jobId: id }) }
+        onOpenJob: function(id) { content.push(analysisPage, { jobId: id }) }
+    } }
+    Component { id: photosPage; PhotoUploadPage {
+        onJobStarted: function(id) { content.push(analysisPage, { jobId: id }) }
+        onOpenJob: function(id) { content.push(analysisPage, { jobId: id }) }
+    } }
     Component { id: tasksPage; TasksPage {
         onOpenAnalysis: function(id) { content.push(analysisPage, { jobId: id }) }
         onOpenDetail: function(id) { content.push(taskDetail, { jobId: id }) }

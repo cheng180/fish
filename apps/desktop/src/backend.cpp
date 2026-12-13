@@ -22,6 +22,55 @@
 #include <QUrl>
 #include <QUrlQuery>
 
+#ifdef Q_OS_WIN
+#  define WIN32_LEAN_AND_MEAN
+#  define NOMINMAX
+#  include <windows.h>
+#  include <wincrypt.h>
+#  pragma comment(lib, "crypt32.lib")
+#endif
+
+// 用 Windows DPAPI 加密保存的密码：只有当前用户能解密，
+// 配置文件被拷到别的机器也用不了（比明文/Base64 靠谱）。
+static QString protectSecret(const QString &plain)
+{
+    if (plain.isEmpty())
+        return QString();
+#ifdef Q_OS_WIN
+    QByteArray in = plain.toUtf8();
+    DATA_BLOB din{ DWORD(in.size()), reinterpret_cast<BYTE *>(in.data()) };
+    DATA_BLOB dout{ 0, nullptr };
+    if (!CryptProtectData(&din, L"fish-desktop", nullptr, nullptr, nullptr,
+                          CRYPTPROTECT_UI_FORBIDDEN, &dout))
+        return QString();
+    QByteArray out(reinterpret_cast<const char *>(dout.pbData), int(dout.cbData));
+    LocalFree(dout.pbData);
+    return QString::fromLatin1(out.toBase64());
+#else
+    return QString::fromLatin1(plain.toUtf8().toBase64());
+#endif
+}
+
+static QString unprotectSecret(const QString &encoded)
+{
+    if (encoded.isEmpty())
+        return QString();
+#ifdef Q_OS_WIN
+    const QByteArray in = QByteArray::fromBase64(encoded.toLatin1());
+    DATA_BLOB din{ DWORD(in.size()), reinterpret_cast<BYTE *>(const_cast<char *>(in.constData())) };
+    DATA_BLOB dout{ 0, nullptr };
+    if (!CryptUnprotectData(&din, nullptr, nullptr, nullptr, nullptr,
+                            CRYPTPROTECT_UI_FORBIDDEN, &dout))
+        return QString();
+    const QString out = QString::fromUtf8(reinterpret_cast<const char *>(dout.pbData),
+                                          int(dout.cbData));
+    LocalFree(dout.pbData);
+    return out;
+#else
+    return QString::fromUtf8(QByteArray::fromBase64(encoded.toLatin1()));
+#endif
+}
+
 static Backend *s_instance = nullptr;
 
 Backend::Backend(QObject *parent) : QObject(parent) {
@@ -43,6 +92,46 @@ QString Backend::configPath() const {
         return path;
     }();
     return cached;
+}
+
+void Backend::setRememberMe(bool v) {
+    if (m_rememberMe == v)
+        return;
+    m_rememberMe = v;
+    QSettings s(configPath(), QSettings::IniFormat);
+    s.setValue(QStringLiteral("auth/rememberMe"), v);
+    if (!v)
+        dropSavedCredentials();
+    s.sync();
+    emit rememberMeChanged();
+}
+
+void Backend::storeCredentials(const QString &user, const QString &pass) {
+    QSettings s(configPath(), QSettings::IniFormat);
+    if (m_rememberMe && !user.isEmpty()) {
+        m_savedUser = user;
+        m_savedPass = pass;
+        s.setValue(QStringLiteral("auth/rememberMe"), true);
+        s.setValue(QStringLiteral("auth/savedUser"), user);
+        s.setValue(QStringLiteral("auth/savedPass"), protectSecret(pass));
+    } else {
+        m_savedUser.clear();
+        m_savedPass.clear();
+        s.remove(QStringLiteral("auth/savedUser"));
+        s.remove(QStringLiteral("auth/savedPass"));
+    }
+    s.sync();
+    emit savedCredentialsChanged();
+}
+
+void Backend::dropSavedCredentials() {
+    m_savedUser.clear();
+    m_savedPass.clear();
+    QSettings s(configPath(), QSettings::IniFormat);
+    s.remove(QStringLiteral("auth/savedUser"));
+    s.remove(QStringLiteral("auth/savedPass"));
+    s.sync();
+    emit savedCredentialsChanged();
 }
 
 void Backend::setBaseUrl(const QString &u) {
@@ -102,6 +191,13 @@ void Backend::loadSettings() {
     setBaseUrl(s.value(QStringLiteral("server/baseUrl"),
                        QStringLiteral("https://fish.pengweicheng.cn")).toString());
     m_token = s.value(QStringLiteral("auth/token")).toString();
+    m_rememberMe = s.value(QStringLiteral("auth/rememberMe"), false).toBool();
+    if (m_rememberMe) {
+        m_savedUser = s.value(QStringLiteral("auth/savedUser")).toString();
+        m_savedPass = unprotectSecret(s.value(QStringLiteral("auth/savedPass")).toString());
+    }
+    emit rememberMeChanged();
+    emit savedCredentialsChanged();
     if (!m_token.isEmpty()) {
         emit authChanged();
         refreshMe();
@@ -313,10 +409,11 @@ void Backend::login(const QString &username, const QString &password,
         body[QStringLiteral("captchaId")] = captchaId;
         body[QStringLiteral("captchaCode")] = captchaCode;
     }
-    postJson(QStringLiteral("/auth/login"), body, [this](bool ok, int, const QString &code,
+    postJson(QStringLiteral("/auth/login"), body, [this, username, password](bool ok, int, const QString &code,
                                                          const QString &msg, const QJsonValue &body) {
         if (!ok) { setLastError(code, msg); return; }
         applyAuth(body.toObject());
+        storeCredentials(username, password);
         emit loginSucceeded();
     });
 }

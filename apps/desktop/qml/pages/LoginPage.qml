@@ -8,8 +8,14 @@ Item {
     id: root
     signal openRegister()
 
-    // 进入登录页自动拉取验证码
-    Component.onCompleted: Backend.getCaptcha()
+    // 进入登录页自动拉取验证码；勾了记住密码就回填账号
+    Component.onCompleted: {
+        Backend.getCaptcha()
+        if (Backend.rememberMe) {
+            usernameField.text = Backend.savedUsername
+            passwordField.text = Backend.savedPassword
+        }
+    }
 
     // 验证码错误时自动换一张
     Connections {
@@ -238,6 +244,61 @@ Item {
                 }
             }
 
+            // 记住用户名和密码
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Item {
+                    width: 18
+                    height: 18
+                    Layout.alignment: Qt.AlignVCenter
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 4
+                        color: root.rememberChecked ? Theme.accent : "transparent"
+                        border.color: root.rememberChecked ? Theme.accent : Theme.border
+                        border.width: 1.5
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "✓"
+                            color: "white"
+                            font.pixelSize: 12
+                            font.bold: true
+                            visible: root.rememberChecked
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.rememberChecked = !root.rememberChecked
+                            Backend.rememberMe = root.rememberChecked
+                        }
+                    }
+                }
+
+                Text {
+                    text: "记住用户名和密码"
+                    color: Theme.textMuted
+                    font.pixelSize: 12
+                    Layout.alignment: Qt.AlignVCenter
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.rememberChecked = !root.rememberChecked
+                            Backend.rememberMe = root.rememberChecked
+                        }
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+            }
+
             // 登录按钮
             Rectangle {
                 Layout.fillWidth: true
@@ -288,4 +349,5 @@ Item {
     }
 
     property string loginMode: "password"
+    property bool rememberChecked: Backend.rememberMe
 }

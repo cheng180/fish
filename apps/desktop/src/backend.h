@@ -64,6 +64,11 @@ class Backend : public QObject {
     Q_PROPERTY(double updateProgress READ updateProgress NOTIFY updateProgressChanged)
     Q_PROPERTY(bool updating READ updating NOTIFY updateProgressChanged)
 
+    // ---- 记住用户名 / 密码 ----
+    Q_PROPERTY(bool rememberMe READ rememberMe WRITE setRememberMe NOTIFY rememberMeChanged)
+    Q_PROPERTY(QString savedUsername READ savedUsername NOTIFY savedCredentialsChanged)
+    Q_PROPERTY(QString savedPassword READ savedPassword NOTIFY savedCredentialsChanged)
+
 public:
     explicit Backend(QObject *parent = nullptr);
     static Backend *instance();
@@ -86,6 +91,11 @@ public:
     QString updateUrl() const { return m_updateUrl; }
     double updateProgress() const { return m_updateProgress; }
     bool updating() const { return m_updating; }
+
+    bool rememberMe() const { return m_rememberMe; }
+    void setRememberMe(bool v);
+    QString savedUsername() const { return m_savedUser; }
+    QString savedPassword() const { return m_savedPass; }
     QVariantList farms() const { return m_farms; }
     QVariantMap currentFarm() const { return m_currentFarm; }
     QVariantMap farmSummary() const { return m_farmSummary; }
@@ -178,6 +188,8 @@ signals:
     void updateStateChanged();
     void updateProgressChanged();
     void updateReady();
+    void rememberMeChanged();
+    void savedCredentialsChanged();
     void emailCodeCooldownChanged();
     void farmsChanged();
     void currentFarmChanged();
@@ -237,6 +249,12 @@ private:
 
     QString m_baseUrl = QStringLiteral("https://fish.pengweicheng.cn");
     QString m_token;
+    bool m_rememberMe = false;
+    QString m_savedUser;
+    QString m_savedPass;
+
+    void storeCredentials(const QString &user, const QString &pass);
+    void dropSavedCredentials();
     QVariantMap m_user;
     QString m_captchaSvg;
     QString m_captchaId;
