@@ -1,0 +1,152 @@
+{
+  "modelId": "seg-jiang-baseline-20261213",
+  "displayName": "seg-jiang · 基线复现 · 2026-12-13 · mask mAP50 0.8583",
+  "module": "seg",
+  "task": "segment",
+  "experiment": "EXP-seg-jiang-baseline",
+  "createdAt": "2026-12-13",
+  "dataset": {
+    "name": "Fish1 v1",
+    "source": "https://universe.roboflow.com/yolov8-z3vfi/fish1-pv4ki",
+    "license": "CC BY 4.0",
+    "variant": "12-class source, dropped caoyu/xunyu -> 10 classes, grouped split",
+    "images": 0,
+    "instances": null,
+    "split": {
+      "train": 0,
+      "val": 0,
+      "test": 0
+    }
+  },
+  "classes": [
+    {
+      "id": 0,
+      "name": "heiyu",
+      "zh": "黑鱼"
+    },
+    {
+      "id": 1,
+      "name": "jiyu",
+      "zh": "鲫鱼"
+    },
+    {
+      "id": 2,
+      "name": "lianyu",
+      "zh": "鲢鱼"
+    },
+    {
+      "id": 3,
+      "name": "luofeiyu",
+      "zh": "罗非鱼"
+    },
+    {
+      "id": 4,
+      "name": "luyu",
+      "zh": "鲈鱼"
+    },
+    {
+      "id": 5,
+      "name": "nianyu",
+      "zh": "鲶鱼"
+    },
+    {
+      "id": 6,
+      "name": "qingdaofu",
+      "zh": "清道夫"
+    },
+    {
+      "id": 7,
+      "name": "xiahuyu",
+      "zh": "虾虎鱼"
+    },
+    {
+      "id": 8,
+      "name": "yongyu",
+      "zh": "鳙鱼"
+    },
+    {
+      "id": 9,
+      "name": "ziyu",
+      "zh": "鲻鱼"
+    }
+  ],
+  "input": {
+    "imgsz": 640,
+    "format": "NCHW RGB 0-1"
+  },
+  "weights": {
+    "pt": {
+      "file": "best.pt",
+      "bytes": 6616349,
+      "sha256": "c6b2f7e3453fe308f2b8a793db6d7c20ef7960da88390f5445025b9adc1af274"
+    },
+    "onnx": {
+      "file": "best.onnx",
+      "bytes": 11135073,
+      "sha256": "024683f19e11770a7fbeac0ccbc13e30540dfdeb5325f4c9e439e38964fb83f6",
+      "opset": 17
+    }
+  },
+  "metrics": {
+    "val": {
+      "box": {
+        "mAP50": 0.86108,
+        "mAP50-95": 0.7801
+      },
+      "mask": {
+        "mAP50": 0.85834,
+        "mAP50-95": 0.79314
+      },
+      "perClassMask": {
+        "heiyu": 0.5307,
+        "jiyu": 0.9878,
+        "lianyu": 0.998,
+        "luofeiyu": 0.3729,
+        "luyu": 0.9419,
+        "nianyu": 0.7419,
+        "qingdaofu": 0.8791,
+        "xiahuyu": 0.8867,
+        "yongyu": 0.7668,
+        "ziyu": 0.8057
+      }
+    },
+    "test": {
+      "box": {
+        "mAP50": 0.933076,
+        "mAP50-95": 0.850856
+      },
+      "mask": {
+        "mAP50": 0.933912,
+        "mAP50-95": 0.866852
+      },
+      "perClassMask": {
+        "heiyu": 0.6896,
+        "jiyu": 0.9266,
+        "lianyu": 1.0,
+        "luofeiyu": 0.7677,
+        "luyu": 0.968,
+        "nianyu": 0.8368,
+        "qingdaofu": 0.7531,
+        "xiahuyu": 0.9075,
+        "yongyu": 0.8314,
+        "ziyu": 0.9878
+      }
+    }
+  },
+  "artifactUri": "pending（部署侧填写）",
+  "outputContract": {
+    "schemaVersion": "seg-1.0",
+    "task": "segment",
+    "instances": [
+      "classId",
+      "className",
+      "score",
+      "box",
+      "mask"
+    ]
+  },
+  "limitations": [
+    "同源测试集，不代表真实水下场景",
+    "基线仅 50 epoch，无早停"
+  ]
+}

@@ -215,7 +215,7 @@ pwsh scripts/upload-model-minio.ps1 `
 
 | modelId | 日期 | 优化点 | mask mAP50 (test) | 状态 | 记录 |
 |---|---|---|---|---|---|
-| `seg-jiang-baseline` | 2026-12-13 | 基线复现 | 待填 | 进行中 | 本 README |
+| `seg-jiang-baseline-20261213` | 2026-12-13 | 基线复现（50 ep） | 0.9339 | 完成 | [EXP-20261213-01](../../../../docs/model/EXP-20261213-01-seg-jiang-baseline.md) |
 
 ---
 
