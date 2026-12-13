@@ -144,24 +144,16 @@ curl -sS https://fish.pengweicheng.cn/api/v1/auth/register/email-code \
 
 ## GitHub Actions 自动部署
 
-工作流：`.github/workflows/deploy.yml`
-
-触发：
-
-- push 到 `main`；
-- 或手动 `workflow_dispatch`。
+工作流：`.github/workflows/deploy.yml`，push 到 `main` 或手动触发。
 
 流程：
 
-1. 构建并推送 `ghcr.io/cheng180/fish-api:latest`、`fish-worker:latest`；
-2. 构建前端并打包 `fish-web.tar.gz`；
-3. 通过 SSH 上传 `fish-web.tar.gz`、`docker-compose.yml`、`deploy-on-server.sh`；
-4. 服务器执行：
-   - `docker compose pull api worker`
-   - `docker compose up -d --force-recreate api worker`
-   - 解压前端到 `/var/www/fish`
-   - `nginx -t && systemctl reload nginx`
-   - 轮询 `/api/v1/health`，失败则 workflow 失败。
+1. CI 构建 `@fish/contracts`、API、Web；
+2. API 打包为 hoisted 部署目录，worker 上传源码，Web 打 dist tar；
+3. SSH 上传三个产物 + `docker-compose.yml` + `deploy-on-server.sh`；
+4. 服务器替换 `api-app`、`worker-app/model_service`、`/var/www/fish`；
+5. 先重启 API 并轮询 health，成功后再重启 worker；
+6. API 健康失败时自动恢复上一份 `api-app` 并退出。
 
 需要的 GitHub Secrets：
 
@@ -171,16 +163,13 @@ SERVER_USER      ecs-user
 SERVER_SSH_KEY   专用 ed25519 私钥（公钥已加到服务器 ~/.ssh/authorized_keys）
 ```
 
-首次上线前先手动跑一次 `Deploy Fish Farm`，确认 API 健康、登录/上传正常，再让 push main 自动触发。
+说明：
 
-注意：
+- 自动部署使用**预构建产物 + bind mount**，不在 2C/1.6G 服务器上拉取 600MB 级镜像；GHCR 镜像仍由 `publish-ghcr.yml` 单独发布，供外部使用。
+- 部署会直接更新生产；`main` 的规则集要保留 PR + review，不要把自动部署当成绕过评审的理由。
+- 前端替换前会保留 `/var/www/fish.prev`；API 失败自动回滚 `api-app`。
 
-- 自动部署会直接更新生产；`main` 已用 ruleset 要求 PR + 1 review，不要绕过；
-- 服务器 compose 已改为 GHCR 镜像（不再 bind mount `api-app`），`storage` 和 `models` 卷保持不变；
-- 如果新镜像启动失败，workflow 会失败并打印 `docker logs fish-api`；回滚可把 compose 镜像改回上一版 GHCR digest/标签，或恢复服务器备份的 compose；
-- 前端替换前建议保留 `/var/www/fish` 的上一版备份，当前脚本是直接替换；重要发布可先手工备份。
-
-## HTTPS
+## HTTPS## HTTPS
 
 证书由 certbot 管理：
 
