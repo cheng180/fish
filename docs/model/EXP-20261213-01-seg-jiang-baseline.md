@@ -10,6 +10,7 @@
 - 配置：`training/modules/segmentation/seg-jiang/configs/seg-jiang-baseline.yaml`
 - Git commit（含代码与配置）：`bfadfafdc3fce99e96a012ce1c933f55a67acc84`
 - 环境：Colab T4 15 GB、Python 3.13.18、torch 2.14.1+cu130、ultralytics 8.4.236
+- 部署产物（MinIO 等对象存储、`artifactUri`）由**部署侧**负责，不在本记录范围
 
 ## 2. 假设和变量
 
@@ -103,3 +104,31 @@ python training/control/run.py --module seg --action export --weights runs/seg/s
 ```
 
 > 导出注意：`export` 默认 imgsz=416，必须显式 640 或用 Ultralytics `model.export(format="onnx", imgsz=640, opset=17)` 重导。
+
+## 8. 失败案例与修正
+
+### 8.1 ONNX 首次导出误用 416（已修正）
+
+- **现象**：`export` 默认 `imgsz=416`，日志出现 `input shape (1, 3, 416, 416)`、`imgsz: 416`，而训练与模型卡都是 640；
+- **发现方式**：导出后用 `onnx.load` 检查 `graph.input` 维度与 metadata 的 `imgsz`，发现与配置不符；
+- **影响**：若直接交付，部署侧会按 416 推理，小目标与 mask 边界精度下降，且与训练分辨率不一致；
+- **修正**：用 Ultralytics `model.export(format="onnx", imgsz=640, opset=17)` 重新导出并覆盖，更新模型卡哈希（当前 `024683f1…`）；
+- **教训**：导出必须显式传 `imgsz=640`，并同时校验 `input.imgsz` 与 ONNX 实际输入。
+
+### 8.2 剔除 caoyu/xunyu 产生 11 张空图（已在数据阶段处理）
+
+- **现象**：2857 张原始图中，11 张只标注了 `caoyu`(1 实例) 或 `xunyu`(10 实例)，剔类别后变背景图；
+- **影响**：若保留会成为「无目标」样本，干扰分割头训练与 mAP 统计；
+- **处理**：`make_fish10_source.py` 整张丢弃，最终 **2846 张 / 3143 实例**，与原始 3164 实例减 21 完全对上（见 §3）。
+
+### 8.3 `luofeiyu` 召回偏低（未解决，后续优化目标）
+
+- **现象**：val mask mAP50-95 `0.3729`，box recall 仅 **0.351**；test 上 0.7677，波动大；
+- **可能原因**（待实验验证）：该类样本少（val 29 图 / 72 实例）、鱼群密集重叠、标注多边形偏粗；
+- **影响**：把类平均拉低约 0.04；
+- **下一步**：弱类过采样或裁剪训练（`seg-jiang-crop-*`），并补该类失败样例图。
+
+### 8.4 test 指标高于 val（不是故障，但需口径约束）
+
+- test mask mAP50-95 `0.8669` 高于 val `0.7911`：test 仅 284 张、实例更少、类分布更均衡；
+- **约束**：报告与对外材料以 val 为主口径，test 只作补充，不得据此宣称「泛化更好」。
