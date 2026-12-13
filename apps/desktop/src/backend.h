@@ -213,7 +213,7 @@ private:
     QString configPath() const;
 
     // 状态
-    QString m_baseUrl = QStringLiteral("http://127.0.0.1:3001");
+    QString m_baseUrl = QStringLiteral("http://47.99.72.89");
     QString m_token;
     QVariantMap m_user;
     QString m_captchaSvg;

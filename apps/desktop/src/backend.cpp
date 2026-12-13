@@ -34,7 +34,7 @@ QString Backend::configPath() const {
 
 void Backend::setBaseUrl(const QString &u) {
     QString v = u.trimmed();
-    if (v.isEmpty()) v = QStringLiteral("http://127.0.0.1:3001");
+    if (v.isEmpty()) v = QStringLiteral("http://47.99.72.89");
     while (v.endsWith('/')) v.chop(1);
     if (v != m_baseUrl) {
         m_baseUrl = v;
@@ -87,7 +87,7 @@ QString Backend::imageSource(const QString &apiPath) const {
 void Backend::loadSettings() {
     QSettings s(configPath(), QSettings::IniFormat);
     setBaseUrl(s.value(QStringLiteral("server/baseUrl"),
-                       QStringLiteral("http://127.0.0.1:3001")).toString());
+                       QStringLiteral("http://47.99.72.89")).toString());
     m_token = s.value(QStringLiteral("auth/token")).toString();
     if (!m_token.isEmpty()) {
         emit authChanged();

@@ -27,7 +27,7 @@ E:\Qt\6.5.3\mingw_64\bin\windeployqt.exe --qmldir apps/desktop/qml build/desktop
 
 ## 运行
 
-启动前需后端可达（默认 `http://127.0.0.1:3001`，可在首页右下角齿轮修改）：
+启动前需后端可达（默认 `http://47.99.72.89`，可在首页右下角齿轮修改）：
 
 ```powershell
 .\build\desktop\fish-desktop.exe

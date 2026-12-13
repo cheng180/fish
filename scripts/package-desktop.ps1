@@ -13,8 +13,9 @@
   pwsh scripts/package-desktop.ps1 -Version v0.1.0 -SkipBuild
 #>
 param(
-    [string]$Version = "v0.1.0",
+    [string]$Version = "v0.2.0-remote",
     [string]$QtPrefix = "E:/Qt/6.5.3/msvc2019_64",
+    [string]$ServerUrl = "http://47.99.72.89",
     [switch]$SkipBuild
 )
 
@@ -73,7 +74,7 @@ Copy-Item (Join-Path $root "apps/desktop/assets/webui/scene.html") (Join-Path $o
 Write-Host "[4/5] 写干净 config.ini"
 $cfg = @"
 [server]
-baseUrl=http://127.0.0.1:3001
+baseUrl=$ServerUrl
 
 [auth]
 token=
