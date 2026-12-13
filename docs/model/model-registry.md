@@ -42,6 +42,7 @@ training/modules/classification/weights/<modelId>/
 
 完整哈希与校验（`cls-exp006-seed0`，2026-12-08 重训并导出）：
 
+
 - 权重 `best.pt`：`12793828399306d91ffefb205fca22219a87b82e405a4fc436049e510bd1b4ec`（5.2 MB）
 - ONNX：`2531059bde555d75b264a96805073b2cc965001e51ed7ac6138f53f7e5dae234`（9,756,225 字节，
   opset 17，输入 `1×3×416×416`，输出 `1×6×3549`，metadata `names={0: live_fish, 1: dead_fish}`）

@@ -1,0 +1,48 @@
+{
+  "modelId": "seg-jiang-<short>-<YYYYMMDD>",
+  "displayName": "seg-jiang · <优化点> · <YYYY-MM-DD> · mask mAP50 <value>",
+  "module": "seg",
+  "task": "segment",
+  "experiment": "EXP-<NNN>",
+  "createdAt": "<YYYY-MM-DD>",
+  "dataset": {
+    "name": "Fish1 v1",
+    "source": "https://universe.roboflow.com/yolov8-z3vfi/fish1-pv4ki",
+    "license": "CC BY 4.0",
+    "variant": "12-class source, dropped caoyu/xunyu -> 10 classes",
+    "images": 0,
+    "instances": 0,
+    "split": { "train": 0, "val": 0, "test": 0 }
+  },
+  "classes": [
+    { "id": 0, "name": "heiyu", "zh": "黑鱼" },
+    { "id": 1, "name": "jiyu", "zh": "鲫鱼" },
+    { "id": 2, "name": "lianyu", "zh": "鲢鱼" },
+    { "id": 3, "name": "luofeiyu", "zh": "罗非鱼" },
+    { "id": 4, "name": "luyu", "zh": "鲈鱼" },
+    { "id": 5, "name": "nianyu", "zh": "鲶鱼" },
+    { "id": 6, "name": "qingdaofu", "zh": "清道夫" },
+    { "id": 7, "name": "xiahuyu", "zh": "虾虎鱼" },
+    { "id": 8, "name": "yongyu", "zh": "鳙鱼" },
+    { "id": 9, "name": "ziyu", "zh": "鲻鱼" }
+  ],
+  "input": { "imgsz": 640, "format": "NCHW RGB 0-1" },
+  "weights": {
+    "pt": { "file": "best.pt", "bytes": 0, "sha256": "<sha256>" },
+    "onnx": { "file": "best.onnx", "bytes": 0, "sha256": "<sha256>", "opset": 12 }
+  },
+  "metrics": {
+    "val": { "box": { "mAP50": 0, "mAP50-95": 0 }, "mask": { "mAP50": 0, "mAP50-95": 0 } },
+    "test": { "box": { "mAP50": 0, "mAP50-95": 0 }, "mask": { "mAP50": 0, "mAP50-95": 0 } }
+  },
+  "artifactUri": "minio://fish-models/models/seg-jiang/<modelId>/best.onnx",
+  "outputContract": {
+    "schemaVersion": "seg-1.0",
+    "task": "segment",
+    "instances": ["classId", "className", "score", "box", "mask"]
+  },
+  "limitations": [
+    "同源测试集，不代表真实水下场景",
+    "待补充失败案例与跨域测试结果"
+  ]
+}

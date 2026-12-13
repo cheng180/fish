@@ -28,7 +28,10 @@ services:
     depends_on:
       - api
     env_file: .env.worker
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
     volumes:
+      - /home/ecs-user/fish/worker-app/model_service:/app/model_service
       - /home/ecs-user/fish/worker-app/apps/api:/app/apps/api
       - /home/ecs-user/fish/worker-app/training:/app/training
       - /home/ecs-user/fish/models:/models
@@ -38,4 +41,3 @@ services:
       options:
         max-size: "20m"
         max-file: "3"
-

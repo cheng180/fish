@@ -12,8 +12,7 @@ MINIO_SECRET_KEY="${MINIO_SECRET_KEY:-cheng123456}"
 # 模型文件放 MinIO，容器启动时拉取；已存在就跳过（/models 是持久卷）。
 for key in \
   "models/seg-002-fish10.onnx" \
-  "models/det-002-ten-class.onnx" \
-  "models/cls-exp006-seed0.onnx"
+  "models/det-002-ten-class.onnx" 
 do
   name="$(basename "$key")"
   target="$MODEL_DIR/$name"

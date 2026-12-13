@@ -1,0 +1,91 @@
+name: Deploy Fish Farm
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fish-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm --filter @fish/contracts build
+      - run: pnpm --filter @fish/api build
+      - run: pnpm --filter @fish/web build
+
+      - name: Build API deploy bundle
+        run: |
+          pnpm --filter @fish/api deploy --prod --legacy --config.node-linker=hoisted /tmp/fish-api-deploy
+          tar -czf fish-api-app.tar.gz -C /tmp/fish-api-deploy .
+
+      - name: Build worker source bundle
+        run: tar -czf fish-worker-src.tar.gz -C services/model-service model_service
+
+      - name: Build web bundle
+        run: tar -czf fish-web.tar.gz -C apps/web/dist .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fish-deploy
+          path: |
+            fish-api-app.tar.gz
+            fish-worker-src.tar.gz
+            fish-web.tar.gz
+          retention-days: 3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: fish-deploy
+
+      - name: Upload deployment files
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/fish_deploy
+          chmod 600 ~/.ssh/fish_deploy
+          scp -o StrictHostKeyChecking=accept-new -i ~/.ssh/fish_deploy \
+            fish-api-app.tar.gz \
+            fish-worker-src.tar.gz \
+            fish-web.tar.gz \
+            deploy/aliyun/docker-compose.yml \
+            deploy/aliyun/deploy-on-server.sh \
+            "$SERVER_USER@$SERVER_HOST:/home/ecs-user/fish/"
+
+      - name: Run remote deploy
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/fish_deploy
+          chmod 600 ~/.ssh/fish_deploy
+          ssh -o StrictHostKeyChecking=accept-new -i ~/.ssh/fish_deploy \
+            "$SERVER_USER@$SERVER_HOST" \
+            "chmod +x /home/ecs-user/fish/deploy-on-server.sh && /home/ecs-user/fish/deploy-on-server.sh"

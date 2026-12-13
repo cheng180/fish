@@ -2,13 +2,14 @@
 
 ## 当前可访问地址
 
-- 网站：`https://fish.pengweicheng.cn/`（HTTPS 200）
+- 三项目控制台：`http://47.99.72.89/`
+- 鱼类系统：`https://fish.pengweicheng.cn/`
 - 登录：`https://fish.pengweicheng.cn/login?next=/farms`
 - API 健康检查：`https://fish.pengweicheng.cn/api/v1/health`
-- 备用 IP：`http://47.99.72.89/`（HTTP 200）
+- 备用 IP：`http://47.99.72.89/`
 
-> `fish.pengweicheng.cn` 的 DNS A 记录已指向 `47.99.72.89`；Let's Encrypt 证书已签发，
-> HTTP 会 301 到 HTTPS，证书到期 2027-03-13，certbot 自动续期。
+> `fish.pengweicheng.cn` 的 DNS A 记录已指向 `47.99.72.89`；Let's Encrypt 证书已签发，HTTP 会 301 到 HTTPS，证书到期 2027-03-13，certbot 自动续期。
+> `pengweicheng.cn` 的过期证书也已替换为 Let's Encrypt，图书系统 HTTPS 正常。
 
 ## 服务器现状
 
@@ -17,8 +18,8 @@
 - MySQL 8 在宿主机 3306，库 `fish`，用户 `fish`。
 - Nginx 1.18：
   - 80/443：`fish.pengweicheng.cn` → `/var/www/fish`，`/api/` 反代 `127.0.0.1:3001`；
-  - 80：`47.99.72.89` → 同一个 `/var/www/fish`；
-  - 80/443：`pengweicheng.cn` 原站点保持不变；
+  - 80：`47.99.72.89` → `/var/www/fish`，根路径为三项目控制台；
+  - 80/443：`pengweicheng.cn` 原站点保持，证书已更新；
   - 8081：备用 Fish 站点（仅本机/放行后可用）。
 - API 容器 `fish-api`（host network，3001），worker 容器 `fish-worker`（host network）。
 - 模型在 MinIO `fish-models`：
@@ -26,6 +27,16 @@
   - `models/det-002-ten-class.onnx`
   - `models/cls-exp006-seed0.onnx`
   - worker 挂载 `/home/ecs-user/fish/models`，启动时已存在则跳过下载。
+
+## 三项目控制台
+
+`/var/www/fish/portal.html` 是静态控制台，IP 根路径直接返回它：
+
+- 图书管理系统：`https://pengweicheng.cn/`
+- Java Spring AI 智能客服：`http://47.99.72.89/ai/`（Nginx 反代 8080，并重写页面里的 `fetch('/api/chat')`）
+- 鱼类分割检测系统：`https://fish.pengweicheng.cn/`（海洋首页）
+
+鱼类系统的“返回首页”直接回 `/the-sea-we-breathe/`，不再经过 React 任务台。
 
 ## 目录
 
@@ -40,7 +51,7 @@
   .env.worker
   nginx-fish-ip.conf
   nginx-fish-subdomain.conf
-/var/www/fish/             # 前端 dist
+/var/www/fish/             # 前端 dist + portal.html
 ```
 
 ## 启动/重启
@@ -109,7 +120,7 @@ curl.exe --aws-sigv4 "aws:amz:us-east-1:s3" --user "cheng:cheng123456" `
 
 ## 邮箱验证码（SMTP）
 
-已在服务器 `.env.api` 配置 163 SMTP，注册/邮箱登录验证码可用：
+服务器 `.env.api` 已配置 163 SMTP，注册/邮箱登录可用：
 
 ```ini
 SMTP_HOST=smtp.163.com
@@ -121,7 +132,7 @@ SMTP_FROM=lhy_sender@163.com
 AUTH_EMAIL_DEBUG=false
 ```
 
-验证方式：
+测试：
 
 ```bash
 curl -sS https://fish.pengweicheng.cn/api/v1/auth/register/email-code \
@@ -129,9 +140,36 @@ curl -sS https://fish.pengweicheng.cn/api/v1/auth/register/email-code \
   -d '{"email":"lhy_sender@163.com"}'
 ```
 
-返回 `{"ok":true,"cooldownSeconds":60}` 即已提交 SMTP 发送；如收件箱没收到，检查 163 授权码/发件频率限制。
+返回 `{"ok":true,"cooldownSeconds":60}` 即已提交 SMTP 发送。
 
-## HTTPS
+## GitHub Actions 自动部署
+
+工作流：`.github/workflows/deploy.yml`，push 到 `main` 或手动触发。
+
+流程：
+
+1. CI 构建 `@fish/contracts`、API、Web；
+2. API 打包为 hoisted 部署目录，worker 上传源码，Web 打 dist tar；
+3. SSH 上传三个产物 + `docker-compose.yml` + `deploy-on-server.sh`；
+4. 服务器替换 `api-app`、`worker-app/model_service`、`/var/www/fish`；
+5. 先重启 API 并轮询 health，成功后再重启 worker；
+6. API 健康失败时自动恢复上一份 `api-app` 并退出。
+
+需要的 GitHub Secrets：
+
+```text
+SERVER_HOST      47.99.72.89
+SERVER_USER      ecs-user
+SERVER_SSH_KEY   专用 ed25519 私钥（公钥已加到服务器 ~/.ssh/authorized_keys）
+```
+
+说明：
+
+- 自动部署使用**预构建产物 + bind mount**，不在 2C/1.6G 服务器上拉取 600MB 级镜像；GHCR 镜像仍由 `publish-ghcr.yml` 单独发布，供外部使用。
+- 部署会直接更新生产；`main` 的规则集要保留 PR + review，不要把自动部署当成绕过评审的理由。
+- 前端替换前会保留 `/var/www/fish.prev`；API 失败自动回滚 `api-app`。
+
+## HTTPS## HTTPS
 
 证书由 certbot 管理：
 
@@ -142,14 +180,9 @@ sudo certbot renew --dry-run
 
 Nginx 配置在 `/etc/nginx/sites-available/fish-subdomain`，不要手工覆盖 certbot 生成的 443 段。
 
-## 初始化账号与安全
-
-- 初始管理员由 `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD` 在首次启动时创建。
-- 真实密码在 `/home/ecs-user/fish/.env.api`，不要提交到仓库。
-- 生产建议把 `AUTH_CAPTCHA_REQUIRED` 保持开启，并配置 SMTP 后关闭 `AUTH_EMAIL_DEBUG`。
-
 ## 已知限制
 
 - 服务器只有 1.6 GiB 内存，Docker 大批量镜像操作会让 SSH/服务短时失去响应；更新尽量在低峰、分步执行。
 - 非标准端口（8081/3001/9000）在公网访问不稳定，统一走 80/443 的 Nginx 反代。
+- Java 智能客服页面已接入 `/ai/`；其对话接口本身如返回 500，需要单独检查该 Java 项目的模型/API 配置。
 - 旧版前端 `/home.html`、`legacy/` 仍保留。

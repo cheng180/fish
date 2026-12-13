@@ -14,7 +14,7 @@ export function AuthLayout({
   return (
     <div className="auth-shell">
       <p className="auth-home-link">
-        <a className="ghost-button compact" href="/" data-router-disabled>
+        <a className="ghost-button compact" href="/the-sea-we-breathe/" data-router-disabled>
           ← 返回首页
         </a>
       </p>

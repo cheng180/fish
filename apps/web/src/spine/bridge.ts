@@ -248,7 +248,7 @@ function injectUi(): void {
     '<div class="fv-eyebrow">Fish Vision · Record Spine</div>' +
     "<h1>记录脊柱</h1>" +
     "<p>滚动穿行分析记录脊柱 · 每一块屏幕都是已分析视频<br/>点击屏幕可打开对应任务详情</p>" +
-    '<div id="fv-actions"><a href="/tasks" target="_top" rel="noopener">返回工作台</a><a href="/" target="_top" rel="noopener">返回首页</a></div>' +
+    '<div id="fv-actions"><a href="/tasks" target="_top" rel="noopener">返回工作台</a><a href="/the-sea-we-breathe/" target="_top" rel="noopener">返回首页</a></div>' +
     "</header>" +
     '<aside id="fv-info"><div class="fv-tag">Analysis Archive</div><div class="fv-count" id="fv-count">…</div><div class="fv-hint">滚动脊柱查看全部记录<br/>点击屏幕进入任务详情</div></aside>';
 

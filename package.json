@@ -19,7 +19,7 @@
     "build:api": "pnpm --filter @fish/api build",
     "build:web": "pnpm --filter @fish/web build"
   },
-  "description": "Fish Vision · 养殖鱼类视频/照片智能分析系统（Web + API + Python worker + Qt 桌面客户端）",
+  "description": "Fish Farm · 养殖鱼类视频/照片智能分析系统（TypeScript Web/API + Python 模型 + Qt 客户端）",
   "homepage": "https://fish.pengweicheng.cn",
   "repository": {
     "type": "git",
@@ -38,6 +38,15 @@
     "react",
     "nestjs",
     "qt",
-    "aliyun"
+    "aliyun",
+    "typescript",
+    "vite",
+    "mysql",
+    "docker",
+    "minio",
+    "fish-farm",
+    "docs-driven",
+    "skills",
+    "skill-driven"
   ]
 }

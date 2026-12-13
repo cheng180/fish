@@ -161,3 +161,11 @@ python training/control/run.py --module seg --action train --override train.devi
 - `training/modules/segmentation/README.md`
 - `skills/required/fish-project-governance/SKILL.md`
 - `skills/required/fish-documentation/SKILL.md`
+
+
+## 个人工作区 seg-jiang（姜翰镇）
+
+- 路径：`training/modules/segmentation/seg-jiang/`；
+- 分支：`train/seg-jiang`；
+- 先读该目录 `README.md`，按其数据准备/训练/导出/模型卡/MinIO 流程执行；
+- 个人实验不得修改共享 `configs/`、`src/`、`fish_train/`。

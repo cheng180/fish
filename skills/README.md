@@ -13,6 +13,7 @@
 
 - `deep-learning/fish-deep-learning`：数据集、死鱼标签、AutoDL、训练、增强、评估、推理契约和结果视频。
 - `deep-learning/fish-segmentation`：`seg` 十类实例分割模块的专属规范（负责人刘浩洋、协作潘禹恒加载）。
+- `deep-learning/fish-model-management`：模型命名、模型卡、MinIO/GitHub 入库、选择/转正/退役规范。
 
 模型组成员至少加载“所有人必加载”加 `fish-deep-learning`；负责或协作 `seg` 的成员再加载 `fish-segmentation`。不需要加载前端、后端、测试或部署 skill。模型成员之间的模块主责可变，以 Issue/PR 为准。
 
