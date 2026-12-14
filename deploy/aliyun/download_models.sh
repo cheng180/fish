@@ -6,8 +6,8 @@ mkdir -p "$MODEL_DIR"
 
 MINIO_ENDPOINT="${MINIO_ENDPOINT:-http://127.0.0.1:9000}"
 MINIO_BUCKET="${MINIO_BUCKET:-fish-models}"
-MINIO_ACCESS_KEY="${MINIO_ACCESS_KEY:-cheng}"
-MINIO_SECRET_KEY="${MINIO_SECRET_KEY:-cheng123456}"
+: "${MINIO_ACCESS_KEY:?set MINIO_ACCESS_KEY in the Worker env}"
+: "${MINIO_SECRET_KEY:?set MINIO_SECRET_KEY in the Worker env}"
 
 # 模型文件放 MinIO，容器启动时拉取；已存在就跳过（/models 是持久卷）。
 for key in \

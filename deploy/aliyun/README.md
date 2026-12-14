@@ -112,7 +112,7 @@ sudo systemctl reload nginx
 ## 模型更新
 
 ```powershell
-curl.exe --aws-sigv4 "aws:amz:us-east-1:s3" --user "cheng:cheng123456" `
+curl.exe --aws-sigv4 "aws:amz:us-east-1:s3" --user "cheng:$MINIO_SECRET_KEY" `
   -T .\best.onnx "http://47.99.72.89:9000/fish-models/models/seg-002-fish10.onnx"
 ```
 
