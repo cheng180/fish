@@ -40,6 +40,9 @@ training/modules/classification/weights/<modelId>/
 | `cls-exp006-seed1` | EXP-006 | 同上 | 0.7072 | 0.6546 | `9f09f075…` | 待导出 | **待上传** | 0.40 / 0.35 | 未部署：权重未保存，需重训补传 |
 | `cls-exp006-seed2` | EXP-006 | 同上 | 0.7078 | 0.6591 | `277d8057…` | 待导出 | **待上传** | 0.50 / 0.40 | 未部署：权重未保存，需重训补传 |
 | `seg-jiang-baseline-20261213` | EXP-20261213-01 | `Fish1 v1`（10 类，分组切分，manifest `c7b3b05a…`） | 0.7931（mask） | 0.8669（mask） | `c6b2f7e3453fe308…` | `024683f19e11770a…` | `training/modules/segmentation/seg-jiang/weights/seg-jiang-baseline-20261213/` | — | **可部署**：pt/onnx/模型卡/README 齐全，待 `model-service` 选用 |
+| `seg-jiang-mosaic-20261214` | EXP-20261214-01 | Fish1 v1 同切分 | 0.8139（mask） | 0.8656（mask） | `9cdec47a…` | 待导出 | 未入库（本地 tar） | — | **实验候选**：val +0.0228，待 seed1 复跑 |
+| `seg-jiang-copypaste-20261214` | EXP-20261214-02 | 同上 | 0.7828（mask） | 0.8672（mask） | `b6402de2…` | 待导出 | 未入库（本地 tar） | — | 未采纳：val −0.0083 |
+| `seg-jiang-adamw-20261214` | EXP-20261214-03 | 同上 | 0.7761（mask） | 0.8586（mask） | `1527ad0c…` | 待导出 | 未入库（本地 tar） | — | 未采纳：val −0.0150 |
 
 完整哈希与校验（`cls-exp006-seed0`，2026-12-08 重训并导出）：
 
