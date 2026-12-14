@@ -83,6 +83,7 @@ docker pull ghcr.io/cheng180/fish-worker:v0.2.0
 - [工作报告归档](docs/reports/README.md)
 - [阶段汇总/周报规范](docs/summaries/README.md)
 - [共享 skills 目录](skills/README.md)
+- [测试模块：策略、JMeter 规范与运行器](testing/README.md)
 - [数据集来源总表](docs/datasets/sources.md)
 - [数据集版本登记](docs/datasets/dataset-registry.md)
 - [模型选择与测试工作台（设计）](docs/model/model-selection-and-testing.md)
