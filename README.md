@@ -85,6 +85,7 @@ docker pull ghcr.io/cheng180/fish-worker:v0.2.0
 - [共享 skills 目录](skills/README.md)
 - [测试模块：策略、JMeter 规范与运行器](testing/README.md)
 - [前端调用轨迹（HTTP Trace）设计与脱敏规范](docs/design/request-tracing.md)
+- [站内性能测试模块设计](docs/design/performance-testing.md)
 - [数据集来源总表](docs/datasets/sources.md)
 - [数据集版本登记](docs/datasets/dataset-registry.md)
 - [模型选择与测试工作台（设计）](docs/model/model-selection-and-testing.md)

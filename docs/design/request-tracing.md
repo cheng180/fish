@@ -84,7 +84,7 @@ timing { totalMs, dnsMs, connectMs, tlsMs, ttfbMs, downloadMs }
 
 - `Authorization`、`Cookie`、`Set-Cookie`；
 - `password`、`token`、`accessToken`、`refreshToken`、`secret`；
-- `captchaCode`、`captchaImage`；
+- `captchaCode`、`captchaImage`、`image`（验证码 data URL）；
 - 邮箱、手机号、凭证、签名等敏感字段。
 
 实现细节：
