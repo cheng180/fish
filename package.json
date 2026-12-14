@@ -19,7 +19,7 @@
     "build:api": "pnpm --filter @fish/api build",
     "build:web": "pnpm --filter @fish/web build"
   },
-  "description": "Fish Farm · 养殖鱼类视频/照片智能分析系统（TypeScript Web/API + Python 模型 + Qt 客户端）",
+  "description": "Fish Farm · 养殖鱼类视频/照片智能分析系统（TypeScript Web/API + Python 模型 + JMeter 性能测试 + Qt 客户端）",
   "homepage": "https://fish.pengweicheng.cn",
   "repository": {
     "type": "git",
@@ -47,6 +47,10 @@
     "fish-farm",
     "docs-driven",
     "skills",
-    "skill-driven"
+    "skill-driven",
+    "jmeter",
+    "performance-testing",
+    "api-testing",
+    "observability"
   ]
 }

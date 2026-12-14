@@ -1,6 +1,6 @@
 # Fish Farm
 
-> Fish Farm：养殖鱼类视频/照片智能分析系统。文档、Skill 与代码一起交付。
+> Fish Farm：养殖鱼类视频/照片智能分析系统。TypeScript Web/API + Python 模型 + **JMeter 5.6.3 性能测试** + Qt 客户端；文档、Skill 与代码一起交付。
 
 ## 在线访问
 
@@ -31,6 +31,7 @@
 | 模型服务 | Python 3.12 + onnxruntime + NumPy + Pillow + imageio-ffmpeg |
 | 桌面客户端 | Qt 6.5 + C++17 + QML + Qt WebEngine |
 | 存储/部署 | MySQL、MinIO、Docker、Nginx、阿里云 ECS、Let's Encrypt |
+| 性能测试 | Apache JMeter 5.6.3、`testing/jmeter` 分层 JMX、站内 `/performance` 快照、`/trace` 调用轨迹 |
 
 代码结构：
 
@@ -41,9 +42,20 @@ packages/contracts/       TypeScript + Zod 前后端共享契约
 apps/desktop/             Qt6 + C++/QML 桌面客户端
 services/model-service/   Python 模型推理 worker
 training/                 Python 训练与模型导出
+testing/                  JMeter 测试计划、分层策略、运行器；/performance 与 /trace 的规范
 ```
 
 GitHub 语言统计里 TypeScript（Web/API/contracts，约 130 个 `.ts/.tsx` 文件）和 Python（模型服务/训练）同时存在；语言栏显示占比会随代码量变化，但技术栈不是单一 Python。
+
+## 测试与性能
+
+Fish Farm 把测试和性能可观察性作为一等交付物，而不是上线后的补丁：
+
+- **JMeter 测试模块**：仓库 [`testing/`](testing/README.md) 包含 Apache JMeter 5.6.3 测试计划（健康、登录、只读矩阵、养殖场写流程、视频异步流、混合读负载、越权负向）、Bat/PowerShell 运行器、验证码/token 辅助和测试规范；
+- **不把 JMeter 装到生产服务器**：JMeter 在测试机/CI 上作为负载发生器执行，生产只跑只读冒烟；`05/03/04` 负载和写流程仅在独立测试环境或批准窗口使用；
+- **站内性能测试**：`/performance` 页由管理员发起低并发只读性能快照，所有登录用户可看响应时间、吞吐量、错误率、三张 JMeter 风格图表和运行历史；
+- **调用轨迹**：`/trace` 页像可回放的调用轨迹一样展示当前浏览器会话的真实 API 请求，包括 HTTP/2 协议、状态、耗时、Resource Timing 瀑布、请求/响应头和脱敏后的 body 预览；
+- 规范：[JMeter 测试](testing/README.md)、[性能测试模块](docs/design/performance-testing.md)、[调用轨迹与脱敏](docs/design/request-tracing.md)。
 
 ## 文档与 Skill 驱动的协作架构
 
