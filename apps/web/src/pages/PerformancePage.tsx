@@ -93,7 +93,7 @@ export function PerformancePage() {
       {notice && <p className="notice success">{notice}</p>}
 
       {user?.role === "ADMIN" ? (
-        <section className="panel">
+        <section className="panel perf-form-panel">
           <div className="panel-heading">
             <div>
               <p className="eyebrow">Read-only probe</p>
@@ -150,7 +150,7 @@ export function PerformancePage() {
             )}
             {summary && (
               <>
-                <div className="stat-grid">
+                <div className="stat-grid perf-stats">
                   <div className="stat-card">
                     <span>总请求</span>
                     <strong>{summary.totalRequests}</strong>

@@ -1,4 +1,12 @@
 /* 性能测试页：只读快照、JMeter 风格三图 */
+.perf-form-panel {
+  min-height: 0;
+}
+
+.perf-stats {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
 .perf-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(150px, 220px)) auto;
@@ -100,6 +108,9 @@
 }
 
 @media (max-width: 900px) {
+  .perf-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .perf-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -109,6 +120,9 @@
 }
 
 @media (max-width: 560px) {
+  .perf-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .perf-form {
     grid-template-columns: 1fr;
   }
