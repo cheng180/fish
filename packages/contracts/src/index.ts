@@ -675,3 +675,66 @@ export const AdminSystemSummarySchema = z.object({
   reports: z.number().int().nonnegative(),
 });
 export type AdminSystemSummary = z.infer<typeof AdminSystemSummarySchema>;
+
+// ---------------------------------------------------------------- 性能测试（站点只读快照）
+export const PerformanceStartSchema = z.object({
+  concurrency: z.coerce.number().int().min(1).max(3).default(2),
+  durationSeconds: z.coerce.number().int().min(5).max(15).default(8),
+});
+export type PerformanceStartRequest = z.infer<typeof PerformanceStartSchema>;
+
+export const PerformanceEndpointStatSchema = z.object({
+  endpoint: z.string().min(1),
+  requests: z.number().int().nonnegative(),
+  errors: z.number().int().nonnegative(),
+  errorRate: z.number().min(0).max(1),
+  avgMs: z.number().nonnegative(),
+  p95Ms: z.number().nonnegative(),
+  maxMs: z.number().nonnegative(),
+});
+export type PerformanceEndpointStat = z.infer<typeof PerformanceEndpointStatSchema>;
+
+export const PerformanceTimelinePointSchema = z.object({
+  second: z.number().int().nonnegative(),
+  requests: z.number().int().nonnegative(),
+  errors: z.number().int().nonnegative(),
+  avgMs: z.number().nonnegative(),
+  p95Ms: z.number().nonnegative(),
+  throughput: z.number().nonnegative(),
+  successThroughput: z.number().nonnegative(),
+});
+export type PerformanceTimelinePoint = z.infer<typeof PerformanceTimelinePointSchema>;
+
+export const PerformanceSummarySchema = z.object({
+  totalRequests: z.number().int().nonnegative(),
+  errorCount: z.number().int().nonnegative(),
+  errorRate: z.number().min(0).max(1),
+  avgMs: z.number().nonnegative(),
+  p50Ms: z.number().nonnegative(),
+  p95Ms: z.number().nonnegative(),
+  p99Ms: z.number().nonnegative(),
+  maxMs: z.number().nonnegative(),
+  throughput: z.number().nonnegative(),
+  successThroughput: z.number().nonnegative(),
+  endpoints: z.array(PerformanceEndpointStatSchema),
+  timeline: z.array(PerformanceTimelinePointSchema),
+});
+export type PerformanceSummary = z.infer<typeof PerformanceSummarySchema>;
+
+export const PerformanceRunSchema = z.object({
+  id: z.string().min(1),
+  status: z.enum(["RUNNING", "FINISHED", "FAILED"]),
+  target: z.string().min(1),
+  concurrency: z.number().int().positive(),
+  durationSeconds: z.number().int().positive(),
+  startedAt: z.string().datetime(),
+  finishedAt: z.string().datetime().nullable(),
+  errorMessage: z.string().nullable(),
+  summary: PerformanceSummarySchema.nullable(),
+});
+export type PerformanceRun = z.infer<typeof PerformanceRunSchema>;
+
+export const PerformanceRunPageSchema = z.object({
+  items: z.array(PerformanceRunSchema),
+});
+export type PerformanceRunPage = z.infer<typeof PerformanceRunPageSchema>;

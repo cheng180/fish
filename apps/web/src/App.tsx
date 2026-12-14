@@ -12,6 +12,7 @@ import { LandingPage } from "./pages/LandingPage.js";
 import { LoginPage } from "./pages/LoginPage.js";
 import { PhotoUploadPage } from "./pages/PhotoUploadPage.js";
 import { ProfilePage } from "./pages/ProfilePage.js";
+import { PerformancePage } from "./pages/PerformancePage.js";
 import { RegisterPage } from "./pages/RegisterPage.js";
 import { RecordsPage } from "./pages/RecordsPage.js";
 import { ReportsPage } from "./pages/ReportsPage.js";
@@ -105,6 +106,7 @@ export function App() {
               <Route path="/tasks" element={<TasksPage />} />
               <Route path="/tasks/:id" element={<TaskDetailPage />} />
               <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/performance" element={<PerformancePage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route element={<RequireRole role="ADMIN" />}>
                 <Route path="/admin" element={<AdminPage />} />

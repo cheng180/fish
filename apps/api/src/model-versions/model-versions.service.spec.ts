@@ -5,12 +5,18 @@ import type { ModelVersionEntity } from "./model-version.entity.js";
 
 function serviceWithDetDefault(): ModelVersionsService {
   const repository = {
-    findOne: async () => ({
-      name: "fish-yolo26-detect",
-      version: "v0.1-smoke",
-      isDefault: true,
-      status: "ACTIVE",
-    }),
+    findOne: async (options: { where?: Record<string, unknown> } = {}) => {
+      if (options.where?.name === "custom") {
+        return { name: "custom", version: "v9", task: "segment", status: "ACTIVE", isDefault: false };
+      }
+      return {
+        name: "fish-yolo26-detect",
+        version: "v0.1-smoke",
+        task: "detect",
+        isDefault: true,
+        status: "ACTIVE",
+      };
+    },
   } as unknown as Repository<ModelVersionEntity>;
   return new ModelVersionsService(repository);
 }

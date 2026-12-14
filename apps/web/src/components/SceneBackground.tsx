@@ -23,6 +23,7 @@ const BMF_BACKGROUNDS: Record<string, string> = {
   "/farms": "blue-carbon-habitats",
   "/photos": "blue-carbon-habitats",
   "/reports": "marine-protected-areas",
+  "/performance": "sustainable-fisheries",
   "/currents": "marine-protected-areas",
 };
 
@@ -36,6 +37,7 @@ export function journeyForPath(pathname: string): string {
   if (pathname.startsWith("/photos")) return BMF_BACKGROUNDS["/photos"];
   if (pathname.startsWith("/tasks")) return BMF_BACKGROUNDS["/tasks"];
   if (pathname.startsWith("/reports")) return BMF_BACKGROUNDS["/reports"];
+  if (pathname.startsWith("/performance")) return BMF_BACKGROUNDS["/performance"];
   if (pathname.startsWith("/currents")) return BMF_BACKGROUNDS["/currents"];
   return BMF_BACKGROUNDS["/register"];
 }

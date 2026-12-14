@@ -17,6 +17,9 @@ import type {
   FarmSummary,
   FarmUpdateRequest,
   JobAttempt,
+  PerformanceRun,
+  PerformanceRunPage,
+  PerformanceStartRequest,
   PhotoAnalysisResponse,
   Report,
   ReportListPage,
@@ -233,4 +236,13 @@ export const apiClient = {
     request<AnalysisJob>(`/admin/jobs/${id}/retry`, { method: "POST" }),
   cancelAdminJob: (id: string) =>
     request<AnalysisJob>(`/admin/jobs/${id}/cancel`, { method: "POST" }),
+
+  // ---------------------------------------------------------------- 性能测试
+  listPerformanceRuns: () => request<PerformanceRunPage>("/performance-tests"),
+  getPerformanceRun: (id: string) => request<PerformanceRun>(`/performance-tests/${id}`),
+  startPerformanceRun: (input: PerformanceStartRequest) =>
+    request<PerformanceRun>("/performance-tests", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
 };

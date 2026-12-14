@@ -1,0 +1,115 @@
+/* 性能测试页：只读快照、JMeter 风格三图 */
+.perf-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(150px, 220px)) auto;
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+
+.perf-form .field {
+  margin: 0;
+}
+
+.perf-form select {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-solid);
+  font: inherit;
+  color: var(--text);
+}
+
+.perf-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  margin-bottom: 14px;
+}
+
+.perf-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 8px;
+}
+
+.perf-chart-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: #f8fbfd;
+}
+
+.perf-chart-card h3 {
+  margin: 0 0 4px;
+  font-size: 0.92rem;
+  color: #173a57;
+}
+
+.perf-chart-card > p {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.perf-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.perf-chart svg text {
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+.perf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.perf-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.perf-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.perf-empty {
+  margin: 20px 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.perf-row-active {
+  background: rgba(59, 143, 180, 0.08);
+}
+
+@media (max-width: 900px) {
+  .perf-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .perf-chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .perf-form {
+    grid-template-columns: 1fr;
+  }
+}
