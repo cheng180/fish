@@ -2,17 +2,23 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { randomUUID } from "node:crypto";
 import { Repository } from "typeorm";
-import {
-  PerformanceRunSchema,
-  PerformanceStartSchema,
-  type PerformanceEndpointStat,
-  type PerformanceRun,
-  type PerformanceStartRequest,
-  type PerformanceSummary,
-  type PerformanceTimelinePoint,
+import { z } from "zod";
+import type {
+  PerformanceEndpointStat,
+  PerformanceRun,
+  PerformanceStartRequest,
+  PerformanceSummary,
+  PerformanceTimelinePoint,
 } from "@fish/contracts";
 import { conflict, notFound, parseOrThrow } from "../common/api-error.js";
 import { PerformanceRunEntity } from "./performance-run.entity.js";
+
+// 运行期只依赖本地 schema：旧服务器上的 @fish/contracts 可能是上一版构建，
+// 不能因为新增契约导出就让 API 启动失败。
+const LocalStartSchema = z.object({
+  concurrency: z.coerce.number().int().min(1).max(3).default(2),
+  durationSeconds: z.coerce.number().int().min(5).max(15).default(8),
+});
 
 type Sample = {
   timestampMs: number;
@@ -41,7 +47,7 @@ export class PerformanceService {
     authorization: string | undefined,
     input: unknown,
   ): Promise<PerformanceRun> {
-    const request: PerformanceStartRequest = parseOrThrow(PerformanceStartSchema, input ?? {});
+    const request: PerformanceStartRequest = parseOrThrow(LocalStartSchema, input ?? {});
     // 进程重启或容器重启后可能留下 RUNNING 记录；超过 2 分钟视为失败，避免永久阻塞。
     await this.runs
       .createQueryBuilder()
@@ -230,7 +236,7 @@ export class PerformanceService {
   }
 
   private toRun(entity: PerformanceRunEntity): PerformanceRun {
-    return PerformanceRunSchema.parse({
+    return {
       id: entity.id,
       status: entity.status,
       target: entity.target,
@@ -239,8 +245,8 @@ export class PerformanceService {
       startedAt: entity.startedAt.toISOString(),
       finishedAt: entity.finishedAt?.toISOString() ?? null,
       errorMessage: entity.errorMessage,
-      summary: entity.summary,
-    });
+      summary: entity.summary as PerformanceSummary | null,
+    };
   }
 
   private rate(part: number, total: number): number {
