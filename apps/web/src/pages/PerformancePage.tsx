@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import type { PerformanceRun } from "@fish/contracts";
 import { ApiError, apiClient } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.js";
@@ -87,6 +88,9 @@ export function PerformancePage() {
           站内只读性能快照：低并发访问健康检查、当前用户、养殖场、报告和模型目录，展示响应时间、吞吐量和接口对比。
           完整压测仍由仓库 <code>testing/jmeter</code> 在测试机/CI 执行，不占用生产服务器。
         </p>
+        <div className="perf-hero-actions">
+          <Link className="ghost-button compact" to="/trace">查看当前会话调用轨迹</Link>
+        </div>
       </section>
 
       {error && <p className="notice error">{error}</p>}

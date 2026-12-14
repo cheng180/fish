@@ -1,0 +1,336 @@
+/* 调用轨迹页：时间线 + 详情 + 耗时瀑布 */
+.trace-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.trace-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.trace-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 170px 150px auto;
+  gap: 14px;
+  align-items: end;
+  margin: 18px 0;
+}
+
+.trace-toolbar .field {
+  margin: 0;
+}
+
+.trace-toolbar select {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-solid);
+  font: inherit;
+  color: var(--text);
+}
+
+.trace-toolbar-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.trace-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.trace-list-panel,
+.trace-detail-panel {
+  min-height: 0;
+  padding: 18px;
+}
+
+.trace-list-heading {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.trace-list {
+  display: grid;
+  gap: 8px;
+  max-height: 72vh;
+  overflow: auto;
+  padding-right: 3px;
+}
+
+.trace-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: #fbfdff;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.trace-item:hover {
+  border-color: #9ec8da;
+  background: #f4faff;
+}
+
+.trace-item--active {
+  border-color: #3b8fb4;
+  background: #edf7fc;
+  box-shadow: 0 0 0 1px rgba(59, 143, 180, 0.15);
+}
+
+.trace-method {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: #5b7f95;
+}
+
+.trace-method--get { background: #2f8fae; }
+.trace-method--post { background: #3c8a5d; }
+.trace-method--patch { background: #b17a2e; }
+.trace-method--delete { background: #b34b4f; }
+
+.trace-item-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.trace-item-main strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.trace-item-main small,
+.trace-item-side small {
+  color: var(--text-soft);
+  font-size: 0.69rem;
+}
+
+.trace-item-side {
+  display: grid;
+  gap: 3px;
+  justify-items: end;
+}
+
+.trace-status {
+  display: inline-flex;
+  min-width: 36px;
+  justify-content: center;
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.trace-status--ok { color: #1f6e4b; background: #e3f5eb; }
+.trace-status--warn { color: #8c5a16; background: #fff1db; }
+.trace-status--error { color: #a13737; background: #fde8e8; }
+
+.trace-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trace-detail-head > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.trace-detail-head h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.trace-ok-note,
+.trace-error-note {
+  margin: 12px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+}
+
+.trace-ok-note { color: #1f6e4b; background: #e9f7ef; }
+.trace-error-note { color: #9b3636; background: #fbe9e9; }
+
+.trace-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 14px 0 8px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.trace-meta strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.trace-meta code {
+  font-size: 0.7rem;
+  overflow-wrap: anywhere;
+}
+
+.trace-url {
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.trace-detail-panel h3 {
+  margin: 18px 0 8px;
+  font-size: 0.8rem;
+  color: #2d4d65;
+  letter-spacing: 0.03em;
+}
+
+.trace-waterfall {
+  display: grid;
+  gap: 7px;
+}
+
+.trace-phase {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) 68px;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.trace-phase-track {
+  height: 7px;
+  border-radius: 99px;
+  background: #e6eef4;
+  overflow: hidden;
+}
+
+.trace-phase-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3b8fb4, #e0a43b);
+}
+
+.trace-phase small {
+  text-align: right;
+  color: var(--text-soft);
+}
+
+.trace-headers {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: #fafcfe;
+}
+
+.trace-headers > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.38fr) minmax(0, 1fr);
+  gap: 10px;
+  font-size: 0.7rem;
+}
+
+.trace-headers dt {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.trace-headers dd {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.trace-preview {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: #0b2335;
+  color: #d9f1ff;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.trace-muted {
+  color: var(--text-soft);
+  font-size: 0.72rem;
+}
+
+@media (max-width: 1000px) {
+  .trace-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .trace-toolbar-actions {
+    justify-content: flex-start;
+  }
+  .trace-layout {
+    grid-template-columns: 1fr;
+  }
+  .trace-list {
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 640px) {
+  .trace-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trace-toolbar {
+    grid-template-columns: 1fr;
+  }
+  .trace-detail-panel {
+    padding: 14px;
+  }
+  .trace-phase {
+    grid-template-columns: 74px minmax(0, 1fr) 58px;
+  }
+}

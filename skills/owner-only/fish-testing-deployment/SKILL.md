@@ -19,6 +19,7 @@ description: Use only for fish integration testing, fixed-video acceptance, Type
 - 测试模块独立于业务代码，通过 HTTP 契约验证部署环境；入口见 [testing/README.md](../../../testing/README.md)。
 - JMeter 只作为客户端/CI 负载发生器，**不要上传到生产服务器**；生产服务器只接受请求。
 - 测试分层：L1 健康/登录/越权，L2 只读 API，L3 staging 写流程/视频，L4 混合读负载，L5 UI E2E。
+- 运行时透明化：`/trace` 页面记录当前浏览器会话的 fetch 调用（协议、状态、耗时、Resource Timing 瀑布、脱敏头和 body 预览）；规范见 `docs/design/request-tracing.md`。不得记录 Authorization、Cookie、密码、token、验证码、邮箱/手机号。
 - JMX 不写死 host/账号/token；运行器用 `-J` 属性注入，凭据只放环境变量/CI secret。
 - 生产默认只跑 `00`/`01`/`02`/`06`；`03`/`04`/`05` 需要 `-AllowWrites` 或独立环境。
 - 发布前至少跑 `pnpm test`、`00-health`、`02-farm-read`，并保留脱敏证据。

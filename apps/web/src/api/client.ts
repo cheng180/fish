@@ -29,6 +29,7 @@ import type {
   VideoAsset,
   VideoPage,
 } from "@fish/contracts";
+import { recordHttpTrace } from "../lib/http-trace.js";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
 const TOKEN_STORAGE_KEY = "fish.accessToken";
@@ -65,20 +66,114 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  const response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  const rawUrl = `${API_BASE_URL}${path}`;
+  const url = (() => {
+    try {
+      return new URL(rawUrl, globalThis.location?.href ?? "http://localhost").toString();
+    } catch {
+      return rawUrl;
+    }
+  })();
+  const method = (init?.method ?? "GET").toUpperCase();
+  const startedAt = Date.now();
+  const startedPerf = globalThis.performance?.now?.() ?? 0;
+  const requestHeaders = Object.fromEntries(headers.entries());
+  const requestBodyPreview =
+    typeof init?.body === "string"
+      ? init.body
+      : init?.body instanceof FormData
+        ? "[multipart/form-data]"
+        : undefined;
+
+  let response: Response;
+  try {
+    response = await fetch(url, { ...init, headers });
+  } catch (error) {
+    recordHttpTrace({
+      method,
+      path,
+      url,
+      status: 0,
+      ok: false,
+      startedAt,
+      startedPerf,
+      durationMs: Date.now() - startedAt,
+      requestHeaders,
+      requestBodyPreview,
+      failure: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
+  }
+
+  const raw = await response.text();
+  const durationMs = Date.now() - startedAt;
+  // Resource Timing 在 fetch Promise 结束后才进入条目；让出一个宏任务再读取协议/阶段耗时。
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const responseHeaders = Object.fromEntries(response.headers.entries());
+  const responseBytes = raw ? new Blob([raw]).size : 0;
+  let payload: unknown;
+  try {
+    payload = raw ? JSON.parse(raw) : undefined;
+  } catch {
+    recordHttpTrace({
+      method,
+      path,
+      url,
+      status: response.status,
+      ok: response.ok,
+      startedAt,
+      startedPerf,
+      durationMs,
+      requestHeaders,
+      responseHeaders,
+      requestBodyPreview,
+      responseBodyPreview: raw,
+      responseBytes,
+      failure: "响应不是合法 JSON",
+    });
+    throw new Error(`响应不是合法 JSON：${path}`);
+  }
 
   if (!response.ok) {
-    const payload = (await response.json().catch(() => undefined)) as
-      | { code?: string; message?: string }
-      | undefined;
+    recordHttpTrace({
+      method,
+      path,
+      url,
+      status: response.status,
+      ok: false,
+      startedAt,
+      startedPerf,
+      durationMs,
+      requestHeaders,
+      responseHeaders,
+      requestBodyPreview,
+      responseBodyPreview: raw,
+      responseBytes,
+    });
+    const failurePayload = payload as { code?: string; message?: string } | undefined;
     throw new ApiError(
       response.status,
-      payload?.code ?? "HTTP_ERROR",
-      payload?.message ?? `Request failed with status ${response.status}`,
+      failurePayload?.code ?? "HTTP_ERROR",
+      failurePayload?.message ?? `Request failed with status ${response.status}`,
     );
   }
 
-  return response.json() as Promise<T>;
+  recordHttpTrace({
+    method,
+    path,
+    url,
+    status: response.status,
+    ok: true,
+    startedAt,
+    startedPerf,
+    durationMs,
+    requestHeaders,
+    responseHeaders,
+    requestBodyPreview,
+    responseBodyPreview: raw,
+    responseBytes,
+  });
+  return payload as T;
 }
 
 function queryString(params: Record<string, string | number | undefined>): string {
@@ -93,12 +188,72 @@ function queryString(params: Record<string, string | number | undefined>): strin
 /** 需要 Bearer 的二进制资源（养殖场照片、结果视频）先取 blob，再交给 <img>/<video>。 */
 async function fetchBlobUrl(path: string): Promise<string | undefined> {
   const token = getAccessToken();
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-  });
-  if (!response.ok) return undefined;
-  const blob = await response.blob();
-  return URL.createObjectURL(blob);
+  const rawUrl = `${API_BASE_URL}${path}`;
+  const url = (() => {
+    try {
+      return new URL(rawUrl, globalThis.location?.href ?? "http://localhost").toString();
+    } catch {
+      return rawUrl;
+    }
+  })();
+  const startedAt = Date.now();
+  const startedPerf = globalThis.performance?.now?.() ?? 0;
+  const requestHeaders: Record<string, string> = {};
+  if (token) requestHeaders.Authorization = `Bearer ${token}`;
+  try {
+    const response = await fetch(url, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+    const responseHeaders = Object.fromEntries(response.headers.entries());
+    if (!response.ok) {
+      recordHttpTrace({
+        method: "GET",
+        path,
+        url,
+        status: response.status,
+        ok: false,
+        startedAt,
+        startedPerf,
+        durationMs: Date.now() - startedAt,
+        requestHeaders,
+        responseHeaders,
+        kind: "blob",
+      });
+      return undefined;
+    }
+    const blob = await response.blob();
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    recordHttpTrace({
+      method: "GET",
+      path,
+      url,
+      status: response.status,
+      ok: true,
+      startedAt,
+      startedPerf,
+      durationMs: Date.now() - startedAt,
+      requestHeaders,
+      responseHeaders,
+      responseBytes: blob.size,
+      kind: "blob",
+    });
+    return URL.createObjectURL(blob);
+  } catch (error) {
+    recordHttpTrace({
+      method: "GET",
+      path,
+      url,
+      status: 0,
+      ok: false,
+      startedAt,
+      startedPerf,
+      durationMs: Date.now() - startedAt,
+      requestHeaders,
+      kind: "blob",
+      failure: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
+  }
 }
 
 export const apiClient = {

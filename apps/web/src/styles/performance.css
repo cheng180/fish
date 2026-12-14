@@ -1,4 +1,11 @@
 /* 性能测试页：只读快照、JMeter 风格三图 */
+.perf-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
 .perf-form-panel {
   min-height: 0;
 }
