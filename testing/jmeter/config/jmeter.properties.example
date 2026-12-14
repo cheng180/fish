@@ -1,0 +1,23 @@
+# Fish Farm JMeter example properties.
+# Copy and fill values in your local/CI environment; never commit real passwords/tokens.
+protocol=https
+host=fish.pengweicheng.cn
+port=443
+
+# For 01-auth.jmx only. Prefer environment variables FISH_USERNAME/FISH_PASSWORD.
+# username=test-user
+# password=********
+
+# Optional: reuse a token for 02/03/05 instead of logging in.
+# accessToken=...
+
+# Defaults for plans.
+threads=1
+rampUp=1
+loops=1
+duration=0
+thinkMs=300
+
+# Write plans are staging-only; the runner additionally requires -AllowWrites.
+# For 04-video-flow.jmx: absolute path to a short MP4.
+# videoFile=D:\fixtures\short-fish.mp4
