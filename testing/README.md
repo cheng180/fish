@@ -51,6 +51,8 @@ testing/
 
 JMeter **只覆盖 L1–L4**；3D 转场、Canvas 视觉、移动端布局等 DOM/WebGL 行为不能靠 JMeter 断言，应放到 L5，避免把负载工具当 UI 测试工具。
 
+> 最近一次只读阶梯压测记录：[`docs/reports/2026-12-15-fish-read-load/README.md`](../docs/reports/2026-12-15-fish-read-load/README.md)。当前观测在本机 JMeter 组合下 100 并发延迟拐点、250+ 出现 TLS/连接握手错误；受本地客户端吞吐限制，尚不能据此认定服务器极限。
+
 > 前端运行时调用可见性由 [`docs/design/request-tracing.md`](../docs/design/request-tracing.md) 定义：`/trace` 页面采集当前浏览器会话的 API 协议、状态、耗时、Resource Timing 分阶段瀑布和脱敏后的请求/响应预览；它与 [`/performance`](../docs/design/performance-testing.md) 的只读快照、`testing/jmeter` 的压测三者互补。
 
 ## 快速开始（Windows）
