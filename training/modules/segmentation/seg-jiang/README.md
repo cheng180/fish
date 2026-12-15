@@ -216,6 +216,7 @@ pwsh scripts/upload-model-minio.ps1 `
 | modelId | 日期 | 优化点 | mask mAP50 (test) | 状态 | 记录 |
 |---|---|---|---|---|---|
 | `seg-jiang-baseline-20261213` | 2026-12-13 | 基线复现（50 ep） | 0.9339 | 完成 | [EXP-20261213-01](../../../../docs/model/EXP-20261213-01-seg-jiang-baseline.md) |
+| `seg-jiang-mosaic-20261215` | 2026-12-15 | mosaic 0.8 + close_mosaic 10（3 seeds） | 0.8117±0.0030（val，mask） | 候选：+0.0222，已入库 | [EXP-20261215-01](../../../../docs/model/EXP-20261215-01-seg-jiang-mosaic-seeds.md) |
 
 ---
 

@@ -1,0 +1,138 @@
+{
+  "modelId": "seg-jiang-mosaic-20261215",
+  "displayName": "seg-jiang · mosaic 增强 · 2026-12-15 · val mask mAP50-95 0.8117±0.0030（3 seeds）",
+  "module": "seg",
+  "task": "segment",
+  "experiment": "EXP-20261215-01",
+  "createdAt": "2026-12-15",
+  "dataset": {
+    "name": "Fish1 v1",
+    "source": "https://universe.roboflow.com/yolov8-z3vfi/fish1-pv4ki",
+    "license": "CC BY 4.0",
+    "variant": "12-class source, dropped caoyu/xunyu -> 10 classes, grouped split",
+    "images": 2846,
+    "instances": 3143,
+    "split": {
+      "train": 2278,
+      "val": 284,
+      "test": 284
+    }
+  },
+  "classes": [
+    {
+      "id": 0,
+      "name": "heiyu",
+      "zh": "黑鱼"
+    },
+    {
+      "id": 1,
+      "name": "jiyu",
+      "zh": "鲫鱼"
+    },
+    {
+      "id": 2,
+      "name": "lianyu",
+      "zh": "鲢鱼"
+    },
+    {
+      "id": 3,
+      "name": "luofeiyu",
+      "zh": "罗非鱼"
+    },
+    {
+      "id": 4,
+      "name": "luyu",
+      "zh": "鲈鱼"
+    },
+    {
+      "id": 5,
+      "name": "nianyu",
+      "zh": "鲶鱼"
+    },
+    {
+      "id": 6,
+      "name": "qingdaofu",
+      "zh": "清道夫"
+    },
+    {
+      "id": 7,
+      "name": "xiahuyu",
+      "zh": "虾虎鱼"
+    },
+    {
+      "id": 8,
+      "name": "yongyu",
+      "zh": "鳙鱼"
+    },
+    {
+      "id": 9,
+      "name": "ziyu",
+      "zh": "鲻鱼"
+    }
+  ],
+  "input": {
+    "imgsz": 640,
+    "format": "NCHW RGB 0-1"
+  },
+  "weights": {
+    "pt": {
+      "file": "best.pt",
+      "bytes": 6616349,
+      "sha256": "9cdec47a3c6b118fd6788c4ecc2f7e0c1dec801f9bcc95bcaa56fe87948c9d1b"
+    },
+    "onnx": {
+      "file": "best.onnx",
+      "bytes": 11134899,
+      "sha256": "cba2d9b107e04848e37ebcf8b143d9da71cdc1a613ede80d0bef78fb82d3b788",
+      "opset": 17
+    }
+  },
+  "metrics": {
+    "val": {
+      "box": {
+        "mAP50-95": 0.7901
+      },
+      "mask": {
+        "mAP50-95": 0.8117,
+        "std": 0.003
+      },
+      "seeds": {
+        "mosaic": [
+          0.8139,
+          0.8082,
+          0.8129
+        ],
+        "baseline": [
+          0.7911,
+          0.7818,
+          0.7954
+        ]
+      },
+      "note": "mosaic 3 seeds mean±std；seed0 单次 val mask 0.8139（ONNX 由 seed0 权重导出）"
+    },
+    "test": {
+      "mask": {
+        "mAP50-95": 0.8656
+      },
+      "note": "仅 seed0 测得；test 284 张、接近上限"
+    }
+  },
+  "artifactUri": "pending（部署侧填写）",
+  "outputContract": {
+    "schemaVersion": "seg-1.0",
+    "task": "segment",
+    "instances": [
+      "classId",
+      "className",
+      "score",
+      "box",
+      "mask"
+    ]
+  },
+  "limitations": [
+    "3 seeds 结论来自同一切分；test 仅 284 张，跨集增益未确认",
+    "弱类 luofeiyu 仍偏低（val mask 约 0.40-0.45）",
+    "ONNX 权重为 seed0（val 0.8139），非三种子平均模型",
+    "仅在 Fish1 同源数据训练，未做水下/真实场景验证"
+  ]
+}
