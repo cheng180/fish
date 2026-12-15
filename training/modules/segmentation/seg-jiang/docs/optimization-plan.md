@@ -22,6 +22,16 @@ val mask mAP50-95 **0.7911**，test 0.8669；弱类 `heiyu` 0.5307、`luofeiyu` 
 | O5 | `seg-jiang-imgsz768` | imgsz 768 + batch 8 | 未跑 | 未跑 | 待跑（弱类小目标优先） |
 | O6 | `seg-jiang-yolo26s` | yolo26s-seg + batch 8 | 未跑 | 未跑 | 待跑（容量验证） |
 
+## 2.1 种子复跑结果（2026-12-15）
+
+| 组 | seed0 | seed1 | seed2 | mean ± std |
+|---|---|---|---|---|
+| baseline val mask | 0.7911 | 0.7818 | 0.7954 | 0.7894 ± 0.0070 |
+| mosaic val mask | 0.8139 | 0.8082 | 0.8129 | **0.8117 ± 0.0030** |
+
+mosaic 三种子各自 > 对应基线种子，均值 **+0.0222**（约为基线 std 的 3 倍）→ **确认有效**，
+交付 `weights/seg-jiang-mosaic-20261215/`（seed0 权重导出 ONNX 640）；test 未提升，保留意见。
+
 ## 3. 下一步（优先级）
 
 1. **mosaic seed 1 复跑** + **基线 seed 1 复跑**（各约 40 分钟）→ 估计种子噪声，确认 mosaic 是否真实有效；
