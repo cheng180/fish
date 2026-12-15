@@ -4,6 +4,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "testing/**"
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "LICENSE"
 
 permissions:
   contents: read
@@ -70,10 +76,24 @@ jobs:
           scp -o StrictHostKeyChecking=accept-new -i ~/.ssh/fish_deploy \
             fish-api-dist.tar.gz \
             fish-worker-src.tar.gz \
-            fish-web.tar.gz \
             deploy/aliyun/docker-compose.yml \
             deploy/aliyun/deploy-on-server.sh \
             "$SERVER_USER@$SERVER_HOST:/home/ecs-user/fish/"
+
+      - name: Sync web incrementally
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/fish_deploy
+          chmod 600 ~/.ssh/fish_deploy
+          mkdir -p web-dist
+          tar -xzf fish-web.tar.gz -C web-dist
+          rsync -az --delete \
+            -e "ssh -o StrictHostKeyChecking=accept-new -i ~/.ssh/fish_deploy" \
+            web-dist/ "$SERVER_USER@$SERVER_HOST:/home/ecs-user/fish/web-staging/"
 
       - name: Run remote deploy
         env:

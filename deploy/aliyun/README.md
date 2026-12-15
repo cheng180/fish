@@ -149,8 +149,8 @@ curl -sS https://fish.pengweicheng.cn/api/v1/auth/register/email-code \
 流程：
 
 1. CI 构建 `@fish/contracts`、API、Web；
-2. API 打包为 hoisted 部署目录，worker 上传源码，Web 打 dist tar；
-3. SSH 上传三个产物 + `docker-compose.yml` + `deploy-on-server.sh`；
+2. API 打包为 dist、worker 上传源码、Web 打 dist tar；
+3. SSH 上传 API dist、worker 源码、compose 和部署脚本；Web 用 `rsync` 增量同步到 `/home/ecs-user/fish/web-staging/`，只传输变化文件；
 4. 服务器替换 `api-app`、`worker-app/model_service`、`/var/www/fish`；
 5. 先重启 API 并轮询 health，成功后再重启 worker；
 6. API 健康失败时自动恢复上一份 `api-app` 并退出。
@@ -166,6 +166,8 @@ SERVER_SSH_KEY   专用 ed25519 私钥（公钥已加到服务器 ~/.ssh/authori
 说明：
 
 - 自动部署使用**预构建产物 + bind mount**，不在 2C/1.6G 服务器上拉取 600MB 级镜像；GHCR 镜像仍由 `publish-ghcr.yml` 单独发布，供外部使用。
+- Web 使用 `rsync -az --delete` 到 `web-staging`，再由部署脚本 `sudo rsync -a --delete` 到 `/var/www/fish`；避免每次上传约 141MB 的完整前端包。
+- `push main` 时 `docs/**`、`testing/**`、`README.md`、`CONTRIBUTING.md`、`LICENSE` 变更不触发部署；需要人工触发时使用 `workflow_dispatch`。
 - 部署会直接更新生产；`main` 的规则集要保留 PR + review，不要把自动部署当成绕过评审的理由。
 - 前端替换前会保留 `/var/www/fish.prev`；API 失败自动回滚 `api-app`。
 

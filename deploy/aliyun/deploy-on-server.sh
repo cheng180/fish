@@ -28,16 +28,16 @@ sudo chown -R ecs-user:ecs-user worker-app/model_service
 echo "[deploy] recreate api"
 docker compose up -d --force-recreate api
 
-echo "[deploy] extract web"
-rm -rf /tmp/fish-web-deploy
-mkdir -p /tmp/fish-web-deploy
-tar -xzf fish-web.tar.gz -C /tmp/fish-web-deploy
+echo "[deploy] sync web from staging"
+if [ ! -f /home/ecs-user/fish/web-staging/index.html ]; then
+  echo "[deploy] web-staging/index.html missing; run the incremental web sync first" >&2
+  exit 1
+fi
 sudo rm -rf /var/www/fish.prev
 if [ -d /var/www/fish ]; then
   sudo cp -a /var/www/fish /var/www/fish.prev
 fi
-sudo rm -rf /var/www/fish/*
-sudo cp -a /tmp/fish-web-deploy/. /var/www/fish/
+sudo rsync -a --delete /home/ecs-user/fish/web-staging/ /var/www/fish/
 sudo chown -R www-data:www-data /var/www/fish
 sudo nginx -t
 sudo systemctl reload nginx
