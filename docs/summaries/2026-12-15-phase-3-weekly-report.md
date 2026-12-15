@@ -3,25 +3,25 @@
 > 阶段：Phase 3（2026-12-09 ~ 2026-12-15）
 > 仓库：[cheng180/fish](https://github.com/cheng180/fish)
 > 团队：程鹏炜、刘海洋、姜瀚镇、潘禹恒
-> 关键词：BMF 海洋首页 · 阿里云上线 · 桌面客户端 · JMeter 性能测试 · 调用轨迹 · seg 调优
+> 关键词：BMF 海洋首页 · 阿里云上线 · 桌面客户端 · JMeter 性能测试 · 调用轨迹 · seg 调优 · EXP-25 交叉评测
 
 ---
 
 ## 0. 总结
 
-本周完成从“可演示”到“可上线、可测试、可观察”的关键推进：Fish Farm 上线阿里云并接入三项目控制台；BMF 海洋首页、三条路线与登录转场完成；Qt 桌面客户端发布 v0.2.2；新增 JMeter 分层测试模块、站内性能快照 `/performance` 和调用轨迹 `/trace`；完成只读阶梯压测与第一轮 seg 调优实验。
+本周完成从“可演示”到“可上线、可测试、可观察”的关键推进：Fish Farm 上线阿里云并接入三项目控制台；BMF 海洋首页、三条路线与登录转场完成；Qt 桌面客户端发布 v0.2.2；新增 JMeter 分层测试模块、站内性能快照 `/performance` 和调用轨迹 `/trace`；完成只读阶梯压测、seg mosaic 三种子确认与 EXP-25 上游模型交叉评测。
 
 | 指标 | 本周数值 |
 |---|---|
-| 提交 | 165 commits（程鹏炜 112 / 刘海洋 39 / 姜瀚镇 14） |
-| 合并提交 | 34 个 merge 提交（含分支合并） |
-| 工作报告 | `docs/reports` 新增 14 个目录；另有 Fish Farm 只读压测记录、实验六拓展报告 |
+| 提交 | 170 commits（程鹏炜 114 / 刘海洋 39 / 姜瀚镇 16 / 潘禹恒 1） |
+| 合并提交 | 36 个 merge 提交（含分支合并） |
+| 工作报告 | `docs/reports` 新增 16 个目录；另有 Fish Farm 只读压测记录、实验六拓展报告 |
 | 应用交付 | BMF 海洋首页与入口、阿里云上线、桌面客户端 v0.2.2、`/performance`、`/trace` |
 | 测试 | JMeter 7 个计划；站内 2×8 s 快照 1027 请求 / 0 错误；只读阶梯测到 250/300 并发 |
-| 模型 | seg-jiang 十类基线 test mask mAP50 0.9339 / mAP50-95 0.8669；mosaic 调优 val +0.0228 |
+| 模型 | seg-jiang 十类基线 test mask mAP50 0.9339 / mAP50-95 0.8669；mosaic 三种子 val +0.0222 并交付候选；EXP-25 复现 cls、发现 det 选型不能直接迁移 |
 | 文档规范 | JMeter 测试规范、性能测试模块设计、调用轨迹/脱敏规范、部署与压测记录 |
 
-本周新增提交按 Git 作者统计为：cheng180（程鹏炜）112、lhy（刘海洋）39、lain20010（姜瀚镇）14；潘禹恒本周没有新增提交，上周 `seg_pan` 交付保持可用。
+本周新增提交按 Git 作者统计为：cheng180（程鹏炜）114、lhy（刘海洋）39、lain20010（姜瀚镇）16、PUUJ-hue（潘禹恒）1。上周 `seg_pan` 交付保持可用，本周潘禹恒补做 EXP-25 上游模型交叉评测。
 
 <img src="images/weekly/frontend/fish-bmf-home-01.jpg" alt="BMF 海洋首页：三条路线的统一入口" width="720" loading="lazy">
 
@@ -37,7 +37,8 @@
 | 站内性能与运行时透明化 | `/performance` 管理员只读快照 + 三图；`/trace` 实际调用轨迹 + 脱敏 | 完成 |
 | 只读阶梯压测 | 1~300 并发分档测试；识别 100 并发延迟拐点、250+ TLS/连接失败 | 完成，受本机客户端限制 |
 | Qt 桌面客户端 v0.2.2 | 远程 API、验证码、自动登录、拖放、统一 UI、MSI 打包 | 完成 |
-| seg-jiang 基线与训练策略 | 十类基线复现；mosaic/copy_paste/AdamW 单变量对照 | 完成，结论有单种子限制 |
+| seg-jiang 基线与训练策略 | 十类基线复现；mosaic/copy_paste/AdamW 单变量对照；mosaic 三种子确认并交付候选 | 完成，mosaic test 未提升 |
+| 上游模型独立复测（EXP-25） | cls-exp006-seed0 复现；det-005~009 RAS 跨任务与 7 段视频画廊评测 | 完成，det 选型不能直接迁移 |
 | 模型目录接入 | 新增模型目录 API 与默认模型 seed | 完成，前端选择器待做 |
 | 文档、规范与报告 | 设计文档、测试报告、周报、实验六拓展章节 | 完成 |
 
@@ -49,8 +50,8 @@
 |---|---|---|
 | 程鹏炜 | Web/API、阿里云部署、CI/CD、测试与可观察性、文档规范 | BMF 首页与转场、阿里云上线、JMeter 模块、`/performance`、`/trace`、压测、README/实验报告 |
 | 刘海洋 | Qt6 桌面客户端 | 远程化、验证码、自动登录、凭据保护、UI 体系、v0.2.2 安装包与发布 |
-| 姜瀚镇 | `seg` 十类实例分割 | seg-jiang 基线复现、弱类分析、mosaic/copy_paste/AdamW 调优与负结果记录 |
-| 潘禹恒 | `seg_pan` 水下增强延续 | 本周无新增提交；上周代码/权重继续作为水下增强参考 |
+| 姜瀚镇 | `seg` 十类实例分割 | seg-jiang 基线复现、弱类分析、mosaic/copy_paste/AdamW 调优、三种子确认与候选模型 |
+| 潘禹恒 | `det`/`cls` 上游模型交叉评测 | EXP-25：cls-exp006-seed0 复现、det-005~009 RAS 压力测试、视频画廊与速度评测 |
 
 协作规则不变：一人一模块、共享文件单独 PR、工作必须有报告与证据；原始报告放 `docs/reports/`，阶段汇总放 `docs/summaries/`。AI Agent（DSH）参与前端、部署、测试与文档整理，但结论仍以仓库报告、PR 和 Git 记录为准。
 
@@ -162,17 +163,30 @@
 - 基线指标：val box mAP50 0.8611 / mask mAP50 0.8583 / mask mAP50-95 0.7931；test box mAP50 0.9331 / mask mAP50 0.9339 / mask mAP50-95 0.8669；
 - 弱类：`heiyu` val mask 0.5307，`luofeiyu` val mask 0.3729（recall 0.351）；test 仅 284 张且分布更均衡，test 高于 val 不能当作泛化更好；
 - 单变量调优：mosaic+close_mosaic val mask 0.8139（+0.0228），test 0.8656（−0.0013）；copy_paste val 0.7828（−0.0083）、AdamW val 0.7761（−0.0150），均记为负结果；YOLO26 的 TTA 自动回退，记为不可用；
-- 限制：单 seed、test 偏小、未做跨域/水下验证、权重未入库；mosaic 需 seed 1 复跑确认后再导出 ONNX。
+- 三种子确认：补跑 seed 1/2 后，baseline val mask 0.7894±0.0070，mosaic **0.8117±0.0030**，差值 **+0.0222**；三个种子分别为 +0.0228 / +0.0264 / +0.0175，均高于对应基线；
+- 交付：导出 mosaic seed0 ONNX（640、opset 17）并入库 `seg-jiang-mosaic-20261215`；弱类 `heiyu` 稳定提升（约 0.53→0.61），`luofeiyu` 提升但波动（0.37→0.40~0.45）；
+- 限制：mosaic 的 test 未提升（seed0 0.8656 vs 0.8669），权重是 seed0 而非三种子平均；未做跨域/水下验证，MinIO/artifactUri 未填。
 
 <img src="images/weekly/model/model-segjiang-01-per-class.png" alt="seg-jiang 基线分类别 mask mAP50-95" width="560" loading="lazy">
 <img src="images/weekly/model/model-segjiang-02-mask-comparison.png" alt="mosaic / copy_paste / AdamW 调优对照" width="560" loading="lazy">
 <img src="images/weekly/model/model-segjiang-03-weak-classes.png" alt="seg-jiang 弱类 mask mAP50-95" width="560" loading="lazy">
+<img src="images/weekly/model/model-segjiang-04-mosaic-seeds.png" alt="seg-jiang mosaic 三种子 val mask 对比" width="560" loading="lazy">
 
-细节见 [seg-jiang 基线报告](../reports/2026-12-13-姜瀚镇-分割基线复现与弱类分析/工作报告.md) 与 [调优报告](../reports/2026-12-14-姜瀚镇-分割调优-训练策略/工作报告.md)。
+细节见 [seg-jiang 基线报告](../reports/2026-12-13-姜瀚镇-分割基线复现与弱类分析/工作报告.md)、[调优报告](../reports/2026-12-14-姜瀚镇-分割调优-训练策略/工作报告.md) 与 [mosaic 多种子确认报告](../reports/2026-12-15-姜瀚镇-分割mosaic多种子确认/工作报告.md)。
 
-### 3.4 潘禹恒
+### 3.4 潘禹恒：EXP-25 上游模型交叉评测
 
-本周没有新增提交或工作报告；上周交付的 `seg_pan/` 水下退化增强代码、权重索引与 E0/E1 对照记录继续作为当前分割实验的参考。
+- 范围：对上游 2026-12-13 新入库的 `cls-exp006-seed0` 与 `det-005~009` 做独立复现和外部压力测试；不改代码/权重；
+- cls 复现：val mAP50-95 **0.7092**（上游 0.7093）、test **0.6525**（上游 0.6525），ONNX 与 PT 输出最高类分数差 7e-5，基本完全复现；
+- det 跨任务：`det-005~009` 在 RAS-MortDB grouped test（508 图 / 1819 框）上按类无关评测，AP50 仅 0.0129~0.0214、召回约 2%，在这批 live/dead 数据上“等于看不见鱼”；上游选型 `det-008` 不能直接照搬；
+- 视频画廊：7 段 358 帧、conf 0.25 下，`det-005` 总框数 844、平均 2.36 框/帧，`det-008` 总框数 260、平均 0.73 框/帧；det-005 更敏感、det-008 更保守，阈值扫描也确认差距不是阈值造成；
+- 速度：RTX 4060 Laptop 端到端（含前处理 + NMS）84 帧 1280×720，det-005 65.6 FPS、det-008 57.4 FPS、det-009 42.0 FPS；
+- 发现：上游 EXP-006 正文与权重 README 的 seed0 数字不一致（实测支持 README），已建议对齐；画廊无真值框，只能做行为差异与定性对比。
+
+<img src="images/weekly/model/model-exp25-01-ras-ap.png" alt="EXP-25：det-005~009 在 RAS-MortDB 上的类无关 AP" width="560" loading="lazy">
+<img src="images/weekly/model/model-exp25-02-gallery.png" alt="EXP-25：7 段视频画廊逐模型总框数" width="560" loading="lazy">
+
+细节见 [EXP-25 上游新模型测试报告](../reports/2026-12-15-潘禹恒-上游新模型测试/工作报告.md)。
 
 ---
 
@@ -185,7 +199,7 @@
 | 部署 | 阿里云 ECS、Nginx/TLS、MySQL/MinIO/worker、三项目控制台、GHCR 镜像、增量 rsync 自动部署 |
 | 测试 | 7 个 JMeter 计划、站内性能快照、只读 1~300 并发阶梯、错误类型与瓶颈定位 |
 | 可观察性 | 三图性能页、调用轨迹、Resource Timing 瀑布、脱敏与导出规范 |
-| 模型 | seg-jiang 基线指标、弱类、mosaic 正结果与 copy_paste/AdamW 负结果 |
+| 模型 | seg-jiang 基线/弱类、mosaic 三种子确认与候选、copy_paste/AdamW 负结果；EXP-25 cls 复现与 det 跨任务测试 |
 | 规范 | JMeter 测试规范、性能模块设计、调用轨迹规范、压测记录、README/实验报告更新 |
 
 ### 4.1 性能与部署可访问地址
@@ -217,7 +231,9 @@ Fish Farm：https://fish.pengweicheng.cn/
 | 高并发错误定位 | 250/300 并发出现错误，易误判为接口故障 | JTL 证明失败均为 `/health` 的 TLS 握手/连接超时、无业务 5xx；结合 Nginx/服务器状态判断为本机与连接建立瓶颈 |
 | 站内快照被误当压测 | `/performance` 的 128 req/s 是进程内低并发快照 | 在设计文档、实验报告和周报中明确三种测试的口径差异 |
 | 密钥安全 | 公开仓库存在 MinIO 默认凭据风险 | 移除硬编码、轮换密码、改用 SSH key；公开前检查仓库内容 |
-| seg 单种子与 test 小样本 | mosaic val 提升但 test 持平；copy_paste/AdamW 为负 | 负结果照实记录；下一轮 seed 1 复跑、确认后再导出 ONNX |
+| seg 种子方差与 test 泛化 | mosaic 三种子 val 确认 +0.0222，但 test 未提升；copy_paste/AdamW 为负 | 保留负结果；候选 ONNX 已入库，继续弱类 `luofeiyu` 与 test 分布验证 |
+| 上游 det 选型跨任务失效 | det-005~009 在 RAS-MortDB 上 AP50 0.01~0.02、召回约 2%；视频画廊行为差异大 | 结论同步 det 负责人；det-005/det-008 都保留候选，补真值帧后再定；不得直接照搬上游选型 |
+| 上游文档不一致 | EXP-006 正文 seed0 数字与权重 README 不一致 | 以本次独立复现为准，反馈给姜瀚镇对齐文档 |
 | BMF 转场跨 document 限制 | 登录/业务页只能模拟连续背景，低配机多 WebGL 可能卡 | 保留海浪占位与超时兜底；后续评估常驻 iframe 或降级方案 |
 | 桌面客户端启动/打包问题 | QML 重复函数导致闪退、MSI 向导按钮无响应 | 修复重复信号处理器、打包脚本和 WiX 向导；加入提交前扫描 |
 
@@ -238,7 +254,8 @@ Fish Farm：https://fish.pengweicheng.cn/
 - 完成模型选择前端下拉/模型介绍 UI 与 worker 动态路由；
 - 清理并修复 3D/BFM 转场在低配机的性能问题，补 `/performance`、`/trace` 的移动端验收；
 - 修复桌面客户端遗留：视频控件、列表 ScrollBar、自动更新版本比较；
-- seg-jiang mosaic 与基线各复跑 seed 1；确认有效后再导出 ONNX、登记模型卡；继续弱类 `heiyu` / `luofeiyu` 专项。
+- mosaic 三种子确认完成后，与负责人确认 `seg-jiang-mosaic-20261215` 接入 `model-service`；补 seed1/2 test 指标；继续弱类 `luofeiyu` 数据侧专项；
+- 将 EXP-25 结论同步给 det/cls 负责人：对齐 EXP-006 文档，补 fish-ten-class 数据复测 det 官方指标，`cls-exp006-seed0` 接固定样例视频验收。
 
 ### 6.3 工程与规范
 
