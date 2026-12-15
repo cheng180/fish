@@ -28,6 +28,7 @@ docs/summaries/
 
 ## 当前期次
 
+- [2026-12-15 Phase 3 周报](2026-12-15-phase-3-weekly-report.md)
 - [2026-12-08 Phase 2 周报](2026-12-08-phase-2-weekly-report.md)
 
 ## 周报截图与排版

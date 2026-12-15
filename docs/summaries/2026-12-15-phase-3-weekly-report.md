@@ -1,0 +1,257 @@
+# Phase 3（2026-12-09 — 2026-12-15）项目周报
+
+> 阶段：Phase 3（2026-12-09 ~ 2026-12-15）
+> 仓库：[cheng180/fish](https://github.com/cheng180/fish)
+> 团队：程鹏炜、刘海洋、姜瀚镇、潘禹恒
+> 关键词：BMF 海洋首页 · 阿里云上线 · 桌面客户端 · JMeter 性能测试 · 调用轨迹 · seg 调优
+
+---
+
+## 0. 总结
+
+本周完成从“可演示”到“可上线、可测试、可观察”的关键推进：Fish Farm 上线阿里云并接入三项目控制台；BMF 海洋首页、三条路线与登录转场完成；Qt 桌面客户端发布 v0.2.2；新增 JMeter 分层测试模块、站内性能快照 `/performance` 和调用轨迹 `/trace`；完成只读阶梯压测与第一轮 seg 调优实验。
+
+| 指标 | 本周数值 |
+|---|---|
+| 提交 | 165 commits（程鹏炜 112 / 刘海洋 39 / 姜瀚镇 14） |
+| 合并提交 | 34 个 merge 提交（含分支合并） |
+| 工作报告 | `docs/reports` 新增 14 个目录；另有 Fish Farm 只读压测记录、实验六拓展报告 |
+| 应用交付 | BMF 海洋首页与入口、阿里云上线、桌面客户端 v0.2.2、`/performance`、`/trace` |
+| 测试 | JMeter 7 个计划；站内 2×8 s 快照 1027 请求 / 0 错误；只读阶梯测到 250/300 并发 |
+| 模型 | seg-jiang 十类基线 test mask mAP50 0.9339 / mAP50-95 0.8669；mosaic 调优 val +0.0228 |
+| 文档规范 | JMeter 测试规范、性能测试模块设计、调用轨迹/脱敏规范、部署与压测记录 |
+
+本周新增提交按 Git 作者统计为：cheng180（程鹏炜）112、lhy（刘海洋）39、lain20010（姜瀚镇）14；潘禹恒本周没有新增提交，上周 `seg_pan` 交付保持可用。
+
+<img src="images/weekly/frontend/fish-bmf-home-01.jpg" alt="BMF 海洋首页：三条路线的统一入口" width="720" loading="lazy">
+
+---
+
+## 1. 本周目标与完成度
+
+| 目标 | 结果 | 状态 |
+|---|---|---|
+| BMF 海洋首页、三条路线、登录/注册背景与返回首页 | 海洋首页替换旧 igloo 首页；三条路线接入 `?next=`；登录/注册复用 BMF 背景；修复返回首页粒度 | 完成 |
+| 阿里云部署与桌面远程化 | ECS 上线，Nginx/TLS、MySQL、MinIO、worker 正常；三项目控制台；远程客户端默认 HTTPS | 完成 |
+| JMeter 分层测试模块 | 新增 `testing/`、7 个 JMX、Bat/PowerShell 运行器、token/验证码辅助、测试规范 | 完成 |
+| 站内性能与运行时透明化 | `/performance` 管理员只读快照 + 三图；`/trace` 实际调用轨迹 + 脱敏 | 完成 |
+| 只读阶梯压测 | 1~300 并发分档测试；识别 100 并发延迟拐点、250+ TLS/连接失败 | 完成，受本机客户端限制 |
+| Qt 桌面客户端 v0.2.2 | 远程 API、验证码、自动登录、拖放、统一 UI、MSI 打包 | 完成 |
+| seg-jiang 基线与训练策略 | 十类基线复现；mosaic/copy_paste/AdamW 单变量对照 | 完成，结论有单种子限制 |
+| 模型目录接入 | 新增模型目录 API 与默认模型 seed | 完成，前端选择器待做 |
+| 文档、规范与报告 | 设计文档、测试报告、周报、实验六拓展章节 | 完成 |
+
+---
+
+## 2. 分工与协作
+
+| 成员 | 本周主责 | 主要交付 |
+|---|---|---|
+| 程鹏炜 | Web/API、阿里云部署、CI/CD、测试与可观察性、文档规范 | BMF 首页与转场、阿里云上线、JMeter 模块、`/performance`、`/trace`、压测、README/实验报告 |
+| 刘海洋 | Qt6 桌面客户端 | 远程化、验证码、自动登录、凭据保护、UI 体系、v0.2.2 安装包与发布 |
+| 姜瀚镇 | `seg` 十类实例分割 | seg-jiang 基线复现、弱类分析、mosaic/copy_paste/AdamW 调优与负结果记录 |
+| 潘禹恒 | `seg_pan` 水下增强延续 | 本周无新增提交；上周代码/权重继续作为水下增强参考 |
+
+协作规则不变：一人一模块、共享文件单独 PR、工作必须有报告与证据；原始报告放 `docs/reports/`，阶段汇总放 `docs/summaries/`。AI Agent（DSH）参与前端、部署、测试与文档整理，但结论仍以仓库报告、PR 和 Git 记录为准。
+
+---
+
+## 3. 本周工作汇报
+
+### 3.1 程鹏炜：上线、测试与可观察性
+
+#### （1）BMF 海洋首页与入口收敛
+
+- `/` 返回 BMF「The Sea We Breathe」海洋首页，保留 WebGL/转场/音频；入口收敛为养殖场档案、处理分析系统、报告记录三条路线；
+- 路线卡片保留 BMF 原生 `journeysToJourney`，转场后按 `?next=` 进入登录/注册，登录成功再进入目标模块；
+- 登录/注册背景复用 BMF journey iframe，BMF 引擎启动期间用 canvas 海浪占位；业务页按 BCH/SF/MPA 分配背景；
+- 修复顶栏白底、报告页低对比度、返回首页落到旧前端、`/system` 聚合页等问题；`/performance`、`/trace` 也加入统一的海洋背景映射。
+
+细节见 [前端海洋化汇总报告](../reports/2026-12-10-程鹏炜-前端海洋化与登录转场汇总/工作报告.md)。
+
+#### （2）阿里云部署与三项目控制台
+
+- ECS：Ubuntu 22.04、2 vCPU、1.6 GiB、40 GB；Nginx + Let's Encrypt、host 网络 Docker、MySQL 8、MinIO、Python worker；
+- Fish Farm 地址：`https://fish.pengweicheng.cn/`，API 健康检查：`https://fish.pengweicheng.cn/api/v1/health`；
+- 三项目控制台：`http://47.99.72.89/`，Fish 卡片直接进入海洋首页；
+- 客户端远程化：默认服务地址改为 `https://fish.pengweicheng.cn`，发布 `v0.2.0-remote`；
+- 验证：控制台/首页/登录/API 200，管理员登录、视频分析重试、worker 启动、SMTP 邮箱验证码均已跑通；证书到期 2027-03-13。
+
+细节见 [阿里云部署与客户端方案](../reports/2026-12-13-程鹏炜-阿里云部署与客户端方案/工作报告.md)。
+
+#### （3）JMeter 分层测试模块
+
+新建 `testing/`：
+
+- `jmeter/plans/`：`00-health`、`01-auth`、`02-farm-read`、`03-farm-write`、`04-video-flow`、`05-mixed-load`、`06-security-negative` 共 7 个计划；
+- `jmeter/scripts/`：Windows Bat/PowerShell 运行器、验证码/token 辅助；JMX 不写死 host、账号、密码或 token；
+- `jmeter/config/`：运行参数示例；`docs/`：测试策略、JMeter 约定、用例矩阵、环境说明；
+- 生产只运行只读计划和负向鉴权检查；写流程、视频流程和负载计划在 staging/批准窗口运行；
+- 已完成验证：健康 1/1、登录 3/3、只读 6/6、负向 3/3、视频 mock 6/6、混合读小规模试跑 0 错误；`03` 只做 XML 加载验证，未在生产执行；
+- 报告与运行约定见 [testing/README](../../testing/README.md)。
+
+#### （4）站内性能测试 `/performance`
+
+- API 新增 `PerformanceModule`、`performance_runs` 表，固定五个只读接口，并发 1~3、时长 5~15 s；
+- 管理员可发起，所有登录用户可看历史；结果包含总请求、错误率、平均/P95/P99/Max、吞吐量、成功吞吐、时间线和接口明细；
+- 前端三张图：**Response Times Over Time**、**Throughput**、**Response Times by Endpoint**；
+- 实测 2 线程 / 8 s：**1027 请求、0 错误、平均 15.57 ms、P95 26 ms、P99 73 ms、吞吐 128.4 req/s**；
+- 边界：这是 API 进程内的低并发只读快照，不是 JMeter 外网压力测试；目标由 `PERFORMANCE_TARGET_URL` 控制。
+
+<img src="images/weekly/performance/fish-perf-01.jpg" alt="站内性能测试页：三张 JMeter 风格图表与接口明细" width="720" loading="lazy">
+
+设计说明见 [`docs/design/performance-testing.md`](../design/performance-testing.md)。
+
+#### （5）调用轨迹 `/trace`
+
+- 在 `apiClient` 的统一 HTTP 边界记录当前浏览器会话的 fetch 调用：方法、路径、状态、耗时、协议、Resource Timing 分段耗时、请求/响应头、脱敏后的请求/响应预览；
+- 使用时间线 + 详情面板的轨迹式布局，支持筛选、清空、导出 JSON；协议来自 `nextHopProtocol`，实测显示 HTTP/2；
+- 脱敏规则：不记录 Authorization、Cookie、密码、token、验证码、邮箱/手机号；图片/视频只记录大小与耗时，不记录内容；
+- 轨迹只保存在浏览器内存与 sessionStorage（最多 200 条），不回传服务器；
+- 实测打开 `/trace` 时 12 条调用、0 错误；选中 `/api/v1/performance-tests` 显示 HTTP/2、TTFB 449 ms、下载 95 ms、`server: nginx/1.18.0 (Ubuntu)`。
+
+<img src="images/weekly/performance/fish-trace-01.jpg" alt="调用轨迹页：HTTP/2、耗时瀑布、请求/响应头和脱敏预览" width="720" loading="lazy">
+
+设计、脱敏规则、边界与验收见 [`docs/design/request-tracing.md`](../design/request-tracing.md)。
+
+#### （6）只读阶梯压测与并发拐点
+
+2026-12-15 使用本机 JMeter 5.6.3 对生产地址执行 `05-mixed-load.jmx`：七个只读接口、思考时间 300 ms、5 s 爬坡（另补 300 线程 20 s 爬坡），每档后检查健康接口。关键结果：
+
+| 并发 | 样本 | 错误 | 错误率 | 成功平均(ms) | P95(ms) |
+|---:|---:|---:|---:|---:|---:|
+| 50 | 1569 | 0 | 0% | 68.8 | 109 |
+| 100 | 1327 | 0 | 0% | 159.5 | 640 |
+| 200 | 1311 | 0 | 0% | 635.4 | 4434 |
+| 250 | 1323 | 9 | 0.68% | 935.1 | 3215 |
+| 300（5 s 爬坡） | 1147 | 23 | 2.01% | 750.3 | 2769 |
+| 300（20 s 爬坡） | 1566 | 2 | 0.13% | 778.7 | 3816 |
+
+结论：
+
+- **100 并发是延迟拐点**；200 并发虽无错误，但 P95 已超过 4 s；
+- 250 并发开始出现连接级错误，全部是每个线程首个 `/health` 的 TLS 握手/连接超时，没有业务接口 5xx；
+- 放慢爬坡后 300 并发错误率明显下降，说明连接建立突发是关键变量；
+- 本机 JMeter 吞吐在约 130 样本/s 饱和，压测后服务器 load 约 0.04、Nginx 无对应握手错误，**不能把 250~300 当作服务器极限**；需要远端压力机 + 压测期间资源监控才能定论；
+- 完整方法与错误分析见 [只读阶梯测试记录](../reports/2026-12-15-fish-read-load/README.md)。
+
+#### （7）部署、安全与仓库维护
+
+- 自动部署从整包 141MB 前端 tar 改为 `rsync` 增量同步到 `web-staging`，再由服务器脚本同步到 `/var/www/fish`；
+- `docs/**`、`testing/**`、README 等纯文档变更不触发部署，避免无意义构建；最新自动化部署 `3ab2a0e` 已成功；
+- 修复部署兼容问题：服务器旧版 `@fish/contracts` 缺少新运行时导出时，API 启动失败；性能模块改为本地 schema，`bc1daf7` 已修复；
+- 移除公开仓库中硬编码 MinIO 凭据并轮换服务器 root 密码，部署改用 SSH key；两个私有仓库已按要求公开；
+- 新增模型目录 API 与默认模型 seed（`/model-versions`），前端选择器与 worker 动态路由列入下周计划。
+
+### 3.2 刘海洋：Qt6 桌面客户端 v0.2.2
+
+- 远程化：默认 API 改为 `https://fish.pengweicheng.cn`，登录支持图形验证码；修复自动登录失效、回车不能提交、详情页返回键、启动闪退等缺陷；
+- 凭据保护：支持记住用户名/密码与自动登录，密码使用 Windows DPAPI 加密，不落明文；取消勾选立即清除；
+- UI 体系：新增 `AppButton`、`AppTextField`、`PageHeader`、`StatTile`、`MetricRow`、`GlassCard`、`ModuleCard`、`Bubbles` 等组件，覆盖登录/注册、启动器、养殖场、任务、报告、个人中心、工作台和弹窗；
+- 工作台：视频/照片支持拖入；任务进度 2 s 轮询；页面结构对齐 Web 端；
+- 工程与发布：修复打包脚本、WiX MSI 安装向导、同版本重装、自动更新检查；发布 `fish-desktop-win64-v0.2.2.zip` 与 `fish-desktop-0.2.2.msi`；
+- 验证：`cmake --build` 通过、`qmllint` 0 个语法问题、重复函数名扫描 0、MSI 安装/卸载实测通过；遗留视频控件样式、列表 ScrollBar 与自动更新版本比较缺陷。
+
+<img src="images/weekly/desktop/desktop-01-launcher.jpg" alt="桌面客户端 v0.2.2 启动器：统一海洋视觉与三入口" width="720" loading="lazy">
+
+细节见 [桌面客户端 v0.2.2 工作报告](../reports/2026-12-13-刘海洋-桌面客户端v0.2.2UI改版/工作报告.md)。
+
+### 3.3 姜瀚镇：seg-jiang 基线与训练策略调优
+
+- 十类基线：YOLO26n-seg，640，50 epoch，batch 16，SGD+cos_lr，AMP，seed 0；数据 2846 张 / 3143 实例（train 2278、val 284、test 284）；训练 36 分钟；
+- 基线指标：val box mAP50 0.8611 / mask mAP50 0.8583 / mask mAP50-95 0.7931；test box mAP50 0.9331 / mask mAP50 0.9339 / mask mAP50-95 0.8669；
+- 弱类：`heiyu` val mask 0.5307，`luofeiyu` val mask 0.3729（recall 0.351）；test 仅 284 张且分布更均衡，test 高于 val 不能当作泛化更好；
+- 单变量调优：mosaic+close_mosaic val mask 0.8139（+0.0228），test 0.8656（−0.0013）；copy_paste val 0.7828（−0.0083）、AdamW val 0.7761（−0.0150），均记为负结果；YOLO26 的 TTA 自动回退，记为不可用；
+- 限制：单 seed、test 偏小、未做跨域/水下验证、权重未入库；mosaic 需 seed 1 复跑确认后再导出 ONNX。
+
+<img src="images/weekly/model/model-segjiang-01-per-class.png" alt="seg-jiang 基线分类别 mask mAP50-95" width="560" loading="lazy">
+<img src="images/weekly/model/model-segjiang-02-mask-comparison.png" alt="mosaic / copy_paste / AdamW 调优对照" width="560" loading="lazy">
+<img src="images/weekly/model/model-segjiang-03-weak-classes.png" alt="seg-jiang 弱类 mask mAP50-95" width="560" loading="lazy">
+
+细节见 [seg-jiang 基线报告](../reports/2026-12-13-姜瀚镇-分割基线复现与弱类分析/工作报告.md) 与 [调优报告](../reports/2026-12-14-姜瀚镇-分割调优-训练策略/工作报告.md)。
+
+### 3.4 潘禹恒
+
+本周没有新增提交或工作报告；上周交付的 `seg_pan/` 水下退化增强代码、权重索引与 E0/E1 对照记录继续作为当前分割实验的参考。
+
+---
+
+## 4. 关键数据与技术成果
+
+| 层 | 本周成果 |
+|---|---|
+| 前端 | BMF 海洋首页与三条路线、登录/注册背景、`/performance`、`/trace`、桌面客户端 v0.2.2 |
+| 后端 | 性能测试 API、`performance_runs` 表、模型目录 API、性能模块 schema 兼容修复 |
+| 部署 | 阿里云 ECS、Nginx/TLS、MySQL/MinIO/worker、三项目控制台、GHCR 镜像、增量 rsync 自动部署 |
+| 测试 | 7 个 JMeter 计划、站内性能快照、只读 1~300 并发阶梯、错误类型与瓶颈定位 |
+| 可观察性 | 三图性能页、调用轨迹、Resource Timing 瀑布、脱敏与导出规范 |
+| 模型 | seg-jiang 基线指标、弱类、mosaic 正结果与 copy_paste/AdamW 负结果 |
+| 规范 | JMeter 测试规范、性能模块设计、调用轨迹规范、压测记录、README/实验报告更新 |
+
+### 4.1 性能与部署可访问地址
+
+```text
+三项目控制台：http://47.99.72.89/
+Fish Farm：https://fish.pengweicheng.cn/
+性能测试：https://fish.pengweicheng.cn/performance
+调用轨迹：https://fish.pengweicheng.cn/trace
+健康检查：https://fish.pengweicheng.cn/api/v1/health
+桌面客户端：GitHub Releases v0.2.0-remote / v0.2.2
+```
+
+### 4.2 测试结论边界
+
+- 站内 `/performance` 是低并发只读快照，平均 15.57 ms / 0 错误，不代表外网容量；
+- 外部 JMeter 受本机 Windows 客户端、临时端口和 TLS 握手影响，吞吐约在 130 样本/s 饱和；
+- 当前能确认的“观测边界”是：**100 并发延迟拐点、200 并发无错误但尾延迟很高、250 并发开始出现连接/TLS 错误**；
+- 进一步容量结论需要远端独立压力机、压测期间服务端监控和 staging 的写入/视频/稳定性测试。
+
+---
+
+## 5. 踩坑与修正
+
+| 坑 | 表现 | 处理 |
+|---|---|---|
+| 自动部署大包上传慢 | 前端 141MB tar 上传十余分钟，曾因取消自动部署出现红叉 | 改为 rsync 增量同步；纯文档/测试变更不触发部署；最新部署 `3ab2a0e` 成功 |
+| API 依赖旧契约 | 服务器旧 `@fish/contracts` 缺少性能模块运行时导出，容器重启循环 | 性能模块改用本地 schema；`bc1daf7` 修复并验证健康 |
+| 高并发错误定位 | 250/300 并发出现错误，易误判为接口故障 | JTL 证明失败均为 `/health` 的 TLS 握手/连接超时、无业务 5xx；结合 Nginx/服务器状态判断为本机与连接建立瓶颈 |
+| 站内快照被误当压测 | `/performance` 的 128 req/s 是进程内低并发快照 | 在设计文档、实验报告和周报中明确三种测试的口径差异 |
+| 密钥安全 | 公开仓库存在 MinIO 默认凭据风险 | 移除硬编码、轮换密码、改用 SSH key；公开前检查仓库内容 |
+| seg 单种子与 test 小样本 | mosaic val 提升但 test 持平；copy_paste/AdamW 为负 | 负结果照实记录；下一轮 seed 1 复跑、确认后再导出 ONNX |
+| BMF 转场跨 document 限制 | 登录/业务页只能模拟连续背景，低配机多 WebGL 可能卡 | 保留海浪占位与超时兜底；后续评估常驻 iframe 或降级方案 |
+| 桌面客户端启动/打包问题 | QML 重复函数导致闪退、MSI 向导按钮无响应 | 修复重复信号处理器、打包脚本和 WiX 向导；加入提交前扫描 |
+
+---
+
+## 6. 下周计划
+
+### 6.1 测试与性能
+
+- 使用远端独立压力机或分布式 JMeter 重跑 50/100/150/200/250/300 阶梯；
+- 压测期间同步采集 CPU、内存、Nginx active connections、MySQL 连接数/慢查询，确认 TLS 握手瓶颈；
+- 在 staging 增加写入、照片/视频上传、分析任务并发、队列积压与 10~30 分钟稳定性测试；
+- 生产只保留低并发冒烟与 `/performance` 快照，不在 2C/1.6G 共享 ECS 上继续冲 500/1000；
+- 把外部压测结果同步到实验六报告与 `testing/` 记录，明确“观测边界 ≠ 服务器极限”。
+
+### 6.2 应用与模型
+
+- 完成模型选择前端下拉/模型介绍 UI 与 worker 动态路由；
+- 清理并修复 3D/BFM 转场在低配机的性能问题，补 `/performance`、`/trace` 的移动端验收；
+- 修复桌面客户端遗留：视频控件、列表 ScrollBar、自动更新版本比较；
+- seg-jiang mosaic 与基线各复跑 seed 1；确认有效后再导出 ONNX、登记模型卡；继续弱类 `heiyu` / `luofeiyu` 专项。
+
+### 6.3 工程与规范
+
+- 保持自动部署完整跑通，不中途取消；新增功能走 Issue/分支/PR，报告与截图同步补交；
+- 维护 JMeter、性能测试、调用轨迹三份规范；把测试结果纳入版本记录；
+- 核对公开仓库的敏感信息与凭据；保持 2FA、SSH key 和部署密钥分离。
+
+---
+
+## 发布记录
+
+| 平台 | 位置 | 日期 | 状态 |
+|---|---|---|---|
+| CSDN | https://blog.csdn.net/cpw123_ | 2026-12-15 | 待发布 |
+| 掘金 | 待填写 | 2026-12-15 | 待发布 |
+| 公众号 | 待填写 | 2026-12-15 | 待发布 |
