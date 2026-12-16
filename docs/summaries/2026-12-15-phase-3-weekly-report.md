@@ -13,7 +13,7 @@
 
 | 指标 | 本周数值 |
 |---|---|
-| 提交 | 172 commits（程鹏炜 115 / 刘海洋 39 / 姜瀚镇 16 / 潘禹恒 2） |
+| 提交 | 178 commits（程鹏炜 116 / 刘海洋 39 / 姜瀚镇 16 / 潘禹恒 7） |
 | 合并提交 | 36 个 merge 提交（含分支合并） |
 | 工作报告 | `docs/reports` 新增 16 个目录；另有 Fish Farm 只读压测记录、实验六拓展报告 |
 | 应用交付 | BMF 海洋首页与入口、阿里云上线、桌面客户端 v0.2.2、`/performance`、`/trace` |
@@ -21,7 +21,7 @@
 | 模型 | seg-jiang 十类基线 test mask mAP50 0.9339 / mAP50-95 0.8669；mosaic 三种子 val +0.0222 并交付候选；EXP-25 复现 cls、发现 det 选型不能直接迁移 |
 | 文档规范 | JMeter 测试规范、性能测试模块设计、调用轨迹/脱敏规范、部署与压测记录 |
 
-本周新增提交按 Git 作者统计为：cheng180（程鹏炜）115、lhy（刘海洋）39、lain20010（姜瀚镇）16、PUUJ-hue（潘禹恒）2。上周 `seg_pan` 交付保持可用，本周潘禹恒补做 EXP-25 上游模型交叉评测。
+本周新增提交按 Git 作者统计为：cheng180（程鹏炜）116、lhy（刘海洋）39、lain20010（姜瀚镇）16、PUUJ-hue（潘禹恒）7。上周 `seg_pan` 交付保持可用，本周潘禹恒补做 EXP-25 上游模型交叉评测。
 
 > 2026-12-16 补充：纳入潘禹恒重写的 EXP-25 报告（含 seg 彩色掩码可视化）、桌面客户端更多截图与前端页面截图。
 
@@ -196,16 +196,19 @@
 - det 跨任务：`det-005~009` 在 RAS-MortDB grouped test（508 图 / 1819 框）上按类无关评测，AP50 仅 0.0129~0.0214、召回约 2%，在这批 live/dead 数据上“等于看不见鱼”；上游选型 `det-008` 不能直接照搬；
 - 视频画廊：7 段 358 帧、conf 0.25 下，`det-005` 总框数 844、平均 2.36 框/帧，`det-008` 总框数 260、平均 0.73 框/帧；det-005 更敏感、det-008 更保守，阈值扫描也确认差距不是阈值造成；
 - 速度：RTX 4060 Laptop 端到端（含前处理 + NMS）84 帧 1280×720，det-005 65.6 FPS、det-008 57.4 FPS、det-009 42.0 FPS；
-- 分割彩色掩码补充（2026-12-16）：`seg-002-fish10` 与 `seg-jiang-baseline-20261213` 在 6 张 RAS 图 + 7 帧画廊上用 `result.plot()` 输出彩色 mask + 框 + 标签，单张 13~42 ms；但两者训练自 Fish1 照片域，在 RAS/水下域掩码常过大、类别错标，仅证明能力，不能直接用于 RAS/水下；需域内重训或另测 `seg_pan` 权重；
+- 分割彩色掩码补充（2026-12-16 重写）：`seg-002-fish10` 与 `seg-jiang-baseline-20261213` 在 6 张 RAS 图 + 7 帧画廊上按“鱼体分离”样式输出——用 mask 多边形抠出鱼身，白底按类别半透明着色、加轮廓和标签，每实例按 bbox 裁剪成一格；两权重分别得到 15 / 26 个实例，单张 13~42 ms；但 RAS/水下素材上掩码常过大、类别错标（锦鲤→heiyu/qingdaofu），仅证明能力，不能直接用于 RAS/水下；
+- 同域对照（SylFishBD）：从 SylFishBD 选 8 张单鱼、干净背景图，两权重均 1 图 1 实例、轮廓贴合、置信度 0.80~0.97；`telapia` 正确映射到 `luofeiyu`（0.93/0.95），其余因 SylFishBD 类别体系与 Fish1 十类不重合被映射到 `ziyu`/`jiyu`，说明分割失败主要来自域差异而非模型失效；但仅 8 张、无 GT mask，只能作能力对照，不能算分割精度；
 - 发现：上游 EXP-006 正文与权重 README 的 seed0 数字不一致（实测支持 README），已建议对齐；画廊无真值框，只能做行为差异与定性对比。
+- 2026-12-16 后续提交：分割样例改为鱼体分离样式（#149）、补 SylFishBD 同域对照（#150）、精简报告措辞（#151）、删除风险与下一步章节（#152/#153）；本周报已按最新报告同步。
 
 <img src="images/weekly/model/model-exp25-01-ras-ap.png" alt="EXP-25：det-005~009 在 RAS-MortDB 上的类无关 AP" width="560" loading="lazy">
 <img src="images/weekly/model/model-exp25-02-gallery.png" alt="EXP-25：7 段视频画廊逐模型总框数" width="560" loading="lazy">
 <img src="images/weekly/model/model-exp25-03-conf-sweep.png" alt="EXP-25：置信阈值扫描" width="560" loading="lazy">
 <img src="images/weekly/model/model-exp25-04-compare04.jpg" alt="EXP-25：04 锦鲤水面同帧 det-005 与 det-008 对比" width="560" loading="lazy">
 <img src="images/weekly/model/model-exp25-05-compare06.jpg" alt="EXP-25：06 暗水密群同帧 det-005 与 det-008 对比" width="560" loading="lazy">
-<img src="images/weekly/model/model-exp25-06-seg002-masks.jpg" alt="EXP-25：seg-002-fish10 彩色掩码拼图" width="560" loading="lazy">
-<img src="images/weekly/model/model-exp25-07-segjiang-masks.jpg" alt="EXP-25：seg-jiang-baseline 彩色掩码拼图" width="560" loading="lazy">
+<img src="images/weekly/model/model-exp25-06-seg002-masks.jpg" alt="EXP-25：seg-002-fish10 鱼体分离彩色掩码拼图" width="560" loading="lazy">
+<img src="images/weekly/model/model-exp25-07-segjiang-masks.jpg" alt="EXP-25：seg-jiang-baseline 鱼体分离彩色掩码拼图" width="560" loading="lazy">
+<img src="images/weekly/model/model-exp25-08-sylfish-seg.jpg" alt="EXP-25：SylFishBD 8 张单鱼干净背景图的同域分割对照" width="560" loading="lazy">
 
 细节见 [EXP-25 上游新模型测试报告](../reports/2026-12-15-潘禹恒-上游新模型测试/工作报告.md)。
 
@@ -220,7 +223,7 @@
 | 部署 | 阿里云 ECS、Nginx/TLS、MySQL/MinIO/worker、三项目控制台、GHCR 镜像、增量 rsync 自动部署 |
 | 测试 | 7 个 JMeter 计划、站内性能快照、只读 1~300 并发阶梯、错误类型与瓶颈定位 |
 | 可观察性 | 三图性能页、调用轨迹、Resource Timing 瀑布、脱敏与导出规范 |
-| 模型 | seg-jiang 基线/弱类、mosaic 三种子确认与候选、copy_paste/AdamW 负结果；EXP-25 cls 复现、det 跨任务测试与分割彩色掩码可视化 |
+| 模型 | seg-jiang 基线/弱类、mosaic 三种子确认与候选、copy_paste/AdamW 负结果；EXP-25 cls 复现、det 跨任务测试、分割彩色掩码可视化与 SylFishBD 同域对照 |
 | 规范 | JMeter 测试规范、性能模块设计、调用轨迹规范、压测记录、README/实验报告更新 |
 
 ### 4.1 性能与部署可访问地址
