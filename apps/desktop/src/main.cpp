@@ -3,11 +3,13 @@
 #include <QQmlContext>
 #include <QFile>
 #include <QDir>
+#include <QDirIterator>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QQuickView>
 #include <QColor>
 #include <QQuickStyle>
+#include <QCryptographicHash>
 #include <QtQml>
 
 #ifdef FISH_HAS_WEBENGINE
@@ -28,6 +30,43 @@ static void fileLogger(QtMsgType, const QMessageLogContext &, const QString &msg
 }
 
 // 下次启动时应用已下载的更新：解压 → 写替换脚本 → 重启
+// 判断两个文件内容是否相同：大小不同直接算不同，大小相同以 SHA-256 为准。
+// 更新包的 zip 时间戳只有 2 秒精度，解压后与已安装文件可能差 1 秒，
+// 单靠 robocopy 默认的大小+时间比对会把没变的 DLL 也重新复制一遍。
+static bool sameFileContent(const QString &a, const QString &b)
+{
+    const QFileInfo fa(a), fb(b);
+    if (!fa.exists() || !fb.exists() || fa.size() != fb.size())
+        return false;
+    QFile f1(a), f2(b);
+    if (!f1.open(QIODevice::ReadOnly) || !f2.open(QIODevice::ReadOnly))
+        return false;
+    QCryptographicHash h1(QCryptographicHash::Sha256), h2(QCryptographicHash::Sha256);
+    if (!h1.addData(&f1) || !h2.addData(&f2))
+        return false;
+    return h1.result() == h2.result();
+}
+
+// 从解压目录里删掉与安装目录内容相同的文件，robocopy 就只会复制新增/变化的文件
+static int pruneUnchangedExtracted(const QString &extracted, const QString &appDir)
+{
+    QStringList unchanged;
+    QDirIterator it(extracted, QDir::Files | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+    const QDir base(extracted);
+    while (it.hasNext()) {
+        const QString src = it.next();
+        const QString dst = appDir + QLatin1Char('/') + base.relativeFilePath(src);
+        if (sameFileContent(src, dst))
+            unchanged << src;
+    }
+    int removed = 0;
+    for (const QString &p : unchanged) {
+        if (QFile::remove(p))
+            ++removed;
+    }
+    return removed;
+}
+
 static bool applyPendingUpdate() {
     const QString base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     const QString pending = base + QStringLiteral("/pending");
@@ -43,6 +82,7 @@ static bool applyPendingUpdate() {
         return false;
     }
     const QString appDir = QCoreApplication::applicationDirPath();
+    pruneUnchangedExtracted(extracted, appDir);
     const QString bat = pending + QStringLiteral("/apply.bat");
     QFile b(bat);
     if (!b.open(QIODevice::WriteOnly | QIODevice::Text)) return false;
@@ -52,6 +92,8 @@ static bool applyPendingUpdate() {
         + QDir::toNativeSeparators(appDir)
         + QStringLiteral("\" /E /NFL /NDL /NJH /NJS /NP >nul\r\nstart \"\" \"")
         + QDir::toNativeSeparators(appDir + QStringLiteral("/fish-desktop.exe"))
+        + QStringLiteral("\"\r\nrd /s /q \"")
+        + QDir::toNativeSeparators(extracted)
         + QStringLiteral("\"\r\ndel \"%~f0\"\r\n");
     b.write(script.toLocal8Bit());
     b.close();

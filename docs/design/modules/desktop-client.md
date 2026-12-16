@@ -126,3 +126,10 @@ apps/desktop/
 - 修复：`main.cpp` 在创建应用前设置 `QT_FFMPEG_DECODING_HW_DEVICE_TYPES=,`（若用户未显式设置），关闭 FFmpeg 解码硬件加速；结果视频为低帧率视频，软件解码开销可接受。
 - 同时：全屏播放器的 `MediaPlayer` 改为进入全屏时才设置 `source`、退出时清空，避免常驻第二个解码器。
 - 验证：缓存文件经 ffmpeg 解码无错误；重新编译通过；启动烟雾测试通过。
+
+## 12. 更新模块去重（2026-12-16）
+
+- 现状流程：启动时若存在 `pending/update.zip`：`tar` 解压到 `pending/extracted` → 写 `apply.bat` → 等 2 秒后 `robocopy /E` 覆盖安装目录 → 启动新 exe；zip 在写脚本前删除，extracted 原样残留。
+- 问题：robocopy 默认按「大小 + 最后写入时间」判断是否复制。zip 时间戳只有 2 秒精度，解压后的文件与已安装文件可能差 1 秒（例如 Qt6Core.dll 14:35:20 vs 14:35:21），未变化的 DLL 会被当作 Newer/Older 重新复制，等同于每次都重写一遍 Qt 运行库。
+- 修复：`main.cpp` 新增 `sameFileContent()` 与 `pruneUnchangedExtracted()`。写 bat 之前遍历 `extracted`，与安装目录同相对路径比较：大小不同视为变化；大小相同按 SHA-256 比较内容；内容相同就从 `extracted` 删除，robocopy 只会复制新增/变化的文件。更新脚本在启动新 exe 后额外 `rd /s /q` 清理解压目录。
+- 限制：仍会整包解压到 `pending/extracted`（zip 无清单，解压前无法按内容判断），只是不再把重复文件复制到安装目录。若需连解压都跳过，需要发布包附带文件清单/哈希后按条目解压。
