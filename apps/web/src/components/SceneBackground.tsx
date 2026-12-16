@@ -204,6 +204,7 @@ export function SceneBackground() {
     if (!frame || !frameWin) return;
     const timers: number[] = [];
     let disposed = false;
+    let loadCount = 0;
 
     const clickEnters = () => {
       try {
@@ -256,17 +257,30 @@ export function SceneBackground() {
     const revealDelay = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register") ? 10000 : 14000;
     const onLoad = () => {
       if (disposed) return;
+      loadCount += 1;
+      // 新 journey 文档接管 iframe 后，上一页的“点进入/隐藏 UI”计时器必须作废；
+      // 否则快速切换模块时旧计时器会打断新页面的转场，表现为特效消失/卡住。
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.length = 0;
       (window as unknown as { __fishSceneLoadCount?: number }).__fishSceneLoadCount =
         ((window as unknown as { __fishSceneLoadCount?: number }).__fishSceneLoadCount ?? 0) + 1;
       window.dispatchEvent(new CustomEvent("fish-scene-load"));
       hideChromeEarly();
       timers.push(window.setTimeout(hideChromeEarly, 1000));
-      // 只在前 14 秒点原站进入按钮让引擎启动；不能一直点，点多了会把已经出画的场景重新拉回 loader。
-      [2, 5, 8, 11, 14].forEach((seconds) => {
-        timers.push(window.setTimeout(clickEnters, seconds * 1000));
-      });
-      timers.push(window.setTimeout(hideSiteUi, 16000));
-      timers.push(window.setTimeout(hideSiteUi, 20000));
+      const isReload = loadCount > 1;
+      if (isReload) {
+        // 模块切换后的新 journey 已经加载完成，只需一次唤醒并尽快露出场景，避免 14s 空窗。
+        timers.push(window.setTimeout(clickEnters, 1200));
+        timers.push(window.setTimeout(hideSiteUi, 2400));
+        timers.push(window.setTimeout(hideSiteUi, 3200));
+      } else {
+        // 只在前 14 秒点原站进入按钮让引擎启动；不能一直点，点多了会把已经出画的场景重新拉回 loader。
+        [2, 5, 8, 11, 14].forEach((seconds) => {
+          timers.push(window.setTimeout(clickEnters, seconds * 1000));
+        });
+        timers.push(window.setTimeout(hideSiteUi, 16000));
+        timers.push(window.setTimeout(hideSiteUi, 20000));
+      }
       timers.push(
         window.setTimeout(() => {
           hideChromeEarly();
@@ -275,12 +289,21 @@ export function SceneBackground() {
           frame.classList.add("scene-bg__frame--ready");
           sceneRef.current?.classList.add("scene-bg--frame-ready");
           settleSceneReady("journey-ready");
-        }, revealDelay),
+        }, isReload ? 2800 : revealDelay),
       );
     };
 
     (window as unknown as { __fishSceneFrame?: HTMLIFrameElement }).__fishSceneFrame = frame;
-    const wakeBackground = () => {
+    const wakeBackground = (event: PointerEvent) => {
+      // 站内导航/按钮点击是在驱动页面，不应该顺手把背景 BMF 重新拉回 loader。
+      if (readyRef.current || document.documentElement.classList.contains("fv-warp")) return;
+      if (
+        (event.target as Element | null)?.closest(
+          "a,button,input,select,textarea,[role='button']",
+        )
+      ) {
+        return;
+      }
       clickEnters();
       window.setTimeout(clickEnters, 900);
       window.setTimeout(clickEnters, 2200);

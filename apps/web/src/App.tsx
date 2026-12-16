@@ -51,7 +51,12 @@ export function App() {
 
     const pathOf = (href: string) => href.split("?")[0];
 
-    const finishTransition = (href: string, waitForSceneLoad: boolean, loadCountBefore: number) => {
+    const finishTransition = (
+      href: string,
+      waitForSceneLoad: boolean,
+      loadCountBefore: number,
+      targetJourney: string,
+    ) => {
       schedule(() => {
         document.documentElement.classList.remove("fv-warp");
       }, 260);
@@ -66,6 +71,18 @@ export function App() {
         window.location.assign("/");
       } else {
         navigate(href);
+        if (waitForSceneLoad) {
+          // 快速切换时 BMF 的 journeyToJourney 偶尔会停在旧场景；直接落到目标 journey，保证背景正确。
+          const frame = (window as unknown as { __fishSceneFrame?: HTMLIFrameElement }).__fishSceneFrame;
+          try {
+            const currentPath = frame?.contentWindow?.location?.pathname ?? "";
+            if (frame && !currentPath.includes(`/${targetJourney}`)) {
+              frame.src = `/the-sea-we-breathe/journeys/${targetJourney}/?section=1`;
+            }
+          } catch {
+            /* 跨域/iframe 已卸载：交由 SceneBackground 自己兜底 */
+          }
+        }
       }
 
       if (
@@ -128,7 +145,10 @@ export function App() {
       }
       // 复用个人中心/管理后台的节奏：水流转场先播，约 2.4s 后切页，卡片再出现。
       // 转场计时器不随单次点击重新排队；pendingHref 会在落页后补播。
-      schedule(() => finishTransition(href, needsSceneLoad, loadCountBefore), 2400);
+      schedule(
+        () => finishTransition(href, needsSceneLoad, loadCountBefore, targetJourney),
+        2400,
+      );
     };
 
     (window as unknown as { __fishWarpTo?: (href: string) => void }).__fishWarpTo = runWarp;
