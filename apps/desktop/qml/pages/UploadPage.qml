@@ -348,7 +348,9 @@ Item {
     Timer {
         interval: 2000
         repeat: true
-        running: root.jobId !== "" && !root.isTerminal(root.cur.status)
+        // 页面不在前台时停止轮询，避免覆盖其他页面的任务数据
+        running: root.jobId !== "" && StackView.status === StackView.Active
+                 && !(root.cur.id === root.jobId && root.isTerminal(root.cur.status))
         onTriggered: Backend.loadJob(root.jobId)
     }
 

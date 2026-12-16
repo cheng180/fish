@@ -10,15 +10,19 @@ Item {
     signal openReport(string jobId)
     signal back()
 
-    Component.onCompleted: {
-        Backend.loadJob(jobId)
-        poll.start()
-    }
+    // 进度显示：只认当前任务，且单调不回退
+    property bool polling: true
+    property real shownPercent: 0
+    property string lastStatus: ""
+
+    Component.onCompleted: Backend.loadJob(jobId)
 
     Timer {
         id: poll
         interval: 2000
         repeat: true
+        // 页面不在前台时不轮询，避免覆盖其他页面的任务数据
+        running: root.polling && StackView.status === StackView.Active
         onTriggered: Backend.loadJob(jobId)
     }
 
@@ -67,7 +71,7 @@ Item {
 
                 Row {
                     Layout.fillWidth: true
-                    Text { text: Math.round(Backend.currentJob.progress || 0) + "%"; color: Theme.accent2; font.pixelSize: 18; font.bold: true; Layout.fillWidth: true }
+                    Text { text: Math.round(root.shownPercent) + "%"; color: Theme.accent2; font.pixelSize: 18; font.bold: true; Layout.fillWidth: true }
                     Text { text: stageLabel(); color: Theme.textMuted; font.pixelSize: 13 }
                 }
 
@@ -153,11 +157,24 @@ Item {
     Connections {
         target: Backend
         function onCurrentJobChanged() {
-            var p = Number(Backend.currentJob.progress)
-            if (!isNaN(p)) progressTrack.frac = Math.max(0, Math.min(100, p)) / 100
+            // 别的任务的回包不污染本页
+            if (Backend.currentJob.id !== root.jobId)
+                return
             var s = Backend.currentJob.status
+            // 任务重新排队（重新分析）时重置基线
+            if (s === "QUEUED" && (root.lastStatus === "SUCCEEDED" || root.lastStatus === "FAILED" || root.lastStatus === "CANCELLED"))
+                root.shownPercent = 0
+            root.lastStatus = s
+
+            var p = Number(Backend.currentJob.progress)
+            if (!isNaN(p)) {
+                var clamped = Math.max(0, Math.min(100, p))
+                // 同任务内进度只增不减
+                root.shownPercent = Math.max(root.shownPercent, clamped)
+                progressTrack.frac = root.shownPercent / 100
+            }
             if (s === "SUCCEEDED" || s === "FAILED" || s === "CANCELLED") {
-                poll.stop()
+                root.polling = false
                 if (s === "SUCCEEDED") Backend.loadReport(jobId)
             }
         }

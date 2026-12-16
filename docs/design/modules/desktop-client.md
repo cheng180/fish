@@ -97,3 +97,14 @@ apps/desktop/
 - 密码登录新增图形验证码：登录页从 `/auth/captcha` 拉取 SVG 渲染，登录携带 `captchaId` + `captchaCode`；后端返回 `CODE_INVALID` 时自动刷新验证码。
 - 3D 背景仍用包内本地 `webui/`（本地 HTTP 服务），不依赖云端静态资源。
 - 发行版：`v0.1.1`（zip 便携包），已上传 GitHub Release。
+
+## 9. 结果视频加载与播放器（0.2.3，2026-12-16）
+
+- 结果视频请求改为流式写盘（`QSaveFile`），缓存到 `<CacheLocation>/result-<jobId>.mp4`，同名 `.json` 记录任务 `updatedAt`；命中且一致时直接播放，不发网络请求。
+- 下载状态属性：`resultVideoDownloading` / `resultVideoProgress` / `resultVideoReceived` / `resultVideoTotal` / `resultVideoError`；`fetchResultVideo(id, updatedAt)`、`cancelResultVideo()`。取消删临时文件，失败/取消后显示重试入口。
+- 结果视频下载不调用全局 `startBusy()/endBusy()`，不触发全窗口遮罩，状态只在视频卡片内。
+- 播放器控件：`qml/components/PlayerControls.qml`（播放/暂停、进度拖动、时间、静音、音量、全屏）；任务详情页支持单击播放/暂停、双击全屏，快捷键 空格/←→/F/M；全屏为独立 `Window` + 第二个 `MediaPlayer`，ESC/按钮/关闭窗口退出。
+- 进度稳定性：`loadJob` 增加请求序号丢弃过期回包；分析页仅在前台（`StackView.Active`）轮询、只接受 `id === jobId` 的回包、进度显示单调不回退（重新排队时重置）；上传页右栏同样仅前台轮询。
+- 版本号 0.2.3，仅代码内改动，未重新打包发布。
+
+需求说明：`docs/requirements/desktop-video-player-0.2.3.md`。

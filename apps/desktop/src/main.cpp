@@ -74,7 +74,7 @@ int main(int argc, char *argv[]) {
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     app.setOrganizationName(QStringLiteral("fish"));
     app.setApplicationName(QStringLiteral("FishVision"));
-    app.setApplicationVersion(QStringLiteral("0.2.2"));
+    app.setApplicationVersion(QStringLiteral("0.2.3"));
 
     // 注册 QML 主题单例（Splash 也要用，所以提前注册）
     qmlRegisterSingletonType(QUrl(QStringLiteral("qrc:/qml/Theme.qml")),
