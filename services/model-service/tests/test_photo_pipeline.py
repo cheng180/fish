@@ -476,7 +476,7 @@ class WorkerPhotoBranchTest(unittest.TestCase):
             "jobId": JOB_ID,
             "attemptId": ATTEMPT_ID,
             "attemptNo": 1,
-            "modelVersion": "fake:v0",
+            "modelVersion": "default",
             "mediaType": "PHOTO",
             "parameters": {"extra": {"mediaType": "PHOTO", "photoCount": 1}},
             "photos": [

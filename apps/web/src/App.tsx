@@ -37,7 +37,72 @@ export function App() {
   // 全局站内链接转场：先让 app-shell 淡出露出背景 BMF 页，再播 journeyToJourney，最后切路由。
   // 放在 App 而不是 AppLayout，/records（记录脊柱）这类独立全屏页也能用。
   useEffect(() => {
+    let transitionActive = false;
+    let pendingHref: string | undefined;
+    const timers = new Set<number>();
+
+    const schedule = (callback: () => void, delay: number) => {
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
+        callback();
+      }, delay);
+      timers.add(timer);
+    };
+
+    const pathOf = (href: string) => href.split("?")[0];
+
+    const finishTransition = (href: string, waitForSceneLoad: boolean, loadCountBefore: number) => {
+      schedule(() => {
+        document.documentElement.classList.remove("fv-warp");
+      }, 260);
+      const release = () => {
+        transitionActive = false;
+        const next = pendingHref;
+        pendingHref = undefined;
+        if (next && pathOf(next) !== window.location.pathname) runWarp(next);
+      };
+      if (href === "/") {
+        // 首页必须整页加载：Vite 才会返回 BMF 海洋首页。
+        window.location.assign("/");
+      } else {
+        navigate(href);
+      }
+
+      if (
+        waitForSceneLoad &&
+        ((window as unknown as { __fishSceneLoadCount?: number }).__fishSceneLoadCount ?? 0) ===
+          loadCountBefore
+      ) {
+        // 等 BMF 的新 journey 文档真正 load 后再释放转场锁；最多等 2.5s，避免 iframe 卡死时永久锁住。
+        let waited = 0;
+        const waitForLoad = () => {
+          if (
+            ((window as unknown as { __fishSceneLoadCount?: number }).__fishSceneLoadCount ?? 0) >
+              loadCountBefore ||
+            waited >= 2500
+          ) {
+            schedule(release, 320);
+            return;
+          }
+          waited += 120;
+          schedule(waitForLoad, 120);
+        };
+        waitForLoad();
+      } else {
+        schedule(release, 320);
+      }
+    };
+
     const runWarp = (href: string) => {
+      // 转场进行中再次点击：不复用/打断正在播放的 BMF 转场，只记下最后一个目标。
+      // 第一次转场落页后再补播一次到最新目标，避免两次 postMessage 把 WebGL 状态打乱。
+      if (transitionActive) {
+        if (href !== window.location.pathname) pendingHref = href;
+        return;
+      }
+      if (href !== "/" && pathOf(href) === window.location.pathname) {
+        return;
+      }
       const frame = (window as unknown as { __fishSceneFrame?: HTMLIFrameElement }).__fishSceneFrame;
       const frameWin = frame?.contentWindow;
       if (!frame || !frameWin) {
@@ -45,20 +110,25 @@ export function App() {
         else navigate(href);
         return;
       }
+      transitionActive = true;
+      pendingHref = undefined;
       document.documentElement.classList.add("fv-warp");
-      const targetJourney = journeyForPath(href.split("?")[0]);
-      try {
-        frameWin.postMessage({ type: "fv-transition", slug: targetJourney }, window.location.origin);
-      } catch {
-        /* ignore */
+      // 两个路由映射到同一个 journey 时不再触发 BMF 的 fallback 跳转，否则会切到错误的背景。
+      const currentJourney = journeyForPath(window.location.pathname);
+      const targetJourney = journeyForPath(pathOf(href));
+      const needsSceneLoad = targetJourney !== currentJourney;
+      const loadCountBefore =
+        (window as unknown as { __fishSceneLoadCount?: number }).__fishSceneLoadCount ?? 0;
+      if (needsSceneLoad) {
+        try {
+          frameWin.postMessage({ type: "fv-transition", slug: targetJourney }, window.location.origin);
+        } catch {
+          /* ignore */
+        }
       }
       // 复用个人中心/管理后台的节奏：水流转场先播，约 2.4s 后切页，卡片再出现。
-      window.setTimeout(() => {
-        // "/" 必须整页加载：Vite 才会返回 BMF 海洋首页；React 路由的 "/" 仍是旧 LandingPage。
-        if (href === "/") window.location.assign("/");
-        else navigate(href);
-        window.setTimeout(() => document.documentElement.classList.remove("fv-warp"), 260);
-      }, 2400);
+      // 转场计时器不随单次点击重新排队；pendingHref 会在落页后补播。
+      schedule(() => finishTransition(href, needsSceneLoad, loadCountBefore), 2400);
     };
 
     (window as unknown as { __fishWarpTo?: (href: string) => void }).__fishWarpTo = runWarp;
@@ -82,6 +152,11 @@ export function App() {
     document.addEventListener("click", onClick, true);
     return () => {
       document.removeEventListener("click", onClick, true);
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
+      document.documentElement.classList.remove("fv-warp");
+      transitionActive = false;
+      pendingHref = undefined;
       delete (window as unknown as { __fishWarpTo?: (href: string) => void }).__fishWarpTo;
     };
   }, [navigate]);

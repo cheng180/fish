@@ -238,9 +238,16 @@ def process_job(
     finally:
         reader.close()
 
+    # 结果视频必须在写报告之前完成并校验；ffmpeg 关闭管道/收尾编码也计入这一阶段。
     progress("RENDERING", 92.0, len(frames), expected_frames)
     if writer is not None:
         writer.close()
+    if overlay_path is not None:
+        if not overlay_path.is_file() or overlay_path.stat().st_size <= 0:
+            raise OverlayEncodeError(
+                f"结果视频生成失败：{overlay_path.name} 不存在或为空；不会在缺少结果视频时继续生成报告",
+            )
+        progress("RENDERING", 95.0, len(frames), expected_frames)
 
     elapsed_ms = int(round((time.perf_counter() - started_at) * 1000))
     artifacts: dict[str, str] = {

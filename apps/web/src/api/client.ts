@@ -17,6 +17,7 @@ import type {
   FarmSummary,
   FarmUpdateRequest,
   JobAttempt,
+  ModelVersion,
   PerformanceRun,
   PerformanceRunPage,
   PerformanceStartRequest,
@@ -344,12 +345,17 @@ export const apiClient = {
     request<VideoPage>(`/videos${queryString({ page, pageSize, status, farmId })}`),
   getVideo: (id: string) => request<VideoAsset>(`/videos/${id}`),
 
+  // ---------------------------------------------------------------- 模型目录
+  listModelVersions: (task?: string) =>
+    request<ModelVersion[]>(`/model-versions${queryString({ task })}`),
+
   // ---------------------------------------------------------------- 照片分析
   /** 多选图片或 ZIP 一次提交，后端返回照片批次资产与排队中的分析任务。 */
-  uploadPhotoAnalysis: (files: File[], farmId?: string) => {
+  uploadPhotoAnalysis: (files: File[], farmId?: string, modelVersion?: string) => {
     const formData = new FormData();
     for (const file of files) formData.append("files", file);
     if (farmId) formData.append("farmId", farmId);
+    if (modelVersion) formData.append("modelVersion", modelVersion);
     return request<PhotoAnalysisResponse>("/photo-analysis", { method: "POST", body: formData });
   },
   /** 照片任务的标注图要带 Bearer，先换 blob URL 再交给 <img>；name 为纯文件名。 */

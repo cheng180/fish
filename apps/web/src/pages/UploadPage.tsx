@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import type { AnalysisJob, Farm } from "@fish/contracts";
+import type { AnalysisJob, Farm, ModelVersion } from "@fish/contracts";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, apiClient } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.js";
@@ -24,6 +24,8 @@ export function UploadPage() {
   const [job, setJob] = useState<AnalysisJob>();
   const [notice, setNotice] = useState<Notice>();
   const [busy, setBusy] = useState(false);
+  const [models, setModels] = useState<ModelVersion[]>([]);
+  const [modelVersion, setModelVersion] = useState("");
 
   useEffect(() => {
     void apiClient
@@ -35,7 +37,22 @@ export function UploadPage() {
       .catch(() => void 0);
   }, []);
 
+  useEffect(() => {
+    void apiClient
+      .listModelVersions("segment")
+      .then((items) => {
+        setModels(items);
+        setModelVersion((current) => {
+          if (current) return current;
+          const preferred = items.find((item) => item.isDefault) ?? items[0];
+          return preferred ? `${preferred.name}:${preferred.version}` : "";
+        });
+      })
+      .catch(() => void 0);
+  }, []);
+
   const selectedFarm = farms.find((farm) => farm.id === farmId);
+  const selectedModel = models.find((model) => `${model.name}:${model.version}` === modelVersion);
 
   /** 提交后的任务每 2 秒拉一次真实状态，终态停止。 */
   useEffect(() => {
@@ -77,7 +94,10 @@ export function UploadPage() {
     try {
       const video = await apiClient.uploadVideo(selectedFile, farmId || undefined);
       setVideoId(video.id);
-      const created = await apiClient.createAnalysisJob({ videoId: video.id });
+      const created = await apiClient.createAnalysisJob({
+        videoId: video.id,
+        ...(modelVersion ? { modelVersion } : {}),
+      });
       setJobId(created.id);
       setJob(created);
       setNotice({ kind: "success", message: "视频已接收，分析任务已排队。" });
@@ -127,6 +147,29 @@ export function UploadPage() {
           {selectedFarm && (
             <p className="panel-note">
               本次视频会归档到 <Link to={`/farms/${selectedFarm.id}`}>{selectedFarm.name}</Link>。
+            </p>
+          )}
+          <label className="field">
+            <span>分析模型</span>
+            <select
+              value={modelVersion}
+              onChange={(event) => setModelVersion(event.target.value)}
+              disabled={busy}
+            >
+              {models.length === 0 && <option value="">默认模型</option>}
+              {models.map((model) => {
+                const value = `${model.name}:${model.version}`;
+                return (
+                  <option key={model.id} value={value}>
+                    {model.displayName ?? value}{model.isDefault ? "（默认）" : "（实验）"}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+          {selectedModel && (
+            <p className="panel-note">
+              任务将使用 <code>{selectedModel.name}:{selectedModel.version}</code> 处理；模型版本会写入任务和报告。
             </p>
           )}
           {farms.length === 0 && (

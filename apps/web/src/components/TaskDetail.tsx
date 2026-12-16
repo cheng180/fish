@@ -5,6 +5,8 @@ import { PhotoGallery } from "./PhotoGallery.js";
 import { ReportView } from "./ReportView.js";
 import { StatusPill } from "./TaskList.js";
 
+const TERMINAL_JOB_STATUSES = new Set(["SUCCEEDED", "FAILED", "CANCELLED"]);
+
 /** 照片任务兼容 job.mediaType、parameters.extra.mediaType 与报告的 mediaType/photos。 */
 function isPhotoJob(job: AnalysisJob, report: Report | undefined): boolean {
   if (job.mediaType === "PHOTO" || report?.mediaType === "PHOTO") return true;
@@ -24,46 +26,72 @@ export function TaskDetail({ jobId, onBack }: { jobId: string; onBack: () => voi
   const [videoUrl, setVideoUrl] = useState<string>();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
+  const [videoLoading, setVideoLoading] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     let objectUrl: string | undefined;
+    let pollTimer: number | undefined;
+    let terminalLoaded = false;
 
-    const load = async () => {
-      setLoading(true);
-      setError(undefined);
+    const load = async (initial = false) => {
+      if (initial) {
+        setLoading(true);
+        setError(undefined);
+      }
       try {
         const fresh = await apiClient.getAnalysisJob(jobId);
         if (cancelled) return;
         setJob(fresh);
 
-        const attemptResult = await apiClient.listJobAttempts(jobId).catch(() => ({ items: [] }));
-        if (!cancelled) setAttempts(attemptResult.items);
+        if (initial) {
+          const attemptResult = await apiClient.listJobAttempts(jobId).catch(() => ({ items: [] }));
+          if (!cancelled) setAttempts(attemptResult.items);
+        }
 
         if (fresh.status === "SUCCEEDED") {
+          if (terminalLoaded) return;
+          terminalLoaded = true;
           const fetchedReport = await apiClient.getReport(jobId).catch(() => undefined);
           if (cancelled) return;
           setReport(fetchedReport);
 
           // 照片任务的产物是逐张标注图，由 PhotoGallery 另行鉴权加载，不请求结果视频。
           if (!isPhotoJob(fresh, fetchedReport)) {
-            objectUrl = await apiClient.fetchResultVideo(jobId).catch(() => undefined);
-            if (!cancelled) setVideoUrl(objectUrl);
+            setVideoLoading(true);
+            // 结果视频可能刚生成，后端文件尚未落盘或网络短暂失败时做有限重试，避免一进详情页就误报“尚未生成”。
+            for (let attempt = 0; attempt < 3; attempt += 1) {
+              objectUrl = await apiClient.fetchResultVideo(jobId).catch(() => undefined);
+              if (objectUrl || cancelled) break;
+              if (attempt < 2) {
+                await new Promise<void>((resolve) => window.setTimeout(resolve, 1200));
+              }
+            }
+            if (cancelled) {
+              if (objectUrl) URL.revokeObjectURL(objectUrl);
+              return;
+            }
+            setVideoUrl(objectUrl);
+            setVideoLoading(false);
           }
+        } else if (!TERMINAL_JOB_STATUSES.has(fresh.status)) {
+          pollTimer = window.setTimeout(() => void load(false), 2000);
         }
       } catch (caught) {
         if (!cancelled) setError(caught instanceof Error ? caught.message : "加载失败");
       } finally {
-        if (!cancelled) setLoading(false);
+        if (initial && !cancelled) setLoading(false);
       }
     };
 
-    void load();
+    void load(true);
     return () => {
       cancelled = true;
+      window.clearTimeout(pollTimer);
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [jobId]);
+  }, [jobId, reloadToken]);
 
   const isPhoto = job ? isPhotoJob(job, report) : false;
 
@@ -147,10 +175,24 @@ export function TaskDetail({ jobId, onBack }: { jobId: string; onBack: () => voi
                 <video className="result-video" src={videoUrl} controls playsInline />
               ) : (
                 <p className="panel-note">
-                  {job.status === "SUCCEEDED"
-                    ? "结果视频尚未生成：worker 需要产出 results/<jobId>/<attemptId>/overlay.mp4。"
-                    : "任务完成后才会生成结果视频。"}
+                  {videoLoading
+                    ? "正在加载结果视频（文件较大时会稍慢，请稍候）…"
+                    : job.status === "SUCCEEDED"
+                      ? "结果视频尚未生成：worker 需要产出 results/<jobId>/<attemptId>/overlay.mp4。"
+                      : "任务完成后才会生成结果视频。"}
                 </p>
+              )}
+              {job.status === "SUCCEEDED" && !videoUrl && !videoLoading && (
+                <button
+                  className="ghost-button compact"
+                  type="button"
+                  onClick={() => {
+                    setVideoUrl(undefined);
+                    setReloadToken((value) => value + 1);
+                  }}
+                >
+                  重新加载结果视频
+                </button>
               )}
             </>
           )}

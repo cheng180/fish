@@ -22,6 +22,7 @@ import logging
 import sys
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Callable
 
@@ -50,6 +51,41 @@ from .report import ReportValidationError
 LOGGER = logging.getLogger("model_service.worker")
 
 ProgressCallback = Callable[[str, float, int | None, int | None], None]
+
+
+class ModelSelectionError(RuntimeError):
+    """任务指定的模型没有对应的本地权重文件。"""
+
+
+def _resolve_job_settings(settings: Settings, requested: str | None) -> Settings:
+    """按任务 modelVersion 选择本地 ONNX。
+
+    约定：``name:version`` 对应 ``MODEL_PATH.parent/<name>.onnx``；不传/``default``
+    或与部署默认版本相同时使用 ``MODEL_PATH``。找不到文件时明确失败，禁止悄悄回退默认模型。
+    """
+    requested_value = str(requested or "").strip()
+    if not requested_value or requested_value == "default":
+        return settings
+    if requested_value == settings.model_version:
+        return settings
+    name = requested_value.rsplit(":", 1)[0] if ":" in requested_value else requested_value
+    if (
+        not name
+        or name in {".", ".."}
+        or any(separator in name for separator in ("/", "\\"))
+    ):
+        raise ModelSelectionError(f"非法模型版本名称：{requested_value}")
+    candidate = settings.model_path.parent / f"{name}.onnx"
+    if not candidate.is_file():
+        raise ModelSelectionError(
+            f"模型 {requested_value} 的权重文件不存在：{candidate}",
+        )
+    return replace(
+        settings,
+        model_path=candidate,
+        model_name=f"{name} (YOLO26n-seg ONNX)",
+        model_version=requested_value,
+    )
 
 
 def _configure_stdio() -> None:
@@ -160,6 +196,8 @@ def classify_error(exc: BaseException) -> str:
         return "IMAGE_DECODE_FAILED"
     if isinstance(exc, PhotoPipelineError):
         return "PHOTO_INPUT_FAILED"
+    if isinstance(exc, ModelSelectionError):
+        return "MODEL_VERSION_UNAVAILABLE"
     if isinstance(exc, ModelLoadError):
         return "MODEL_LOAD_FAILED"
     if isinstance(exc, InferenceError):
@@ -358,19 +396,25 @@ def process_one_job(
     """
     job_id = str(job["jobId"])
     attempt_id = str(job["attemptId"])
-    model_version = str(job.get("modelVersion") or settings.model_version)
-    if model_version == "default":
-        model_version = settings.model_version
+    requested_model_version = str(job.get("modelVersion") or settings.model_version)
+    job_settings = _resolve_job_settings(settings, requested_model_version)
+    model_version = job_settings.model_version
     parameters = job.get("parameters")
     if not isinstance(parameters, dict):
         parameters = {}
     media_type = resolve_media_type(job, parameters)
 
     extra_limitations: list[str] = []
-    if model_version and model_version != settings.model_version:
-        extra_limitations.append(
-            f"任务登记模型版本为 {model_version}，本次运行时使用本地 MODEL_PATH 指向的权重"
-            f"（{settings.model_path.name}）；版本→权重映射由部署配置决定。",
+
+    # 默认模型复用主循环预加载的 detector；选了其他模型时为该任务加载对应 ONNX。
+    job_detector = detector
+    if job_settings.model_path != settings.model_path:
+        job_detector = YoloOnnxDetector(
+            job_settings.model_path,
+            num_classes=len(CLASSES),
+            conf_threshold=job_settings.conf_threshold,
+            iou_threshold=job_settings.iou_threshold,
+            intra_op_threads=job_settings.onnx_threads,
         )
 
     reporter = ProgressReporter(
@@ -384,8 +428,8 @@ def process_one_job(
     try:
         if media_type == PHOTO_MEDIA_TYPE:
             photo_output, photo_spec = _run_photo_task(
-                settings,
-                detector,
+                job_settings,
+                job_detector,
                 job,
                 reporter=reporter,
                 job_id=job_id,
@@ -398,8 +442,8 @@ def process_one_job(
         else:
             output, spec = _run_video_task(
                 client,
-                settings,
-                detector,
+                job_settings,
+                job_detector,
                 job,
                 reporter=reporter,
                 job_id=job_id,

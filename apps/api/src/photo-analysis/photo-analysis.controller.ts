@@ -20,6 +20,8 @@ import { PhotoBatchUploadExceptionFilter } from "./photo-batch-upload.filter.js"
 const PhotoBatchUploadBodySchema = z.object({
   /** 可选：归属于当前用户的养殖场。 */
   farmId: z.string().trim().min(1).optional(),
+  /** 可选：指定分割模型版本（name:version）；不传则用默认生产模型。 */
+  modelVersion: z.string().trim().min(1).max(128).optional(),
 });
 
 @Controller("photo-analysis")
@@ -38,13 +40,13 @@ export class PhotoAnalysisController {
     @UploadedFiles() files: Express.Multer.File[] | undefined,
     @Body() body: unknown,
   ) {
-    const { farmId } = parseOrThrow(PhotoBatchUploadBodySchema, body ?? {});
+    const { farmId, modelVersion } = parseOrThrow(PhotoBatchUploadBodySchema, body ?? {});
     const uploads: PhotoBatchUploadFile[] = (files ?? []).map((file) => ({
       originalName: decodeOriginalName(file.originalname),
       mimeType: file.mimetype,
       sizeBytes: file.size,
       absolutePath: file.path,
     }));
-    return this.photoAnalysisService.createBatch(user.id, uploads, farmId);
+    return this.photoAnalysisService.createBatch(user.id, uploads, farmId, modelVersion);
   }
 }

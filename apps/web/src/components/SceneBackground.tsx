@@ -256,6 +256,9 @@ export function SceneBackground() {
     const revealDelay = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register") ? 10000 : 14000;
     const onLoad = () => {
       if (disposed) return;
+      (window as unknown as { __fishSceneLoadCount?: number }).__fishSceneLoadCount =
+        ((window as unknown as { __fishSceneLoadCount?: number }).__fishSceneLoadCount ?? 0) + 1;
+      window.dispatchEvent(new CustomEvent("fish-scene-load"));
       hideChromeEarly();
       timers.push(window.setTimeout(hideChromeEarly, 1000));
       // 只在前 14 秒点原站进入按钮让引擎启动；不能一直点，点多了会把已经出画的场景重新拉回 loader。

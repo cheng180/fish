@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
-import type { Farm } from "@fish/contracts";
+import type { Farm, ModelVersion } from "@fish/contracts";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, apiClient } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.js";
@@ -38,6 +38,8 @@ export function PhotoUploadPage() {
   const [notice, setNotice] = useState<Notice>();
   const [busy, setBusy] = useState(false);
   const [pendingJobId, setPendingJobId] = useState<string>();
+  const [models, setModels] = useState<ModelVersion[]>([]);
+  const [modelVersion, setModelVersion] = useState("");
 
   useEffect(() => {
     void apiClient
@@ -45,6 +47,20 @@ export function PhotoUploadPage() {
       .then((page) => {
         setFarms(page.items);
         setFarmId((current) => current || page.items[0]?.id || "");
+      })
+      .catch(() => void 0);
+  }, []);
+
+  useEffect(() => {
+    void apiClient
+      .listModelVersions("segment")
+      .then((items) => {
+        setModels(items);
+        setModelVersion((current) => {
+          if (current) return current;
+          const preferred = items.find((item) => item.isDefault) ?? items[0];
+          return preferred ? `${preferred.name}:${preferred.version}` : "";
+        });
       })
       .catch(() => void 0);
   }, []);
@@ -57,6 +73,7 @@ export function PhotoUploadPage() {
   }, [navigate, pendingJobId]);
 
   const selectedFarm = farms.find((farm) => farm.id === farmId);
+  const selectedModel = models.find((model) => `${model.name}:${model.version}` === modelVersion);
   const totalBytes = useMemo(() => files.reduce((sum, file) => sum + file.size, 0), [files]);
   const zipCount = useMemo(() => files.filter(isZipFile).length, [files]);
   const submitting = busy || Boolean(pendingJobId);
@@ -103,7 +120,11 @@ export function PhotoUploadPage() {
     setBusy(true);
     setNotice(undefined);
     try {
-      const result = await apiClient.uploadPhotoAnalysis(files, farmId || undefined);
+      const result = await apiClient.uploadPhotoAnalysis(
+        files,
+        farmId || undefined,
+        modelVersion || undefined,
+      );
       setNotice({
         kind: "success",
         message: `已提交 ${files.length} 个文件，照片分析任务已排队，即将跳转到进度页…`,
@@ -154,6 +175,29 @@ export function PhotoUploadPage() {
           {selectedFarm && (
             <p className="panel-note">
               本次照片批次会归档到 <Link to={`/farms/${selectedFarm.id}`}>{selectedFarm.name}</Link>。
+            </p>
+          )}
+          <label className="field">
+            <span>分析模型</span>
+            <select
+              value={modelVersion}
+              onChange={(event) => setModelVersion(event.target.value)}
+              disabled={submitting}
+            >
+              {models.length === 0 && <option value="">默认模型</option>}
+              {models.map((model) => {
+                const value = `${model.name}:${model.version}`;
+                return (
+                  <option key={model.id} value={value}>
+                    {model.displayName ?? value}{model.isDefault ? "（默认）" : "（实验）"}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+          {selectedModel && (
+            <p className="panel-note">
+              本批照片将使用 <code>{selectedModel.name}:{selectedModel.version}</code> 处理；模型版本会写入任务和报告。
             </p>
           )}
           {farms.length === 0 && (

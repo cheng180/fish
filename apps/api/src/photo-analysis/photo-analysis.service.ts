@@ -59,6 +59,7 @@ export class PhotoAnalysisService {
     ownerId: string,
     files: PhotoBatchUploadFile[] | undefined,
     farmId?: string,
+    modelVersion?: string,
   ): Promise<PhotoAnalysisResponse> {
     const uploads = Array.isArray(files) ? files : [];
     const batchId = randomUUID();
@@ -67,7 +68,7 @@ export class PhotoAnalysisService {
       this.assertBatchCount(uploads.length);
       const validated = uploads.map((file) => this.validateUpload(file));
       this.assertBatchTotalSize(validated);
-      return await this.persistBatch(ownerId, batchId, validated, farmId);
+      return await this.persistBatch(ownerId, batchId, validated, farmId, modelVersion);
     } catch (error) {
       await this.cleanupFailedBatch(batchId, uploads);
       throw error;
@@ -121,6 +122,7 @@ export class PhotoAnalysisService {
     batchId: string,
     uploads: ValidatedUpload[],
     farmId?: string,
+    modelVersion?: string,
   ): Promise<PhotoAnalysisResponse> {
     const dirKey = photoBatchDirKey(batchId);
     await mkdir(this.storage.resolveKey(dirKey), { recursive: true });
@@ -161,6 +163,7 @@ export class PhotoAnalysisService {
 
     const job = await this.jobsService.create(ownerId, {
       videoId: asset.id,
+      ...(modelVersion ? { modelVersion } : {}),
       parameters: {
         extra: {
           mediaType: "PHOTO",

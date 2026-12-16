@@ -13,8 +13,8 @@ const VIDEO_STAGES: StageDefinition[] = [
   { key: "PROBING", label: "探测视频", hint: "读取时长 / 分辨率 / 帧率" },
   { key: "MODEL", label: "加载模型", hint: "载入十类鱼种分割权重" },
   { key: "INFER", label: "逐帧分割", hint: "抽帧 + 实例分割 + 去重" },
-  { key: "RENDERING", label: "叠加渲染", hint: "分割掩码/框 + 鱼种标签" },
-  { key: "REPORTING", label: "生成报告", hint: "结构化指标与风险片段" },
+  { key: "RENDERING", label: "生成结果视频", hint: "编码 overlay.mp4（最后一步）" },
+  { key: "REPORTING", label: "生成报告", hint: "视频完成后再写报告" },
 ];
 
 /** 照片批次没有抽帧/跟踪环节，阶段文案换成“读取照片 → 逐张检测 → 生成标注图”。 */
