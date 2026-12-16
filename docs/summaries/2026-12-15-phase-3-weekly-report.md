@@ -13,7 +13,7 @@
 
 | 指标 | 本周数值 |
 |---|---|
-| 提交 | 170 commits（程鹏炜 114 / 刘海洋 39 / 姜瀚镇 16 / 潘禹恒 1） |
+| 提交 | 172 commits（程鹏炜 115 / 刘海洋 39 / 姜瀚镇 16 / 潘禹恒 2） |
 | 合并提交 | 36 个 merge 提交（含分支合并） |
 | 工作报告 | `docs/reports` 新增 16 个目录；另有 Fish Farm 只读压测记录、实验六拓展报告 |
 | 应用交付 | BMF 海洋首页与入口、阿里云上线、桌面客户端 v0.2.2、`/performance`、`/trace` |
@@ -21,7 +21,9 @@
 | 模型 | seg-jiang 十类基线 test mask mAP50 0.9339 / mAP50-95 0.8669；mosaic 三种子 val +0.0222 并交付候选；EXP-25 复现 cls、发现 det 选型不能直接迁移 |
 | 文档规范 | JMeter 测试规范、性能测试模块设计、调用轨迹/脱敏规范、部署与压测记录 |
 
-本周新增提交按 Git 作者统计为：cheng180（程鹏炜）114、lhy（刘海洋）39、lain20010（姜瀚镇）16、PUUJ-hue（潘禹恒）1。上周 `seg_pan` 交付保持可用，本周潘禹恒补做 EXP-25 上游模型交叉评测。
+本周新增提交按 Git 作者统计为：cheng180（程鹏炜）115、lhy（刘海洋）39、lain20010（姜瀚镇）16、PUUJ-hue（潘禹恒）2。上周 `seg_pan` 交付保持可用，本周潘禹恒补做 EXP-25 上游模型交叉评测。
+
+> 2026-12-16 补充：纳入潘禹恒重写的 EXP-25 报告（含 seg 彩色掩码可视化）、桌面客户端更多截图与前端页面截图。
 
 <img src="images/weekly/frontend/fish-bmf-home-01.jpg" alt="BMF 海洋首页：三条路线的统一入口" width="720" loading="lazy">
 
@@ -69,6 +71,13 @@
 - 修复顶栏白底、报告页低对比度、返回首页落到旧前端、`/system` 聚合页等问题；`/performance`、`/trace` 也加入统一的海洋背景映射。
 
 细节见 [前端海洋化汇总报告](../reports/2026-12-10-程鹏炜-前端海洋化与登录转场汇总/工作报告.md)。
+
+<img src="images/weekly/frontend/fish-bmf-routes-01.jpg" alt="BMF 三条路线：养殖场档案 / 处理分析系统 / 报告记录" width="720" loading="lazy">
+<img src="images/weekly/frontend/fish-login-wave-01.jpg" alt="登录/注册页：BMF 背景与海浪占位" width="720" loading="lazy">
+<img src="images/weekly/frontend/fish-module-transition-01.jpg" alt="模块切换时的 BMF 水流转场" width="720" loading="lazy">
+<img src="images/weekly/frontend/fish-report-contrast-01.jpg" alt="报告页对比度与可读性修复" width="680" loading="lazy">
+<img src="images/weekly/frontend/fish-portal-01.jpg" alt="三项目控制台与 Fish Vision 入口" width="720" loading="lazy">
+<img src="images/weekly/frontend/fish-farms-01.jpg" alt="Fish Farm 养殖场列表页" width="720" loading="lazy">
 
 #### （2）阿里云部署与三项目控制台
 
@@ -147,6 +156,7 @@
 ### 3.2 刘海洋：Qt6 桌面客户端 v0.2.2
 
 - 远程化：默认 API 改为 `https://fish.pengweicheng.cn`，登录支持图形验证码；修复自动登录失效、回车不能提交、详情页返回键、启动闪退等缺陷；
+- 远程联调：图形验证码、登录成功进入启动器、云端养殖场数据在客户端实测通过（AI Agent 协助验证）；
 - 凭据保护：支持记住用户名/密码与自动登录，密码使用 Windows DPAPI 加密，不落明文；取消勾选立即清除；
 - UI 体系：新增 `AppButton`、`AppTextField`、`PageHeader`、`StatTile`、`MetricRow`、`GlassCard`、`ModuleCard`、`Bubbles` 等组件，覆盖登录/注册、启动器、养殖场、任务、报告、个人中心、工作台和弹窗；
 - 工作台：视频/照片支持拖入；任务进度 2 s 轮询；页面结构对齐 Web 端；
@@ -154,8 +164,12 @@
 - 验证：`cmake --build` 通过、`qmllint` 0 个语法问题、重复函数名扫描 0、MSI 安装/卸载实测通过；遗留视频控件样式、列表 ScrollBar 与自动更新版本比较缺陷。
 
 <img src="images/weekly/desktop/desktop-01-launcher.jpg" alt="桌面客户端 v0.2.2 启动器：统一海洋视觉与三入口" width="720" loading="lazy">
+<img src="images/weekly/desktop/desktop-02-login.jpg" alt="桌面客户端 v0.2.2 登录页：品牌区与登录卡片" width="720" loading="lazy">
+<img src="images/weekly/desktop/desktop-03-splash.jpg" alt="桌面客户端启动 Splash：透明背景与气泡资源加载" width="720" loading="lazy">
+<img src="images/weekly/desktop/desktop-04-captcha.jpg" alt="桌面客户端远程登录：图形验证码" width="720" loading="lazy">
+<img src="images/weekly/desktop/desktop-05-cloud-farms.jpg" alt="桌面客户端远程联调：云端养殖场数据" width="720" loading="lazy">
 
-细节见 [桌面客户端 v0.2.2 工作报告](../reports/2026-12-13-刘海洋-桌面客户端v0.2.2UI改版/工作报告.md)。
+细节见 [桌面客户端 v0.2.2 工作报告](../reports/2026-12-13-刘海洋-桌面客户端v0.2.2UI改版/工作报告.md) 与 [桌面客户端远程化验证报告](../reports/2026-12-13-AI-Agent-桌面客户端远程化与验证码/工作报告.md)。
 
 ### 3.3 姜瀚镇：seg-jiang 基线与训练策略调优
 
@@ -167,6 +181,7 @@
 - 交付：导出 mosaic seed0 ONNX（640、opset 17）并入库 `seg-jiang-mosaic-20261215`；弱类 `heiyu` 稳定提升（约 0.53→0.61），`luofeiyu` 提升但波动（0.37→0.40~0.45）；
 - 限制：mosaic 的 test 未提升（seed0 0.8656 vs 0.8669），权重是 seed0 而非三种子平均；未做跨域/水下验证，MinIO/artifactUri 未填。
 
+<img src="images/weekly/model/model-segjiang-05-training-curves.png" alt="seg-jiang 基线训练曲线" width="560" loading="lazy">
 <img src="images/weekly/model/model-segjiang-01-per-class.png" alt="seg-jiang 基线分类别 mask mAP50-95" width="560" loading="lazy">
 <img src="images/weekly/model/model-segjiang-02-mask-comparison.png" alt="mosaic / copy_paste / AdamW 调优对照" width="560" loading="lazy">
 <img src="images/weekly/model/model-segjiang-03-weak-classes.png" alt="seg-jiang 弱类 mask mAP50-95" width="560" loading="lazy">
@@ -181,10 +196,16 @@
 - det 跨任务：`det-005~009` 在 RAS-MortDB grouped test（508 图 / 1819 框）上按类无关评测，AP50 仅 0.0129~0.0214、召回约 2%，在这批 live/dead 数据上“等于看不见鱼”；上游选型 `det-008` 不能直接照搬；
 - 视频画廊：7 段 358 帧、conf 0.25 下，`det-005` 总框数 844、平均 2.36 框/帧，`det-008` 总框数 260、平均 0.73 框/帧；det-005 更敏感、det-008 更保守，阈值扫描也确认差距不是阈值造成；
 - 速度：RTX 4060 Laptop 端到端（含前处理 + NMS）84 帧 1280×720，det-005 65.6 FPS、det-008 57.4 FPS、det-009 42.0 FPS；
+- 分割彩色掩码补充（2026-12-16）：`seg-002-fish10` 与 `seg-jiang-baseline-20261213` 在 6 张 RAS 图 + 7 帧画廊上用 `result.plot()` 输出彩色 mask + 框 + 标签，单张 13~42 ms；但两者训练自 Fish1 照片域，在 RAS/水下域掩码常过大、类别错标，仅证明能力，不能直接用于 RAS/水下；需域内重训或另测 `seg_pan` 权重；
 - 发现：上游 EXP-006 正文与权重 README 的 seed0 数字不一致（实测支持 README），已建议对齐；画廊无真值框，只能做行为差异与定性对比。
 
 <img src="images/weekly/model/model-exp25-01-ras-ap.png" alt="EXP-25：det-005~009 在 RAS-MortDB 上的类无关 AP" width="560" loading="lazy">
 <img src="images/weekly/model/model-exp25-02-gallery.png" alt="EXP-25：7 段视频画廊逐模型总框数" width="560" loading="lazy">
+<img src="images/weekly/model/model-exp25-03-conf-sweep.png" alt="EXP-25：置信阈值扫描" width="560" loading="lazy">
+<img src="images/weekly/model/model-exp25-04-compare04.jpg" alt="EXP-25：04 锦鲤水面同帧 det-005 与 det-008 对比" width="560" loading="lazy">
+<img src="images/weekly/model/model-exp25-05-compare06.jpg" alt="EXP-25：06 暗水密群同帧 det-005 与 det-008 对比" width="560" loading="lazy">
+<img src="images/weekly/model/model-exp25-06-seg002-masks.jpg" alt="EXP-25：seg-002-fish10 彩色掩码拼图" width="560" loading="lazy">
+<img src="images/weekly/model/model-exp25-07-segjiang-masks.jpg" alt="EXP-25：seg-jiang-baseline 彩色掩码拼图" width="560" loading="lazy">
 
 细节见 [EXP-25 上游新模型测试报告](../reports/2026-12-15-潘禹恒-上游新模型测试/工作报告.md)。
 
@@ -199,7 +220,7 @@
 | 部署 | 阿里云 ECS、Nginx/TLS、MySQL/MinIO/worker、三项目控制台、GHCR 镜像、增量 rsync 自动部署 |
 | 测试 | 7 个 JMeter 计划、站内性能快照、只读 1~300 并发阶梯、错误类型与瓶颈定位 |
 | 可观察性 | 三图性能页、调用轨迹、Resource Timing 瀑布、脱敏与导出规范 |
-| 模型 | seg-jiang 基线/弱类、mosaic 三种子确认与候选、copy_paste/AdamW 负结果；EXP-25 cls 复现与 det 跨任务测试 |
+| 模型 | seg-jiang 基线/弱类、mosaic 三种子确认与候选、copy_paste/AdamW 负结果；EXP-25 cls 复现、det 跨任务测试与分割彩色掩码可视化 |
 | 规范 | JMeter 测试规范、性能模块设计、调用轨迹规范、压测记录、README/实验报告更新 |
 
 ### 4.1 性能与部署可访问地址
