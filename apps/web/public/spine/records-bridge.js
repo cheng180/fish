@@ -290,10 +290,12 @@
     let loaded = 0;
     const videoUrls = await mapLimit(items, 4, async (item) => {
       let blobUrl = "";
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 25e3);
       try {
         const videoRes = await realFetch(
           "/api/v1/analysis-jobs/" + encodeURIComponent(item.jobId) + "/result-video",
-          { headers, credentials: "same-origin" }
+          { headers, credentials: "same-origin", signal: controller.signal }
         );
         if (videoRes.ok) {
           const blob = await videoRes.blob();
@@ -301,6 +303,8 @@
         }
       } catch (error) {
         console.warn("[fish-spine] result-video 获取失败，跳过该记录", item.jobId, error);
+      } finally {
+        window.clearTimeout(timer);
       }
       loaded += 1;
       if (statusTextEl) statusTextEl.textContent = "正在拉取检测视频（" + loaded + "/" + items.length + "）…";
