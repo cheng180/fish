@@ -115,8 +115,8 @@ sequenceDiagram
 | `PROBING` | 1 → 4 | ffmpeg 探测 + probe 回填 |
 | `MODEL` | 6 | 加载 ONNX（首次约 0.5s） |
 | `INFER` | 8 → 90 | 抽帧+推理+渲染（每帧回调，5s 节流） |
-| `RENDERING` | 92 | 关闭编码器、落盘 |
-| `REPORTING` | 96 → 98 | 写 result.json / 生成报告（>=95% 强制上报） |
+| `RENDERING` | 92 → 95 | 关闭编码器、校验 `overlay.mp4` 非空；期望视频但缺失时失败，不继续写报告 |
+| `REPORTING` | 96 → 98 | 结果视频确认后才写 result.json / 生成报告（>=95% 强制上报） |
 | 后端终态 | 100 | result 提交后由后端置 `SUCCEEDED` |
 
 ## 6. 报告口径（`report-1.0`）
@@ -156,6 +156,8 @@ sequenceDiagram
 - `storageKey` 只接受相对路径，`Settings.storage_path` 拒绝绝对路径与 `..` 穿越。
 
 ## 8. 配置
+
+> 模型选择：任务 `modelVersion`（`name:version`）会映射到 `MODEL_PATH.parent/<name>.onnx`；不传/`default` 或与部署默认版本相同才使用 `MODEL_PATH`。找不到文件返回 `MODEL_VERSION_UNAVAILABLE`，不回退默认模型。完整约定见 [`docs/design/model-selection.md`](../model-selection.md)。
 
 完整环境变量表见 [README §6](../../../services/model-service/README.md#6-环境变量)。优先级：
 **CLI 覆盖 > 进程环境变量 > `apps/api/.env` > 仓库根 `.env` > 默认值**。

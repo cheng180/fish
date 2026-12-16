@@ -152,6 +152,16 @@ report.json                               # 额外拷到输出根目录，方便
 
 也支持 `MODEL_SERVICE_*` 前缀别名（如 `MODEL_SERVICE_SAMPLE_FPS`）。
 
+### 模型选择
+
+任务 payload 的 `modelVersion`（`name:version`）现在由 worker 动态路由：
+
+- 不传、`default` 或与部署默认版本相同：使用 `MODEL_PATH`；
+- 显式指定其他版本：使用 `MODEL_PATH.parent/<name>.onnx`，找不到文件时任务失败为 `MODEL_VERSION_UNAVAILABLE`，不回退默认模型；
+- 模型文件命名约定与登记步骤见 [`docs/design/model-selection.md`](../../docs/design/model-selection.md)。
+
+结果视频收尾顺序：`INFER` 完成后进入 `RENDERING`（关闭 ffmpeg 并校验 `overlay.mp4`），只有视频非空才进入 `REPORTING`；如果期望生成 overlay 但文件缺失，任务直接失败，不会提交“成功但没有结果视频”的报告。
+
 ## 7. 报告口径（ReportSchema `report-1.0`）
 
 - `counts.averageFishPerFrame`：抽帧单帧检测数均值；
@@ -188,6 +198,7 @@ report.json                               # 额外拷到输出根目录，方便
 | `VIDEO_MISSING` | storageKey 映射不到本地文件 / payload 缺 storageKey |
 | `DECODE_FAILED` | ffmpeg 探测失败、坏帧、解码异常 |
 | `MODEL_LOAD_FAILED` | ONNX 缺失/格式不支持/onnxruntime 加载失败 |
+| `MODEL_VERSION_UNAVAILABLE` | 任务指定的模型版本没有对应 ONNX / 版本名称非法 |
 | `INFERENCE_FAILED` | 前处理或推理执行失败 |
 | `ENCODE_FAILED` | overlay 编码失败 |
 | `REPORT_INVALID` | 报告未通过 ReportSchema 自检 |

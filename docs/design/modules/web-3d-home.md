@@ -35,7 +35,7 @@
 | `apps/web/public/the-sea-we-breathe/journeys/{marine-protected-areas,blue-carbon-habitats,sustainable-fisheries}/index.html` | 三个 journey 首屏场景，供转场/背景使用；带 `fv-transition-bridge` |
 | `apps/web/vite.config.ts` | `serve3dHome()` 返回首页/路线页/journey 页 |
 | `apps/web/src/components/SceneBackground.tsx` | 业务页 BMF 背景 iframe、手势唤醒、隐藏原站 UI |
-| `apps/web/src/layouts/AppLayout.tsx` | 模块切换转场（淡出 + postMessage + 路由） |
+| `apps/web/src/App.tsx` | 全局模块切换转场（淡出 + postMessage + 路由）；转场锁、最新目标队列、iframe load 握手 |
 | `apps/web/src/pages/LoginPage.tsx` / `RegisterPage.tsx` | 读取 `?next=`，认证后进模块 |
 
 ## 背景分配
@@ -52,12 +52,13 @@
 2. 三条路线页显示 `FARM ARCHIVE / ANALYSIS SYSTEM / REPORT ARCHIVE`，卡片携带 `journeysToJourney` 与 `?scene=1&next=`。
 3. 点任一张卡：播放原站粒子转场，随后落到 `/login?next=<模块>`；登录/注册后进入对应模块。
 4. 业务页背景按上表加载 BMF journey `?section=1`，首次用户点击后可启动并持续渲染；页面上不再有父页面滚动背景 iframe 的行为。
-5. 站内模块切换时 app-shell 淡出、背景播放 `journeyToJourney`，约 2.4s 后路由切换。
-6. `pnpm typecheck:web`、`pnpm test:web` 通过。
-7. 旧 igloo 首页 `/home.html` 仍可访问但不在导航主流程中。
+5. 站内模块切换时 app-shell 淡出、背景播放 `journeyToJourney`，约 2.4s 后路由切换；转场进行中再次点击只记录最新目标，等当前转场和 iframe 新文档 load 完成后再补播，不再并发 postMessage 打断 BMF。
+6. BMF 没有切到目标 journey 时（快速连点/引擎停滞），父页面直接把背景 iframe 落到目标 journey，保证路由与背景一致。
+7. `pnpm typecheck:web`、`pnpm test:web` 通过。
+8. 旧 igloo 首页 `/home.html` 仍可访问但不在导航主流程中。
 
 ## 已知限制
 
 - BMF 原站 loader 在部分环境加载很慢；路线页/背景首次进入可能先看到 `LOADING EXPERIENCE`，需要用户点击或等待。
 - 背景 WebGL 依赖用户手势；纯自动启动不稳定。
-- 模块切换转场依赖背景 iframe 的 BMF 引擎已启动；引擎未启动时只会看到 app-shell 淡出。
+- 模块切换转场依赖背景 iframe 的 BMF 引擎已启动；引擎未启动时只会看到 app-shell 淡出，快速切换时由 iframe 重新加载目标 journey 兜底。
