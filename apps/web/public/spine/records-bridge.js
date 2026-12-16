@@ -290,10 +290,12 @@
     let loaded = 0;
     const videoUrls = await mapLimit(items, 4, async (item) => {
       let blobUrl = "";
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 25e3);
       try {
         const videoRes = await realFetch(
           "/api/v1/analysis-jobs/" + encodeURIComponent(item.jobId) + "/result-video",
-          { headers, credentials: "same-origin" }
+          { headers, credentials: "same-origin", signal: controller.signal }
         );
         if (videoRes.ok) {
           const blob = await videoRes.blob();
@@ -301,6 +303,8 @@
         }
       } catch (error) {
         console.warn("[fish-spine] result-video 获取失败，跳过该记录", item.jobId, error);
+      } finally {
+        window.clearTimeout(timer);
       }
       loaded += 1;
       if (statusTextEl) statusTextEl.textContent = "正在拉取检测视频（" + loaded + "/" + items.length + "）…";
@@ -512,8 +516,8 @@
       }
     }
     if (!ready) {
-      if (Date.now() - STARTED_AT > 6e4) {
-        showError(new Error("等待脊柱渲染超时（60s）"));
+      if (Date.now() - STARTED_AT > 12e4) {
+        showError(new Error("等待脊柱渲染超时（120s）：记录脊柱在浏览器本地用 WebGL 渲染，请检查结果视频下载速度、浏览器硬件加速/WebGL 与本地性能。"));
         return;
       }
       requestAnimationFrame(tick);

@@ -73,7 +73,7 @@
 细节见 [前端海洋化汇总报告](../reports/2026-12-10-程鹏炜-前端海洋化与登录转场汇总/工作报告.md)。
 
 <img src="images/weekly/frontend/fish-bmf-routes-01.jpg" alt="BMF 三条路线：养殖场档案 / 处理分析系统 / 报告记录" width="720" loading="lazy">
-<img src="images/weekly/frontend/fish-login-wave-01.jpg" alt="登录/注册页：BMF 背景与海浪占位" width="720" loading="lazy">
+<img src="images/weekly/frontend/fish-login-wave-01.jpg" alt="登录页：BMF 海洋背景已渲染" width="720" loading="lazy">
 <img src="images/weekly/frontend/fish-module-transition-01.jpg" alt="模块切换时的 BMF 水流转场" width="720" loading="lazy">
 <img src="images/weekly/frontend/fish-report-contrast-01.jpg" alt="报告页对比度与可读性修复" width="680" loading="lazy">
 <img src="images/weekly/frontend/fish-portal-01.jpg" alt="三项目控制台与 Fish Vision 入口" width="720" loading="lazy">

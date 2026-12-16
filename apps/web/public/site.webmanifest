@@ -1,1 +1,1 @@
-{"name":"Fish Vision","short_name":"Fish Vision","start_url":"/","display":"standalone","background_color":"#062b4a","theme_color":"#062b4a"}
+{"name":"Fish Vision","short_name":"Fish Vision","start_url":"/","display":"standalone","icons":[{"src":"/favicon-32x32.png","sizes":"32x32","type":"image/png"},{"src":"/apple-touch-icon.png","sizes":"180x180","type":"image/png"}],"background_color":"#062b4a","theme_color":"#062b4a"}
