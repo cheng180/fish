@@ -18,6 +18,7 @@ Item {
     property bool jobTerminal: false
     property bool reportLoaded: false
     property bool fullscreen: false
+    property real pendingFsSeek: -1
     readonly property bool pageActive: StackView.status === StackView.Active && !root.fullscreen
 
     Component.onCompleted: {
@@ -77,7 +78,9 @@ Item {
         fsAudio.volume = audioOut.volume
         fsAudio.muted = audioOut.muted
         player.pause()
-        fsPlayer.position = player.position
+        root.pendingFsSeek = player.position
+        // 全屏窗口的播放器只在进入全屏时挂载文件，平时不占用第二个解码器
+        fsPlayer.source = player.source
         fsWindow.showFullScreen()
         fsPlayer.play()
     }
@@ -89,6 +92,8 @@ Item {
         var pos = fsPlayer.position
         var wasPlaying = fsPlayer.playbackState === MediaPlayer.PlayingState
         fsPlayer.pause()
+        fsPlayer.source = ""
+        root.pendingFsSeek = -1
         fsWindow.hide()
         audioOut.volume = fsAudio.volume
         audioOut.muted = fsAudio.muted
@@ -487,7 +492,12 @@ Item {
                 id: fsPlayer
                 videoOutput: fsVideoOut
                 audioOutput: fsAudio
-                source: player.source
+                onMediaStatusChanged: {
+                    if (mediaStatus === MediaPlayer.LoadedMedia && root.pendingFsSeek >= 0) {
+                        position = root.pendingFsSeek
+                        root.pendingFsSeek = -1
+                    }
+                }
             }
             MouseArea {
                 anchors.fill: parent

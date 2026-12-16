@@ -68,6 +68,12 @@ int main(int argc, char *argv[]) {
     // 必须早于 QGuiApplication：挪到后面 Qt 会警告 deprecated 且未来可能失败
     QtWebEngineQuick::initialize();
 #endif
+    // Qt 6.5 的 FFmpeg 后端在 Windows 上默认启用 D3D11 硬解，存在帧池被占用的已知问题
+    // （QTBUG-125956，6.8 才修复），会导致结果视频间歇花屏。结果视频帧率低，软件解码足够；
+    // 若用户已显式设置该变量则尊重用户配置。
+    if (!qEnvironmentVariableIsSet("QT_FFMPEG_DECODING_HW_DEVICE_TYPES"))
+        qputenv("QT_FFMPEG_DECODING_HW_DEVICE_TYPES", ",");
+
     QGuiApplication app(argc, argv);
     qInstallMessageHandler(fileLogger);
     // 用 Basic 样式，允许 Button/TextField 等自定义 background/contentItem（默认 Windows 原生样式不支持）
