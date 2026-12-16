@@ -56,7 +56,8 @@ python eval_det_ras.py --weights weights/det-008.pt --imgsz 640 --tag det-008_64
 python gallery_thresholds.py     # 画廊 conf 扫描
 python bench_speed2.py           # 4060 耗时
 python seg_run.py                # 分割权重场景叠加版可视化（13 张输入 × 2 个 seg 权重）
-python seg_isolate.py            # 分割权重「鱼体分离」白底着色拼图（参考样例样式）
+python seg_isolate.py            # 分割权重「鱼体分离」白底着色拼图（RAS + 画廊 13 张）
+python seg_sylfish.py            # 分割权重在 SylFishBD 9 张样图上的鱼体分离拼图
 ```
 
 ## 5. 结果
@@ -68,6 +69,9 @@ python seg_isolate.py            # 分割权重「鱼体分离」白底着色拼
   框占画幅：det-005 0.31（合理）、det-008 0.62（偏大）。conf 降到 0.05 det-005 仍为 det-008 的 3.6 倍。
 - 4060 端到端（84 帧 1280×720，中位 ms）：det-002 11.8 / det-005 15.2 / det-006 15.8 / det-007 15.3 / det-008 17.4 / det-009 23.8；det-008@1024 23.1。
 - 权重路径和 SHA256：见工作报告「输入和来源」表（7 个文件全部与上游 README/card 核对一致）。
+- **分割同域对照（SylFishBD，8 张单鱼干净背景图）**：两权重均 1 图 1 实例、轮廓贴合，置信度 0.80~0.97；
+  `telapia → luofeiyu 0.93/0.95` 类别正确，其余因 SylFishBD 类别体系与 Fish1 十类不重合被映射到 `ziyu`/`jiyu`。
+  说明分错/不贴合来自域差异而非模型失效（`evidence-09-sylfish-seg.jpg`）。
 - **分割彩色掩码（补充）**：`seg-002-fish10` 与 `seg-jiang-baseline-20261213`（sha256 与模型卡一致）在 6 张 RAS + 7 帧画廊上均能用 mask 生成鱼体分离彩色掩码（白底 + 类别着色 + 轮廓 + 标签，每实例一格裁剪：15 / 26 格），单张 13~42 ms；但两权重训自 Fish1 v1 照片域（10 类），在 RAS/水下域掩码常过大（整缸/水面当成鱼）、类别错标（锦鲤→heiyu/qingdaofu）、部分只抠到半条鱼，**仅证明能力演示，不能直接用于 RAS/水下场景**。
 
 ## 6. 结论
