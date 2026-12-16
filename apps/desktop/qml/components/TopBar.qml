@@ -20,6 +20,8 @@ Rectangle {
         { "name": "photos",  "label": "照片" },
         { "name": "tasks",   "label": "任务" },
         { "name": "reports", "label": "报告" },
+        { "name": "performance", "label": "性能测试" },
+        { "name": "trace",   "label": "调用轨迹" },
         { "name": "profile", "label": "个人中心" },
         { "name": "admin",   "label": "管理后台", "adminOnly": true }
     ]

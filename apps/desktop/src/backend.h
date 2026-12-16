@@ -50,6 +50,12 @@ class Backend : public QObject {
     Q_PROPERTY(QVariantList adminUsers READ adminUsers NOTIFY adminUsersChanged)
     Q_PROPERTY(QVariantList adminJobs READ adminJobs NOTIFY adminJobsChanged)
 
+    // ---- 模型目录 / 性能测试 / 调用轨迹 ----
+    Q_PROPERTY(QVariantList modelVersions READ modelVersions NOTIFY modelVersionsChanged)
+    Q_PROPERTY(QVariantList performanceRuns READ performanceRuns NOTIFY performanceRunsChanged)
+    Q_PROPERTY(bool performanceStarting READ performanceStarting NOTIFY performanceStateChanged)
+    Q_PROPERTY(QVariantList httpTraces READ httpTraces NOTIFY httpTracesChanged)
+
     // ---- 浜岃繘鍒剁粨鏋?----
     Q_PROPERTY(QString resultVideoPath READ resultVideoPath NOTIFY resultVideoPathChanged)
     Q_PROPERTY(bool resultVideoDownloading READ resultVideoDownloading NOTIFY resultVideoStateChanged)
@@ -122,6 +128,10 @@ public:
     QVariantMap adminSummary() const { return m_adminSummary; }
     QVariantList adminUsers() const { return m_adminUsers; }
     QVariantList adminJobs() const { return m_adminJobs; }
+    QVariantList modelVersions() const { return m_modelVersions; }
+    QVariantList performanceRuns() const { return m_performanceRuns; }
+    bool performanceStarting() const { return m_performanceStarting; }
+    QVariantList httpTraces() const { return m_httpTraces; }
     QString resultVideoPath() const { return m_resultVideoPath; }
     bool resultVideoDownloading() const { return m_resultVideoDownloading; }
     double resultVideoProgress() const { return m_resultVideoProgress; }
@@ -171,7 +181,8 @@ public:
 
     // ---- 瑙嗛 / 鐓х墖鍒嗘瀽 ----
     Q_INVOKABLE void uploadVideo(const QString &fileUrl, const QString &farmId);
-    Q_INVOKABLE void uploadPhotoAnalysis(const QVariantList &fileUrls, const QString &farmId);
+    Q_INVOKABLE void uploadPhotoAnalysis(const QVariantList &fileUrls, const QString &farmId,
+                                         const QString &modelVersion);
 
     // ---- 浠诲姟 ----
     Q_INVOKABLE void listJobs(int page, int pageSize, const QString &status, const QString &videoId);
@@ -194,6 +205,17 @@ public:
     Q_INVOKABLE void listAdminJobs(int page, int pageSize, const QString &status);
     Q_INVOKABLE void retryAdminJob(const QString &id);
     Q_INVOKABLE void cancelAdminJob(const QString &id);
+
+    // ---- 模型目录 ----
+    Q_INVOKABLE void listModelVersions(const QString &task);
+
+    // ---- 性能测试 ----
+    Q_INVOKABLE void listPerformanceRuns();
+    Q_INVOKABLE void startPerformanceRun(int concurrency, int durationSeconds);
+
+    // ---- 调用轨迹 ----
+    Q_INVOKABLE void clearHttpTraces();
+    Q_INVOKABLE bool exportHttpTraces(const QString &path);
 
 signals:
     void baseUrlChanged();
@@ -224,6 +246,11 @@ signals:
     void adminSummaryChanged();
     void adminUsersChanged();
     void adminJobsChanged();
+    void modelVersionsChanged();
+    void performanceRunsChanged();
+    void performanceStateChanged();
+    void httpTracesChanged();
+    void performanceRunStarted(const QVariantMap &run);
     void resultVideoPathChanged();
     void resultVideoStateChanged();
     void resultVideoProgressChanged();
@@ -256,6 +283,9 @@ private:
 
     QNetworkRequest makeRequest(const QString &pathWithQuery) const;
     void finishJson(QNetworkReply *reply, JsonCb cb);
+    void tagTrace(QNetworkReply *reply, const QString &method, const QString &path,
+                  const QByteArray &requestBody, const QString &kind);
+    void recordTrace(QNetworkReply *reply, const QByteArray &responseData, qint64 responseBytes = -1);
     void setLastError(const QString &code, const QString &message);
     void applyAuth(const QJsonObject &obj);
     void setBusy(bool b);
@@ -300,6 +330,10 @@ private:
     QVariantMap m_adminSummary;
     QVariantList m_adminUsers;
     QVariantList m_adminJobs;
+    QVariantList m_modelVersions;
+    QVariantList m_performanceRuns;
+    bool m_performanceStarting = false;
+    QVariantList m_httpTraces;
     QString m_resultVideoPath;
     QNetworkReply *m_resultVideoReply = nullptr;
     QSaveFile *m_resultVideoFile = nullptr;

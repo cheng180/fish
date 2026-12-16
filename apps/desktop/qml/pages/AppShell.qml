@@ -49,6 +49,8 @@ Item {
         onOpenDetail: function(id) { content.push(taskDetail, { jobId: id }) }
     } }
     Component { id: reportsPage; ReportsPage { onOpenDetail: function(id) { content.push(taskDetail, { jobId: id }) } } }
+    Component { id: performancePage; PerformancePage {} }
+    Component { id: tracePage; TracePage {} }
     Component { id: profilePage; ProfilePage {} }
     Component { id: adminPage; AdminPage {} }
 
@@ -66,6 +68,8 @@ Item {
             case "photos": target = photosPage; break
             case "tasks": target = tasksPage; break
             case "reports": target = reportsPage; break
+            case "performance": target = performancePage; break
+            case "trace": target = tracePage; break
             case "profile": target = profilePage; break
             case "admin": target = adminPage; break
             default: target = farmsPage

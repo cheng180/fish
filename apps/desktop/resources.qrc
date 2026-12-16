@@ -45,5 +45,19 @@
         <file>qml/pages/ReportsPage.qml</file>
         <file>qml/pages/ProfilePage.qml</file>
         <file>qml/pages/AdminPage.qml</file>
+    <file>qml/components/ModelSelector.qml</file>
+
+    <file>qml/components/PerfChart.qml</file>
+
+
+    <file>qml/pages/PerformancePage.qml</file>
+
+
+
+    <file>qml/pages/TracePage.qml</file>
+
+
+
+
     </qresource>
 </RCC>

@@ -118,6 +118,12 @@ Item {
                         wrapMode: Text.WordWrap
                     }
 
+                    ModelSelector {
+                        id: modelBox
+                        Layout.fillWidth: true
+                        usageHint: "本批照片将使用"
+                    }
+
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -197,7 +203,7 @@ Item {
                             var urls = []
                             for (var i = 0; i < root.selectedFiles.length; i++)
                                 urls.push(root.selectedFiles[i].toString())
-                            Backend.uploadPhotoAnalysis(urls, fid)
+                            Backend.uploadPhotoAnalysis(urls, fid, modelBox.modelVersion)
                         }
                     }
                 }

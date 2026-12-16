@@ -108,3 +108,13 @@ apps/desktop/
 - 版本号 0.2.3，仅代码内改动，未重新打包发布。
 
 需求说明：`docs/requirements/desktop-video-player-0.2.3.md`。
+
+## 10. 同步 web 新功能（2026-12-16）
+
+- **模型选择**：`Backend.listModelVersions(task)` 调 `GET /model-versions?task=segment` 存入 `modelVersions`；新增 `components/ModelSelector.qml`（显示「名称:版本」，默认选 `isDefault`，否则第一个）。视频上传经 `createAnalysisJob(videoId, modelVersion)`，照片上传经 `uploadPhotoAnalysis(urls, farmId, modelVersion)`（multipart 字段 `modelVersion`）传给后端。
+- **模型版本展示**：任务列表行、任务详情「分析统计」、分析进度页 `MODEL … · ATTEMPT …`。
+- **性能测试页**：`PerformancePage.qml` + `components/PerfChart.qml`（Canvas 折线/堆叠柱）。后端新增 `listPerformanceRuns()`、`startPerformanceRun(concurrency, durationSeconds)`、属性 `performanceRuns` / `performanceStarting`、信号 `performanceRunsChanged` / `performanceStateChanged` / `performanceRunStarted`。接口：`GET /performance-tests`、`POST /performance-tests`（仅 ADMIN，1–3 并发、5–15 秒）。运行中 1.5 秒轮询；六项指标 + 三图 + 接口明细 + 运行历史。
+- **调用轨迹页**：`TracePage.qml`。后端在 `getJson/postJson/patchJson/deleteJson/postMultipart` 与结果视频下载处埋点 `tagTrace`/`recordTrace`，环形缓冲 200 条，属性 `httpTraces`，`clearHttpTraces()`、`exportHttpTraces(path)`。脱敏规则对齐 `docs/design/request-tracing.md`：敏感头（Authorization/Cookie/Set-Cookie 等）不进轨迹，JSON 中 password/token/captcha/email/phone/image 等字段替换为 `[redacted]`，Bearer/JWT 字符串脱敏，multipart 只记录占位。Qt 不提供 DNS/连接/TLS 分阶段耗时，仅记录总耗时。
+- **任务详情收尾流程**：未终态时 2 秒轮询 `loadJob`；进入终态后停止；SUCCEEDED 后拉取报告并自动加载结果视频；结果视频失败自动重试 2 次（共 3 次尝试；用户取消不重试）。
+- **导航**：顶部标签新增「性能测试」「调用轨迹」，位置在报告之后、个人中心之前。
+- 未同步项：web 3D 场景转场与「记录脊柱」页（依赖 web 3D 镜像与路由转场，桌面端不适用）；未做后端/契约改动。

@@ -137,6 +137,13 @@ Item {
                             color: Theme.textMuted
                             font.pixelSize: 11
                         }
+                        Text {
+                            text: modelData.modelVersion || "默认模型"
+                            color: Theme.textMuted
+                            font.pixelSize: 10
+                            elide: Text.ElideRight
+                            width: parent.width
+                        }
                     }
 
                     // 状态胶囊

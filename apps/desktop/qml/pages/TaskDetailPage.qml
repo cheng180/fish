@@ -13,13 +13,38 @@ Item {
 
     // 结果视频：加载 / 播放 / 全屏
     property bool autoRequested: false
+    property int videoRetries: 0
+    property bool cancelledByUser: false
+    property bool jobTerminal: false
+    property bool reportLoaded: false
     property bool fullscreen: false
     readonly property bool pageActive: StackView.status === StackView.Active && !root.fullscreen
 
     Component.onCompleted: {
+        root.jobTerminal = false
+        root.reportLoaded = false
         Backend.loadJob(jobId)
         Backend.listAttempts(jobId)
         Backend.loadReport(jobId)
+    }
+
+    // 任务未到终态时（视频收尾/生成报告阶段）持续轮询，与 web 端一致
+    Timer {
+        id: jobPoll
+        interval: 2000
+        repeat: true
+        running: root.pageActive && !root.jobTerminal
+        onTriggered: Backend.loadJob(root.jobId)
+    }
+
+    // 结果视频可能刚生成、文件尚未落盘：失败后自动补拉最多 3 次（用户取消不重试）
+    Timer {
+        id: videoRetryTimer
+        interval: 1200
+        onTriggered: {
+            if (Backend.currentJob.id === root.jobId && Backend.currentJob.status === "SUCCEEDED")
+                Backend.fetchResultVideo(root.jobId, Backend.currentJob.updatedAt || "")
+        }
     }
 
     function fmtBytes(b) {
@@ -140,6 +165,11 @@ Item {
                         anchors.margins: 20
                         spacing: 10
                         Text { text: "分析统计"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true }
+                        Text {
+                            text: "模型版本 " + (Backend.currentJob.modelVersion || "—")
+                            color: Theme.textMuted
+                            font.pixelSize: Theme.fontCaption
+                        }
                         Row {
                             spacing: 24
                             Text { text: "平均单帧鱼数 " + (Backend.report.counts ? Number(Backend.report.counts.averageFishPerFrame).toFixed(2) : "-"); color: Theme.text; font.pixelSize: 15; font.bold: true }
@@ -267,7 +297,10 @@ Item {
                                 text: "取消"
                                 variant: "ghost"
                                 fontSize: 12
-                                onClicked: Backend.cancelResultVideo()
+                                onClicked: {
+                                    root.cancelledByUser = true
+                                    Backend.cancelResultVideo()
+                                }
                             }
                         }
 
@@ -287,7 +320,11 @@ Item {
                                 Layout.preferredHeight: 30
                                 text: "重试"
                                 fontSize: 12
-                                onClicked: Backend.fetchResultVideo(root.jobId, Backend.currentJob.updatedAt || "")
+                                onClicked: {
+                                    root.cancelledByUser = false
+                                    root.videoRetries = 0
+                                    Backend.fetchResultVideo(root.jobId, Backend.currentJob.updatedAt || "")
+                                }
                             }
                         }
                     }
@@ -372,10 +409,27 @@ Item {
         function onCurrentJobChanged() {
             if (Backend.currentJob.id !== root.jobId)
                 return
-            if (!root.autoRequested && Backend.currentJob.status === "SUCCEEDED"
+            var s = Backend.currentJob.status
+            root.jobTerminal = (s === "SUCCEEDED" || s === "FAILED" || s === "CANCELLED")
+            if (!root.autoRequested && s === "SUCCEEDED"
                     && Backend.currentJob.mediaType !== "PHOTO") {
                 root.autoRequested = true
                 Backend.fetchResultVideo(root.jobId, Backend.currentJob.updatedAt || "")
+            }
+            // 任务完成后再拉一次报告（页面打开时任务可能仍在运行，报告尚不可用）
+            if (s === "SUCCEEDED" && !root.reportLoaded) {
+                root.reportLoaded = true
+                Backend.loadReport(root.jobId)
+            }
+        }
+        function onResultVideoStateChanged() {
+            if (Backend.currentJob.id !== root.jobId)
+                return
+            if (!Backend.resultVideoDownloading && Backend.resultVideoError.length > 0
+                    && !root.cancelledByUser && root.videoRetries < 2
+                    && Backend.currentJob.status === "SUCCEEDED") {
+                root.videoRetries += 1
+                videoRetryTimer.restart()
             }
         }
     }

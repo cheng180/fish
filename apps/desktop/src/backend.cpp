@@ -1,6 +1,7 @@
 #include "backend.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
@@ -22,6 +23,7 @@
 #include <QStandardPaths>
 #include <QUrl>
 #include <QUrlQuery>
+#include <QUuid>
 
 #ifdef Q_OS_WIN
 #  define WIN32_LEAN_AND_MEAN
@@ -301,6 +303,156 @@ QString Backend::webSceneUrl(const QString &scene) {
 
 // ---------------------------------------------------------------- 璇锋眰搴曞眰
 
+// ---------------------------------------------------------------- 调用轨迹脱敏
+
+// 与 web 端 docs/design/request-tracing.md 对齐：这些键对应的值永远不进轨迹
+static bool traceSensitiveKey(const QString &key)
+{
+    static const QRegularExpression re(
+        QStringLiteral("(password|passwd|token|secret|authorization|cookie|captcha|email|phone|credential|signature|^image$)"),
+        QRegularExpression::CaseInsensitiveOption);
+    return re.match(key).hasMatch();
+}
+
+static QJsonValue traceRedactValue(const QJsonValue &value)
+{
+    if (value.isArray()) {
+        QJsonArray out;
+        const QJsonArray in = value.toArray();
+        for (const auto &v : in)
+            out.append(traceRedactValue(v));
+        return out;
+    }
+    if (value.isObject()) {
+        QJsonObject out;
+        const QJsonObject in = value.toObject();
+        for (auto it = in.begin(); it != in.end(); ++it) {
+            out.insert(it.key(), traceSensitiveKey(it.key())
+                       ? QJsonValue(QStringLiteral("[redacted]"))
+                       : traceRedactValue(it.value()));
+        }
+        return out;
+    }
+    if (value.isString()) {
+        QString s = value.toString();
+        s.replace(QRegularExpression(QStringLiteral("Bearer\\s+[A-Za-z0-9._~+/=-]+"),
+                                     QRegularExpression::CaseInsensitiveOption),
+                  QStringLiteral("Bearer [redacted]"));
+        s.replace(QRegularExpression(QStringLiteral("eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}")),
+                  QStringLiteral("[jwt redacted]"));
+        return s;
+    }
+    return value;
+}
+
+static QString tracePreview(const QByteArray &raw, int maxLength = 1400)
+{
+    if (raw.isEmpty())
+        return QString();
+    const QString text = QString::fromUtf8(raw).trimmed();
+    if (text.isEmpty())
+        return QString();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error == QJsonParseError::NoError && !doc.isNull()) {
+        const QJsonDocument redacted = doc.isArray()
+                ? QJsonDocument(traceRedactValue(doc.array()).toArray())
+                : QJsonDocument(traceRedactValue(doc.object()).toObject());
+        return QString::fromUtf8(redacted.toJson(QJsonDocument::Indented)).left(maxLength);
+    }
+    return traceRedactValue(QJsonValue(text)).toString().left(maxLength);
+}
+
+static QVariantMap traceHeaders(const QList<QPair<QByteArray, QByteArray>> &pairs)
+{
+    QVariantMap out;
+    for (const auto &p : pairs) {
+        const QString key = QString::fromLatin1(p.first).trimmed();
+        if (key.isEmpty() || traceSensitiveKey(key))
+            continue;
+        out.insert(key, QString::fromUtf8(p.second).left(300));
+    }
+    return out;
+}
+
+static QVariantMap traceRequestHeaders(const QNetworkRequest &req)
+{
+    QVariantMap out;
+    for (const QByteArray &rawKey : req.rawHeaderList()) {
+        const QString key = QString::fromLatin1(rawKey).trimmed();
+        if (key.isEmpty() || traceSensitiveKey(key))
+            continue;
+        out.insert(key, QString::fromUtf8(req.rawHeader(rawKey)).left(300));
+    }
+    return out;
+}
+
+void Backend::tagTrace(QNetworkReply *reply, const QString &method, const QString &path,
+                       const QByteArray &requestBody, const QString &kind)
+{
+    reply->setProperty("traceMethod", method);
+    reply->setProperty("tracePath", path);
+    reply->setProperty("traceBody", requestBody.left(8192));
+    reply->setProperty("traceKind", kind);
+    reply->setProperty("traceStart", QDateTime::currentMSecsSinceEpoch());
+}
+
+void Backend::recordTrace(QNetworkReply *reply, const QByteArray &responseData, qint64 responseBytes)
+{
+    if (!reply)
+        return;
+    const QString method = reply->property("traceMethod").toString();
+    if (method.isEmpty())
+        return;
+    const qint64 started = reply->property("traceStart").toLongLong();
+    const qint64 duration = qMax<qint64>(0, QDateTime::currentMSecsSinceEpoch() - started);
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    const bool ok = reply->error() == QNetworkReply::NoError && status >= 200 && status < 300;
+    const QString kind = reply->property("traceKind").toString();
+    const QString id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+
+    QVariantMap timing;
+    timing.insert(QStringLiteral("totalMs"), double(duration));
+    // Qt 不暴露 DNS / TCP / TLS 阶段耗时，按 web 端容错约定置 0
+    timing.insert(QStringLiteral("dnsMs"), 0);
+    timing.insert(QStringLiteral("connectMs"), 0);
+    timing.insert(QStringLiteral("tlsMs"), 0);
+    timing.insert(QStringLiteral("ttfbMs"), 0);
+    timing.insert(QStringLiteral("downloadMs"), 0);
+
+    QVariantMap t;
+    t.insert(QStringLiteral("id"), id);
+    t.insert(QStringLiteral("traceId"), id);
+    t.insert(QStringLiteral("startedAt"), double(started));
+    t.insert(QStringLiteral("method"), method);
+    t.insert(QStringLiteral("path"), reply->property("tracePath").toString());
+    t.insert(QStringLiteral("url"), reply->url().toString());
+    t.insert(QStringLiteral("protocol"), reply->url().scheme());
+    t.insert(QStringLiteral("status"), status);
+    t.insert(QStringLiteral("ok"), ok);
+    t.insert(QStringLiteral("durationMs"), double(duration));
+    t.insert(QStringLiteral("requestHeaders"), traceRequestHeaders(reply->request()));
+    t.insert(QStringLiteral("responseHeaders"), traceHeaders(reply->rawHeaderPairs()));
+    t.insert(QStringLiteral("requestBodyPreview"), kind == QStringLiteral("blob")
+             ? QString() : tracePreview(reply->property("traceBody").toByteArray()));
+    t.insert(QStringLiteral("responseBodyPreview"), kind == QStringLiteral("blob")
+             ? QString() : tracePreview(responseData));
+    t.insert(QStringLiteral("responseBytes"), double(responseBytes >= 0 ? responseBytes : responseData.size()));
+    t.insert(QStringLiteral("kind"), kind.isEmpty() ? QStringLiteral("api") : kind);
+    if (!ok) {
+        QString failure = reply->errorString();
+        if (failure.isEmpty() && status > 0)
+            failure = QStringLiteral("HTTP %1").arg(status);
+        t.insert(QStringLiteral("failure"), failure.left(300));
+    }
+    t.insert(QStringLiteral("timing"), timing);
+
+    m_httpTraces.prepend(t);
+    while (m_httpTraces.size() > 200)
+        m_httpTraces.removeLast();
+    emit httpTracesChanged();
+}
+
 QNetworkRequest Backend::makeRequest(const QString &pathWithQuery) const {
     QUrl url(m_baseUrl + QStringLiteral("/api/v1") + pathWithQuery);
     QNetworkRequest req(url);
@@ -317,6 +469,7 @@ void Backend::finishJson(QNetworkReply *reply, JsonCb cb) {
         const int status =
             reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const QByteArray data = reply->readAll();
+        recordTrace(reply, data);
         QJsonParseError perr;
         const QJsonDocument doc = QJsonDocument::fromJson(data, &perr);
         QJsonValue body;
@@ -361,6 +514,7 @@ void Backend::getJson(const QString &path, const QUrlQuery &query, JsonCb cb) {
     QString p = path;
     if (!query.isEmpty()) p += QStringLiteral("?") + query.toString(QUrl::FullyEncoded);
     QNetworkReply *reply = m_nam.get(makeRequest(p));
+    tagTrace(reply, QStringLiteral("GET"), p, QByteArray(), QStringLiteral("api"));
     finishJson(reply, cb);
 }
 
@@ -368,7 +522,9 @@ void Backend::postJson(const QString &path, const QJsonObject &body, JsonCb cb) 
     startBusy();
     QNetworkRequest req = makeRequest(path);
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    QNetworkReply *reply = m_nam.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    const QByteArray payload = QJsonDocument(body).toJson(QJsonDocument::Compact);
+    QNetworkReply *reply = m_nam.post(req, payload);
+    tagTrace(reply, QStringLiteral("POST"), path, payload, QStringLiteral("api"));
     finishJson(reply, cb);
 }
 
@@ -376,14 +532,16 @@ void Backend::patchJson(const QString &path, const QJsonObject &body, JsonCb cb)
     startBusy();
     QNetworkRequest req = makeRequest(path);
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    QNetworkReply *reply = m_nam.sendCustomRequest(req, "PATCH",
-                                                   QJsonDocument(body).toJson(QJsonDocument::Compact));
+    const QByteArray payload = QJsonDocument(body).toJson(QJsonDocument::Compact);
+    QNetworkReply *reply = m_nam.sendCustomRequest(req, "PATCH", payload);
+    tagTrace(reply, QStringLiteral("PATCH"), path, payload, QStringLiteral("api"));
     finishJson(reply, cb);
 }
 
 void Backend::deleteJson(const QString &path, JsonCb cb) {
     startBusy();
     QNetworkReply *reply = m_nam.deleteResource(makeRequest(path));
+    tagTrace(reply, QStringLiteral("DELETE"), path, QByteArray(), QStringLiteral("api"));
     finishJson(reply, cb);
 }
 
@@ -392,6 +550,8 @@ void Backend::postMultipart(const QString &path, const QList<QHttpPart> &parts, 
     auto *multi = new QHttpMultiPart(QHttpMultiPart::FormDataType);
     for (const auto &p : parts) multi->append(p);
     QNetworkReply *reply = m_nam.post(makeRequest(path), multi);
+    tagTrace(reply, QStringLiteral("POST"), path, QByteArrayLiteral("[multipart/form-data]"),
+             QStringLiteral("api"));
     multi->setParent(reply);
     finishJson(reply, cb);
 }
@@ -795,7 +955,8 @@ void Backend::uploadVideo(const QString &fileUrl, const QString &farmId) {
                   });
 }
 
-void Backend::uploadPhotoAnalysis(const QVariantList &fileUrls, const QString &farmId) {
+void Backend::uploadPhotoAnalysis(const QVariantList &fileUrls, const QString &farmId,
+                                  const QString &modelVersion) {
     QList<QHttpPart> parts;
     for (const auto &fu : fileUrls) {
         const QString raw = fu.toString();
@@ -814,6 +975,13 @@ void Backend::uploadPhotoAnalysis(const QVariantList &fileUrls, const QString &f
         p.setHeader(QNetworkRequest::ContentDispositionHeader,
                     QVariant(QStringLiteral("form-data; name=\"farmId\"")));
         p.setBody(farmId.toUtf8());
+        parts << p;
+    }
+    if (!modelVersion.isEmpty()) {
+        QHttpPart p;
+        p.setHeader(QNetworkRequest::ContentDispositionHeader,
+                    QVariant(QStringLiteral("form-data; name=\"modelVersion\"")));
+        p.setBody(modelVersion.toUtf8());
         parts << p;
     }
     postMultipart(QStringLiteral("/photo-analysis"), parts,
@@ -984,6 +1152,9 @@ void Backend::fetchResultVideo(const QString &id, const QString &updatedAt) {
 
     QNetworkReply *reply = m_nam.get(makeRequest(QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/result-video")));
     m_resultVideoReply = reply;
+    tagTrace(reply, QStringLiteral("GET"),
+             QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/result-video"),
+             QByteArray(), QStringLiteral("blob"));
 
     connect(reply, &QNetworkReply::readyRead, this, [this, reply]() {
         if (reply != m_resultVideoReply || !m_resultVideoFile)
@@ -1011,6 +1182,8 @@ void Backend::fetchResultVideo(const QString &id, const QString &updatedAt) {
 
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const bool ok = reply->error() == QNetworkReply::NoError && status >= 200 && status < 300;
+        recordTrace(reply, QByteArray(),
+                    reply->header(QNetworkRequest::ContentLengthHeader).toLongLong());
         QSaveFile *file = m_resultVideoFile;
         m_resultVideoFile = nullptr;
 
@@ -1174,4 +1347,70 @@ void Backend::cancelAdminJob(const QString &id) {
                  emit adminJobsChanged();
              });
 }
+
+// ---------------------------------------------------------------- 模型目录
+
+void Backend::listModelVersions(const QString &task) {
+    getJson(QStringLiteral("/model-versions"),
+            query({{QStringLiteral("task"), task}}),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_modelVersions = body.toArray().toVariantList();
+                emit modelVersionsChanged();
+            });
+}
+
+// ---------------------------------------------------------------- 性能测试
+
+void Backend::listPerformanceRuns() {
+    getJson(QStringLiteral("/performance-tests"), QUrlQuery(),
+            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                if (!ok) { setLastError(code, msg); return; }
+                m_performanceRuns = body.toObject().value(QStringLiteral("items")).toArray().toVariantList();
+                emit performanceRunsChanged();
+            });
+}
+
+void Backend::startPerformanceRun(int concurrency, int durationSeconds) {
+    if (m_performanceStarting)
+        return;
+    m_performanceStarting = true;
+    emit performanceStateChanged();
+    QJsonObject body;
+    body.insert(QStringLiteral("concurrency"), concurrency);
+    body.insert(QStringLiteral("durationSeconds"), durationSeconds);
+    postJson(QStringLiteral("/performance-tests"), body,
+             [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+                 m_performanceStarting = false;
+                 emit performanceStateChanged();
+                 if (!ok) { setLastError(code, msg); return; }
+                 const QVariantMap run = body.toObject().toVariantMap();
+                 m_performanceRuns.prepend(run);
+                 emit performanceRunsChanged();
+                 emit performanceRunStarted(run);
+             });
+}
+
+// ---------------------------------------------------------------- 调用轨迹
+
+void Backend::clearHttpTraces() {
+    if (m_httpTraces.isEmpty())
+        return;
+    m_httpTraces.clear();
+    emit httpTracesChanged();
+}
+
+bool Backend::exportHttpTraces(const QString &path) {
+    QString local = path;
+    const QUrl u(path);
+    if (u.isLocalFile())
+        local = u.toLocalFile();
+    QFile f(local);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    f.write(QJsonDocument::fromVariant(m_httpTraces).toJson(QJsonDocument::Indented));
+    f.close();
+    return true;
+}
+
 

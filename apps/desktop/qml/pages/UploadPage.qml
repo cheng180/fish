@@ -109,6 +109,12 @@ Item {
                         wrapMode: Text.WordWrap
                     }
 
+                    ModelSelector {
+                        id: modelBox
+                        Layout.fillWidth: true
+                        usageHint: "任务将使用"
+                    }
+
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -369,7 +375,7 @@ Item {
         target: Backend
         function onUploadedVideo(asset) {
             root.videoId = asset.id
-            Backend.createAnalysisJob(asset.id, "")
+            Backend.createAnalysisJob(asset.id, modelBox.modelVersion)
         }
         function onJobCreated(job) {
             root.jobId = job.id

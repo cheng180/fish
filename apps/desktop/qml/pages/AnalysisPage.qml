@@ -85,6 +85,14 @@ Item {
 
                 Text {
                     Layout.fillWidth: true
+                    text: "MODEL " + (Backend.currentJob.modelVersion && Backend.currentJob.modelVersion !== "default" ? Backend.currentJob.modelVersion : "默认模型")
+                          + " · ATTEMPT " + (Backend.currentJob.attemptCount || 0)
+                    color: Theme.textMuted
+                    font.pixelSize: 10
+                }
+
+                Text {
+                    Layout.fillWidth: true
                     text: failureText()
                     visible: failureText().length > 0
                     color: Theme.danger
