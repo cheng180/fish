@@ -74,8 +74,8 @@ Item {
         if (root.fullscreen || player.source.toString().length === 0)
             return
         root.fullscreen = true
-        fsPlayer.volume = player.volume
-        fsPlayer.muted = player.muted
+        fsAudio.volume = audioOut.volume
+        fsAudio.muted = audioOut.muted
         player.pause()
         fsPlayer.position = player.position
         fsWindow.showFullScreen()
@@ -90,8 +90,8 @@ Item {
         var wasPlaying = fsPlayer.playbackState === MediaPlayer.PlayingState
         fsPlayer.pause()
         fsWindow.hide()
-        player.volume = fsPlayer.volume
-        player.muted = fsPlayer.muted
+        audioOut.volume = fsAudio.volume
+        audioOut.muted = fsAudio.muted
         player.position = pos
         if (wasPlaying) player.play()
     }
@@ -245,10 +245,15 @@ Item {
                             }
                         }
 
+                        AudioOutput {
+                            id: audioOut
+                            volume: 0.8
+                        }
+
                         MediaPlayer {
                             id: player
                             videoOutput: videoOut
-                            volume: 0.8
+                            audioOutput: audioOut
                             onSourceChanged: if (source.toString().length > 0) play()
                         }
 
@@ -256,6 +261,7 @@ Item {
                         PlayerControls {
                             Layout.fillWidth: true
                             mediaPlayer: player
+                            audioOutput: audioOut
                             fullscreenState: root.fullscreen
                             onToggleFullscreenRequested: root.toggleFullscreen()
                         }
@@ -439,7 +445,7 @@ Item {
     Shortcut { sequence: "Left"; enabled: root.pageActive; onActivated: root.seekBy(-5000) }
     Shortcut { sequence: "Right"; enabled: root.pageActive; onActivated: root.seekBy(5000) }
     Shortcut { sequence: "F"; enabled: root.pageActive; onActivated: root.toggleFullscreen() }
-    Shortcut { sequence: "M"; enabled: root.pageActive; onActivated: player.muted = !player.muted }
+    Shortcut { sequence: "M"; enabled: root.pageActive; onActivated: audioOut.muted = !audioOut.muted }
 
     // —— 全屏播放窗口 ——
     Window {
@@ -463,7 +469,7 @@ Item {
                     root.exitFullscreen()
                     event.accepted = true
                 } else if (event.key === Qt.Key_M) {
-                    fsPlayer.muted = !fsPlayer.muted
+                    fsAudio.muted = !fsAudio.muted
                     event.accepted = true
                 }
             }
@@ -473,12 +479,15 @@ Item {
                 anchors.fill: parent
                 fillMode: VideoOutput.PreserveAspectFit
             }
+            AudioOutput {
+                id: fsAudio
+                volume: 0.8
+            }
             MediaPlayer {
                 id: fsPlayer
                 videoOutput: fsVideoOut
+                audioOutput: fsAudio
                 source: player.source
-                volume: player.volume
-                muted: player.muted
             }
             MouseArea {
                 anchors.fill: parent
@@ -501,6 +510,7 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 8
                     mediaPlayer: fsPlayer
+                    audioOutput: fsAudio
                     fullscreenState: true
                     onToggleFullscreenRequested: root.exitFullscreen()
                 }

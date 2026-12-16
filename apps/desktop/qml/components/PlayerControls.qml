@@ -8,6 +8,7 @@ import FishDesktop 1.0
 RowLayout {
     id: root
     property var mediaPlayer: null
+    property var audioOutput: null
     property bool showFullscreenToggle: true
     property bool fullscreenState: false
     signal toggleFullscreenRequested()
@@ -87,10 +88,10 @@ RowLayout {
     AppButton {
         Layout.preferredHeight: 30
         Layout.preferredWidth: 68
-        text: root.mediaPlayer && root.mediaPlayer.muted ? "取消静音" : "静音"
+        text: root.audioOutput && root.audioOutput.muted ? "取消静音" : "静音"
         variant: "ghost"
         fontSize: 12
-        onClicked: if (root.mediaPlayer) root.mediaPlayer.muted = !root.mediaPlayer.muted
+        onClicked: if (root.audioOutput) root.audioOutput.muted = !root.audioOutput.muted
     }
 
     Slider {
@@ -101,7 +102,7 @@ RowLayout {
         to: 100
         value: 80
 
-        onValueChanged: if (pressed && root.mediaPlayer) root.mediaPlayer.volume = value / 100
+        onValueChanged: if (pressed && root.audioOutput) root.audioOutput.volume = value / 100
 
         background: Rectangle {
             x: volBar.leftPadding
@@ -145,20 +146,24 @@ RowLayout {
             if (!seekBar.pressed)
                 seekBar.value = root.mediaPlayer.position
         }
+    }
+
+    Connections {
+        target: root.audioOutput
         function onVolumeChanged() {
             if (!volBar.pressed)
-                volBar.value = root.mediaPlayer.volume * 100
+                volBar.value = root.audioOutput.volume * 100
         }
         function onMutedChanged() {
             if (!volBar.pressed)
-                volBar.value = root.mediaPlayer.volume * 100
+                volBar.value = root.audioOutput.volume * 100
         }
     }
 
     Component.onCompleted: {
-        if (root.mediaPlayer) {
-            volBar.value = root.mediaPlayer.volume * 100
+        if (root.audioOutput)
+            volBar.value = root.audioOutput.volume * 100
+        if (root.mediaPlayer)
             seekBar.value = root.mediaPlayer.position
-        }
     }
 }
