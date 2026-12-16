@@ -149,18 +149,50 @@ export function RecordsPage() {
     return () => window.removeEventListener("message", onMessage);
   }, [navigate]);
 
-  // 兜底：iframe 30s 还没 ready 就提示（避免永远黑屏）
+  // 记录脊柱在浏览器里用 WebGL 渲染；浏览器禁用硬件加速/WebGL 时原站会跳到 unsupported，
+  // 这里提前给出明确提示，避免用户等到通用超时才看到“后端服务”误导信息。
+  useEffect(() => {
+    let available = false;
+    try {
+      const canvas = document.createElement("canvas");
+      available = Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+    } catch {
+      available = false;
+    }
+    if (!available) {
+      setError(
+        "当前浏览器没有可用的 WebGL：记录脊柱的渲染在浏览器本地进行。请开启浏览器硬件加速/WebGL，或换用 Chrome/Edge 后重试。",
+      );
+    }
+  }, [frameKey]);
+
+  // 兜底：首次要读取报告并下载多条结果视频，再初始化本地 WebGL 脊柱，给足等待时间。
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (!readyRef.current) {
-        setError((current) => current ?? "脊柱界面加载超时，请检查登录状态与后端服务后重试。");
+        setError(
+          (current) =>
+            current ??
+            "脊柱界面加载超时：渲染发生在浏览器本地，通常是结果视频较大/网络较慢或本地 WebGL 初始化失败；请重试并检查浏览器硬件加速。",
+        );
       }
-    }, 30000);
+    }, 120000);
     return () => window.clearTimeout(timer);
   }, [frameKey]);
 
   const onFrameLoad = useCallback(() => {
-    // iframe 文档加载完成不代表脊柱渲染完成，这里只记录，ready 仍以 postMessage 为准。
+    // iframe 文档加载完成不代表脊柱渲染完成，ready 仍以 postMessage 为准；
+    // 但原站明确跳到 unsupported.html 时尽快告诉用户，不要继续空等。
+    try {
+      const path = frameRef.current?.contentWindow?.location.pathname ?? "";
+      if (path.includes("/spine/unsupported")) {
+        setError(
+          "当前浏览器无法运行记录脊柱所需的 WebGL 特性；请开启硬件加速、更新显卡驱动，或换用 Chrome/Edge 后重试。",
+        );
+      }
+    } catch {
+      /* iframe 尚未可访问 */
+    }
   }, []);
 
   return (

@@ -512,8 +512,8 @@
       }
     }
     if (!ready) {
-      if (Date.now() - STARTED_AT > 6e4) {
-        showError(new Error("等待脊柱渲染超时（60s）"));
+      if (Date.now() - STARTED_AT > 12e4) {
+        showError(new Error("等待脊柱渲染超时（120s）：记录脊柱在浏览器本地用 WebGL 渲染，请检查结果视频下载速度、浏览器硬件加速/WebGL 与本地性能。"));
         return;
       }
       requestAnimationFrame(tick);
