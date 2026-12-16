@@ -16,6 +16,7 @@ class FishImageProvider;
  * QML 鐢?modelData.field 璁块棶銆? *
  * 寮傛缁撴灉閫氳繃灞炴€у彉鏇达紙NOTIFY锛? 灏戦噺淇″彿鍥炰紶锛涢敊璇粺涓€杩?lastError銆? */
 class QTcpServer;
+class QSaveFile;
 
 class Backend : public QObject {
     Q_OBJECT
@@ -51,6 +52,11 @@ class Backend : public QObject {
 
     // ---- 浜岃繘鍒剁粨鏋?----
     Q_PROPERTY(QString resultVideoPath READ resultVideoPath NOTIFY resultVideoPathChanged)
+    Q_PROPERTY(bool resultVideoDownloading READ resultVideoDownloading NOTIFY resultVideoStateChanged)
+    Q_PROPERTY(double resultVideoProgress READ resultVideoProgress NOTIFY resultVideoProgressChanged)
+    Q_PROPERTY(qint64 resultVideoReceived READ resultVideoReceived NOTIFY resultVideoProgressChanged)
+    Q_PROPERTY(qint64 resultVideoTotal READ resultVideoTotal NOTIFY resultVideoProgressChanged)
+    Q_PROPERTY(QString resultVideoError READ resultVideoError NOTIFY resultVideoStateChanged)
 
     // ---- 閿欒 ----
     Q_PROPERTY(QVariantMap lastError READ lastError NOTIFY lastErrorChanged)
@@ -117,6 +123,11 @@ public:
     QVariantList adminUsers() const { return m_adminUsers; }
     QVariantList adminJobs() const { return m_adminJobs; }
     QString resultVideoPath() const { return m_resultVideoPath; }
+    bool resultVideoDownloading() const { return m_resultVideoDownloading; }
+    double resultVideoProgress() const { return m_resultVideoProgress; }
+    qint64 resultVideoReceived() const { return m_resultVideoReceived; }
+    qint64 resultVideoTotal() const { return m_resultVideoTotal; }
+    QString resultVideoError() const { return m_resultVideoError; }
     QVariantMap lastError() const { return m_lastError; }
 
     QString token() const { return m_token; }
@@ -169,7 +180,8 @@ public:
     Q_INVOKABLE void listAttempts(const QString &id);
     Q_INVOKABLE void cancelJob(const QString &id);
     Q_INVOKABLE void loadReport(const QString &id);
-    Q_INVOKABLE void fetchResultVideo(const QString &id);
+    Q_INVOKABLE void fetchResultVideo(const QString &id, const QString &updatedAt);
+    Q_INVOKABLE void cancelResultVideo();
 
     // ---- 鎶ュ憡涓績 ----
     Q_INVOKABLE void listReports(int page, int pageSize, const QString &q,
@@ -213,6 +225,8 @@ signals:
     void adminUsersChanged();
     void adminJobsChanged();
     void resultVideoPathChanged();
+    void resultVideoStateChanged();
+    void resultVideoProgressChanged();
     void lastErrorChanged();
 
     // 动作成功通知
@@ -287,6 +301,16 @@ private:
     QVariantList m_adminUsers;
     QVariantList m_adminJobs;
     QString m_resultVideoPath;
+    QNetworkReply *m_resultVideoReply = nullptr;
+    QSaveFile *m_resultVideoFile = nullptr;
+    QString m_resultVideoJobId;
+    bool m_resultVideoDownloading = false;
+    double m_resultVideoProgress = 0;
+    qint64 m_resultVideoReceived = 0;
+    qint64 m_resultVideoTotal = 0;
+    QString m_resultVideoError;
+    int m_jobSeq = 0;
+    int m_jobAppliedSeq = 0;
     QVariantMap m_lastError;
 
     QNetworkAccessManager m_nam;

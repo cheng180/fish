@@ -13,6 +13,7 @@
 #include <QMimeDatabase>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QHostAddress>
@@ -849,9 +850,14 @@ void Backend::createAnalysisJob(const QString &videoId, const QString &modelVers
 }
 
 void Backend::loadJob(const QString &id) {
+    // 轮询可能并发，给请求编号：晚到的旧响应不许把已显示的新状态写回去
+    const int seq = ++m_jobSeq;
     getJson(QStringLiteral("/analysis-jobs/") + id, QUrlQuery(),
-            [this](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
+            [this, seq](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
                 if (!ok) { setLastError(code, msg); return; }
+                if (seq < m_jobAppliedSeq)
+                    return;
+                m_jobAppliedSeq = seq;
                 m_currentJob = body.toObject().toVariantMap();
                 emit currentJobChanged();
             });
@@ -870,6 +876,7 @@ void Backend::cancelJob(const QString &id) {
     postJson(QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/cancel"), QJsonObject(),
              [this, id](bool ok, int, const QString &code, const QString &msg, const QJsonValue &body) {
                  if (!ok) { setLastError(code, msg); return; }
+                 m_jobAppliedSeq = ++m_jobSeq;
                  m_currentJob = body.toObject().toVariantMap();
                  emit currentJobChanged();
              });
@@ -884,22 +891,210 @@ void Backend::loadReport(const QString &id) {
             });
 }
 
-void Backend::fetchResultVideo(const QString &id) {
-    getBinary(QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/result-video"),
-              [this, id](bool ok, const QByteArray &data) {
-                  if (!ok || data.isEmpty()) { setLastError(QStringLiteral("NO_RESULT"), QStringLiteral("结果视频不可用")); return; }
-                  const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
-                  QDir().mkpath(dir);
-                  const QString path = dir + QStringLiteral("/result-") + id + QStringLiteral(".mp4");
-                  QFile f(path);
-                  if (f.open(QIODevice::WriteOnly)) {
-                      f.write(data);
-                      f.close();
-                  }
-                  m_resultVideoPath = path;
-                  emit resultVideoPathChanged();
-                  emit resultVideoReady(path);
-              });
+// 结果视频缓存：<CacheLocation>/result-<jobId>.mp4 + .json 元数据（记录任务 updatedAt 判断新鲜度）
+static QString resultVideoDir()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+}
+
+static QString resultVideoFilePath(const QString &id)
+{
+    return resultVideoDir() + QStringLiteral("/result-") + id + QStringLiteral(".mp4");
+}
+
+static QString resultVideoMetaPath(const QString &id)
+{
+    return resultVideoDir() + QStringLiteral("/result-") + id + QStringLiteral(".json");
+}
+
+void Backend::fetchResultVideo(const QString &id, const QString &updatedAt) {
+    if (id.isEmpty())
+        return;
+
+    // 同一任务已在下载：不重复发起
+    if (m_resultVideoDownloading && m_resultVideoJobId == id)
+        return;
+
+    QDir().mkpath(resultVideoDir());
+    const QString path = resultVideoFilePath(id);
+    const QString metaPath = resultVideoMetaPath(id);
+    const QFileInfo fi(path);
+
+    // 缓存命中判定：文件非空，且元数据里的 updatedAt 与当前任务一致
+    bool fresh = fi.exists() && fi.size() > 0;
+    if (fresh && !updatedAt.isEmpty()) {
+        QFile mf(metaPath);
+        QJsonObject meta;
+        if (mf.open(QIODevice::ReadOnly))
+            meta = QJsonDocument::fromJson(mf.readAll()).object();
+        fresh = meta.value(QStringLiteral("updatedAt")).toString() == updatedAt;
+    }
+
+    if (fresh) {
+        m_resultVideoPath = path;
+        m_resultVideoDownloading = false;
+        m_resultVideoError.clear();
+        m_resultVideoProgress = 1.0;
+        m_resultVideoReceived = fi.size();
+        m_resultVideoTotal = fi.size();
+        emit resultVideoPathChanged();
+        emit resultVideoProgressChanged();
+        emit resultVideoStateChanged();
+        emit resultVideoReady(path);
+        return;
+    }
+
+    // 旧缓存失效：删掉再下
+    if (fi.exists())
+        QFile::remove(path);
+    QFile::remove(metaPath);
+    if (m_resultVideoFile) {
+        m_resultVideoFile->cancelWriting();
+        delete m_resultVideoFile;
+        m_resultVideoFile = nullptr;
+    }
+    if (m_resultVideoReply) {
+        QNetworkReply *old = m_resultVideoReply;
+        m_resultVideoReply = nullptr;
+        old->disconnect(this);
+        old->abort();
+        old->deleteLater();
+    }
+
+    m_resultVideoJobId = id;
+    m_resultVideoPath.clear();
+    m_resultVideoDownloading = true;
+    m_resultVideoProgress = 0;
+    m_resultVideoReceived = 0;
+    m_resultVideoTotal = 0;
+    m_resultVideoError.clear();
+    emit resultVideoPathChanged();
+    emit resultVideoProgressChanged();
+    emit resultVideoStateChanged();
+
+    m_resultVideoFile = new QSaveFile(path);
+    if (!m_resultVideoFile->open(QIODevice::WriteOnly)) {
+        delete m_resultVideoFile;
+        m_resultVideoFile = nullptr;
+        m_resultVideoDownloading = false;
+        m_resultVideoError = QStringLiteral("无法写入缓存文件");
+        emit resultVideoStateChanged();
+        return;
+    }
+
+    QNetworkReply *reply = m_nam.get(makeRequest(QStringLiteral("/analysis-jobs/") + id + QStringLiteral("/result-video")));
+    m_resultVideoReply = reply;
+
+    connect(reply, &QNetworkReply::readyRead, this, [this, reply]() {
+        if (reply != m_resultVideoReply || !m_resultVideoFile)
+            return;
+        const QByteArray chunk = reply->readAll();
+        if (!chunk.isEmpty())
+            m_resultVideoFile->write(chunk);
+    });
+
+    connect(reply, &QNetworkReply::downloadProgress, this, [this, reply](qint64 received, qint64 total) {
+        if (reply != m_resultVideoReply)
+            return;
+        m_resultVideoReceived = received;
+        m_resultVideoTotal = total > 0 ? total : 0;
+        m_resultVideoProgress = m_resultVideoTotal > 0
+                ? qBound(0.0, double(received) / double(m_resultVideoTotal), 1.0) : 0.0;
+        emit resultVideoProgressChanged();
+    });
+
+    connect(reply, &QNetworkReply::finished, this, [this, reply, path, metaPath, updatedAt]() {
+        reply->deleteLater();
+        if (reply != m_resultVideoReply)
+            return;
+        m_resultVideoReply = nullptr;
+
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const bool ok = reply->error() == QNetworkReply::NoError && status >= 200 && status < 300;
+        QSaveFile *file = m_resultVideoFile;
+        m_resultVideoFile = nullptr;
+
+        if (!ok || !file) {
+            if (file) {
+                file->cancelWriting();
+                delete file;
+            }
+            m_resultVideoDownloading = false;
+            m_resultVideoProgress = 0;
+            m_resultVideoReceived = 0;
+            m_resultVideoTotal = 0;
+            m_resultVideoError = status == 404
+                    ? QStringLiteral("结果视频不可用")
+                    : QStringLiteral("结果视频加载失败")
+                      + (reply->errorString().isEmpty() ? QString()
+                                                        : QStringLiteral("：") + reply->errorString());
+            emit resultVideoProgressChanged();
+            emit resultVideoStateChanged();
+            return;
+        }
+
+        const QByteArray rest = reply->readAll();
+        if (!rest.isEmpty())
+            file->write(rest);
+        if (!file->commit()) {
+            delete file;
+            m_resultVideoDownloading = false;
+            m_resultVideoProgress = 0;
+            m_resultVideoReceived = 0;
+            m_resultVideoTotal = 0;
+            m_resultVideoError = QStringLiteral("保存结果视频失败");
+            emit resultVideoProgressChanged();
+            emit resultVideoStateChanged();
+            return;
+        }
+        delete file;
+
+        // 写元数据，下次据此判断缓存新鲜度
+        QJsonObject metaObj;
+        metaObj.insert(QStringLiteral("jobId"), m_resultVideoJobId);
+        metaObj.insert(QStringLiteral("updatedAt"), updatedAt);
+        QSaveFile meta(metaPath);
+        if (meta.open(QIODevice::WriteOnly)) {
+            meta.write(QJsonDocument(metaObj).toJson(QJsonDocument::Compact));
+            meta.commit();
+        }
+
+        const qint64 size = QFileInfo(path).size();
+        m_resultVideoDownloading = false;
+        m_resultVideoProgress = 1.0;
+        m_resultVideoReceived = size;
+        m_resultVideoTotal = size;
+        m_resultVideoError.clear();
+        m_resultVideoPath = path;
+        emit resultVideoPathChanged();
+        emit resultVideoProgressChanged();
+        emit resultVideoStateChanged();
+        emit resultVideoReady(path);
+    });
+}
+
+void Backend::cancelResultVideo() {
+    if (!m_resultVideoDownloading && !m_resultVideoReply)
+        return;
+    if (m_resultVideoReply) {
+        QNetworkReply *r = m_resultVideoReply;
+        m_resultVideoReply = nullptr;
+        r->disconnect(this);
+        r->abort();
+        r->deleteLater();
+    }
+    if (m_resultVideoFile) {
+        m_resultVideoFile->cancelWriting();
+        delete m_resultVideoFile;
+        m_resultVideoFile = nullptr;
+    }
+    m_resultVideoDownloading = false;
+    m_resultVideoProgress = 0;
+    m_resultVideoReceived = 0;
+    m_resultVideoTotal = 0;
+    m_resultVideoError = QStringLiteral("下载已取消");
+    emit resultVideoProgressChanged();
+    emit resultVideoStateChanged();
 }
 
 // ---------------------------------------------------------------- 鎶ュ憡涓績

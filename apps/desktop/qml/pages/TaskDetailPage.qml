@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import QtMultimedia
 import FishDesktop 1.0
 import "../components"
@@ -10,10 +11,69 @@ Item {
     property string jobId: ""
     signal back()
 
+    // 结果视频：加载 / 播放 / 全屏
+    property bool autoRequested: false
+    property bool fullscreen: false
+    readonly property bool pageActive: StackView.status === StackView.Active && !root.fullscreen
+
     Component.onCompleted: {
         Backend.loadJob(jobId)
         Backend.listAttempts(jobId)
         Backend.loadReport(jobId)
+    }
+
+    function fmtBytes(b) {
+        if (!b || b <= 0) return "0 B"
+        if (b < 1024) return b + " B"
+        if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB"
+        return (b / 1024 / 1024).toFixed(1) + " MB"
+    }
+
+    function activePlayer() {
+        return root.fullscreen ? fsPlayer : player
+    }
+
+    function togglePlay() {
+        var p = activePlayer()
+        if (p.playbackState === MediaPlayer.PlayingState) p.pause()
+        else p.play()
+    }
+
+    function seekBy(ms) {
+        var p = activePlayer()
+        if (p.duration > 0)
+            p.position = Math.max(0, Math.min(p.duration, p.position + ms))
+    }
+
+    function enterFullscreen() {
+        if (root.fullscreen || player.source.toString().length === 0)
+            return
+        root.fullscreen = true
+        fsPlayer.volume = player.volume
+        fsPlayer.muted = player.muted
+        player.pause()
+        fsPlayer.position = player.position
+        fsWindow.showFullScreen()
+        fsPlayer.play()
+    }
+
+    function exitFullscreen() {
+        if (!root.fullscreen)
+            return
+        root.fullscreen = false
+        var pos = fsPlayer.position
+        var wasPlaying = fsPlayer.playbackState === MediaPlayer.PlayingState
+        fsPlayer.pause()
+        fsWindow.hide()
+        player.volume = fsPlayer.volume
+        player.muted = fsPlayer.muted
+        player.position = pos
+        if (wasPlaying) player.play()
+    }
+
+    function toggleFullscreen() {
+        if (root.fullscreen) exitFullscreen()
+        else enterFullscreen()
     }
 
     ColumnLayout {
@@ -112,51 +172,122 @@ Item {
                 // 结果视频
                 GlassCard {
                     Layout.fillWidth: true
-                    visible: Backend.currentJob.mediaType !== "PHOTO" && Backend.currentJob.status === "SUCCEEDED"
+                    visible: Backend.currentJob.id === root.jobId
+                             && Backend.currentJob.mediaType !== "PHOTO"
+                             && Backend.currentJob.status === "SUCCEEDED"
                     implicitHeight: tdVideo.implicitHeight + 40
                     ColumnLayout {
                         id: tdVideo
                         anchors.fill: parent
                         anchors.margins: 20
                         spacing: 12
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Text { text: "结果视频（检测叠加）"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true; Layout.fillWidth: true }
-                            AppButton {
-                                Layout.preferredHeight: 32
-                                text: "加载视频"
-                                variant: "ghost"
-                                fontSize: 12
-                                onClicked: Backend.fetchResultVideo(jobId)
-                            }
-                        }
+                        Text { text: "结果视频（检测叠加）"; color: Theme.text; font.pixelSize: Theme.fontBody; font.bold: true; Layout.fillWidth: true }
+
+                        // 视频画面：单击播放/暂停，双击全屏
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 320
                             radius: 10
                             color: "#000"
+                            clip: true
+
                             VideoOutput {
                                 id: videoOut
                                 anchors.fill: parent
                                 fillMode: VideoOutput.PreserveAspectFit
                             }
-                            MediaPlayer {
-                                id: player
-                                videoOutput: videoOut
-                                onSourceChanged: if (source.toString().length > 0) play()
+                            Text {
+                                anchors.centerIn: parent
+                                visible: player.source.toString().length === 0
+                                text: Backend.resultVideoDownloading ? "正在下载结果视频…" : ""
+                                color: Theme.textMuted
+                                font.pixelSize: 13
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: videoClick.restart()
+                                onDoubleClicked: { videoClick.stop(); root.toggleFullscreen() }
+                            }
+                            Timer {
+                                id: videoClick
+                                interval: 220
+                                onTriggered: root.togglePlay()
                             }
                         }
-                        Row {
-                            spacing: 12
+
+                        MediaPlayer {
+                            id: player
+                            videoOutput: videoOut
+                            volume: 0.8
+                            onSourceChanged: if (source.toString().length > 0) play()
+                        }
+
+                        // 控制条
+                        PlayerControls {
+                            Layout.fillWidth: true
+                            mediaPlayer: player
+                            fullscreenState: root.fullscreen
+                            onToggleFullscreenRequested: root.toggleFullscreen()
+                        }
+
+                        // 下载进度（播放器下方）
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            visible: Backend.resultVideoDownloading
+
                             Rectangle {
-                                width: 64; height: 30; radius: 8; color: Theme.accent
-                                Text { anchors.centerIn: parent; text: "播放"; color: "white"; font.pixelSize: 12 }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: player.play() }
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 120
+                                height: 10
+                                radius: 5
+                                color: Theme.bg1
+                                Rectangle {
+                                    width: parent.width * Math.max(0, Math.min(1, Backend.resultVideoProgress))
+                                    height: parent.height
+                                    radius: 5
+                                    color: Theme.accent
+                                }
                             }
-                            Rectangle {
-                                width: 64; height: 30; radius: 8; color: Theme.surface2
-                                Text { anchors.centerIn: parent; text: "暂停"; color: Theme.text; font.pixelSize: 12 }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: player.pause() }
+                            Text {
+                                text: Math.round(Backend.resultVideoProgress * 100) + "%"
+                                color: Theme.accent2
+                                font.pixelSize: 12
+                                font.bold: true
+                            }
+                            Text {
+                                text: Backend.resultVideoTotal > 0
+                                      ? root.fmtBytes(Backend.resultVideoReceived) + " / " + root.fmtBytes(Backend.resultVideoTotal)
+                                      : root.fmtBytes(Backend.resultVideoReceived)
+                                color: Theme.textMuted
+                                font.pixelSize: 11
+                            }
+                            AppButton {
+                                Layout.preferredHeight: 30
+                                text: "取消"
+                                variant: "ghost"
+                                fontSize: 12
+                                onClicked: Backend.cancelResultVideo()
+                            }
+                        }
+
+                        // 失败 / 取消后的重试
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            visible: !Backend.resultVideoDownloading && Backend.resultVideoError.length > 0
+                            Text {
+                                Layout.fillWidth: true
+                                text: Backend.resultVideoError
+                                color: Theme.danger
+                                font.pixelSize: 12
+                                elide: Text.ElideRight
+                            }
+                            AppButton {
+                                Layout.preferredHeight: 30
+                                text: "重试"
+                                fontSize: 12
+                                onClicked: Backend.fetchResultVideo(root.jobId, Backend.currentJob.updatedAt || "")
                             }
                         }
                     }
@@ -231,15 +362,96 @@ Item {
     Connections {
         target: Backend
         function onResultVideoPathChanged() {
-            if (Backend.resultVideoPath.length > 0) {
-                player.source = "file:///" + Backend.resultVideoPath
+            var p = Backend.resultVideoPath
+            // 路径里带任务 ID，避免把别的任务的结果视频挂到本页
+            if (p.length > 0 && p.indexOf("result-" + root.jobId) >= 0) {
+                player.source = "file:///" + p
                 player.play()
             }
         }
         function onCurrentJobChanged() {
-            if (Backend.currentJob.mediaType !== "PHOTO" && Backend.currentJob.status === "SUCCEEDED"
-                    && Backend.resultVideoPath.length === 0)
-                Backend.fetchResultVideo(jobId)
+            if (Backend.currentJob.id !== root.jobId)
+                return
+            if (!root.autoRequested && Backend.currentJob.status === "SUCCEEDED"
+                    && Backend.currentJob.mediaType !== "PHOTO") {
+                root.autoRequested = true
+                Backend.fetchResultVideo(root.jobId, Backend.currentJob.updatedAt || "")
+            }
         }
+    }
+
+    // 快捷键（仅本页处于前台且未全屏时生效）
+    Shortcut { sequence: "Space"; enabled: root.pageActive; onActivated: root.togglePlay() }
+    Shortcut { sequence: "Left"; enabled: root.pageActive; onActivated: root.seekBy(-5000) }
+    Shortcut { sequence: "Right"; enabled: root.pageActive; onActivated: root.seekBy(5000) }
+    Shortcut { sequence: "F"; enabled: root.pageActive; onActivated: root.toggleFullscreen() }
+    Shortcut { sequence: "M"; enabled: root.pageActive; onActivated: player.muted = !player.muted }
+
+    // —— 全屏播放窗口 ——
+    Window {
+        id: fsWindow
+        visible: false
+        title: "结果视频"
+        color: "#000"
+        flags: Qt.Window | Qt.FramelessWindowHint
+
+        Rectangle {
+            anchors.fill: parent
+            color: "#000"
+            focus: true
+
+            Keys.onEscapePressed: root.exitFullscreen()
+            Keys.onSpacePressed: root.togglePlay()
+            Keys.onLeftPressed: root.seekBy(-5000)
+            Keys.onRightPressed: root.seekBy(5000)
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_F) {
+                    root.exitFullscreen()
+                    event.accepted = true
+                } else if (event.key === Qt.Key_M) {
+                    fsPlayer.muted = !fsPlayer.muted
+                    event.accepted = true
+                }
+            }
+
+            VideoOutput {
+                id: fsVideoOut
+                anchors.fill: parent
+                fillMode: VideoOutput.PreserveAspectFit
+            }
+            MediaPlayer {
+                id: fsPlayer
+                videoOutput: fsVideoOut
+                source: player.source
+                volume: player.volume
+                muted: player.muted
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: fsClick.restart()
+                onDoubleClicked: { fsClick.stop(); root.exitFullscreen() }
+            }
+            Timer {
+                id: fsClick
+                interval: 220
+                onTriggered: root.togglePlay()
+            }
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 58
+                color: Qt.rgba(0, 0, 0, 0.55)
+
+                PlayerControls {
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    mediaPlayer: fsPlayer
+                    fullscreenState: true
+                    onToggleFullscreenRequested: root.exitFullscreen()
+                }
+            }
+        }
+        onVisibleChanged: if (!visible && root.fullscreen) root.exitFullscreen()
     }
 }
