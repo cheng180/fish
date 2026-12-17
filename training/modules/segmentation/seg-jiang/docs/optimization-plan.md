@@ -19,7 +19,7 @@ val mask mAP50-95 **0.7911**，test 0.8669；弱类 `heiyu` 0.5307、`luofeiyu` 
 | O2 | `seg-jiang-copypaste` | copy_paste 0.3 | 0.7828 | 0.8672 | 不采纳：val −0.0083 |
 | O3 | `seg-jiang-adamw` | AdamW + lr 0.0015 | 0.7761 | 0.8586 | 不采纳：val −0.0150，收敛不足 |
 | O4 | `seg-jiang-multiscale` | multi_scale 0.5 | 未跑 | 未跑 | 待跑 |
-| O5 | `seg-jiang-imgsz768` | imgsz 768 + batch 8 | 未跑 | 未跑 | 待跑（弱类小目标优先） |
+| O5 | `seg-jiang-mosaic-1024`（mosaic 基础上 imgsz 1024 + batch 8） | imgsz 1024 | 0.7965（best） | 未测 | **负结果**：vs mosaic 640 0.8164（−0.0199），上采样无信息，不采纳 |
 | O6 | `seg-jiang-yolo26s` | yolo26s-seg + batch 8 | 未跑 | 未跑 | 待跑（容量验证） |
 
 ## 2.1 种子复跑结果（2026-12-15）
@@ -31,6 +31,12 @@ val mask mAP50-95 **0.7911**，test 0.8669；弱类 `heiyu` 0.5307、`luofeiyu` 
 
 mosaic 三种子各自 > 对应基线种子，均值 **+0.0222**（约为基线 std 的 3 倍）→ **确认有效**，
 交付 `weights/seg-jiang-mosaic-20261215/`（seed0 权重导出 ONNX 640）；test 未提升，保留意见。
+
+## 2.2 imgsz 1024 负结果（2026-12-17）
+
+在 mosaic 640 基础上只改 `imgsz=1024`（batch 8）：训练内 val mask best 0.7965（mosaic 640 seed0 为 0.8164），
+box 0.7390 vs 0.7837 → **不采纳**，原图 640 上采样无信息。详见 `EXP-20261217-01`。
+当前最优配置仍为 **mosaic 640**（三种子 0.8117 ± 0.0030）。
 
 ## 3. 下一步（优先级）
 
