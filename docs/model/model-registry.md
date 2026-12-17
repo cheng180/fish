@@ -44,6 +44,7 @@ training/modules/classification/weights/<modelId>/
 | `seg-jiang-copypaste-20261214` | EXP-20261214-02 | 同上 | 0.7828（mask） | 0.8672（mask） | `b6402de2…` | 待导出 | 未入库（本地 tar） | — | 未采纳：val −0.0083 |
 | `seg-jiang-adamw-20261214` | EXP-20261214-03 | 同上 | 0.7761（mask） | 0.8586（mask） | `1527ad0c…` | 待导出 | 未入库（本地 tar） | — | 未采纳：val −0.0150 |
 | `seg-jiang-mosaic-20261215` | EXP-20261215-01 | Fish1 v1（分组切分） | **0.8117 ± 0.0030**（mask，3 seeds） | 0.8656（mask，seed0） | `9cdec47a…` | `cba2d9b1…` | `training/modules/segmentation/seg-jiang/weights/seg-jiang-mosaic-20261215/`（已入库） | — | **候选**：3 种子确认有效（+0.0222），可部署 |
+| `seg-jiang-mosaic-1024-20261217` | EXP-20261217-01 | Fish1 v1 同切分 | 0.7965（mask，best，训练内 val） | 未测 | `1a890527…` | 待导出 | 未入库（本地 tar） | — | 未采纳：负结果（vs mosaic 640 0.8164） |
 
 完整哈希与校验（`cls-exp006-seed0`，2026-12-08 重训并导出）：
 
