@@ -16,6 +16,21 @@ Item {
     property string pendingJobId: ""
     property string farmName: ""
 
+    // 供拖放（页面内拖放区或窗口级拖入）调用：按扩展名过滤后追加到本批次（上限 50）
+    function acceptDroppedPhotos(urls) {
+        var arr = root.selectedFiles.slice()
+        for (var i = 0; i < urls.length && arr.length < 50; ++i) {
+            var p = urls[i].toString()
+            if (/\.(jpg|jpeg|png|webp|zip)$/i.test(p))
+                arr.push(p)
+        }
+        if (arr.length !== root.selectedFiles.length) {
+            root.selectedFiles = arr
+            root.pendingJobId = ""
+        }
+        return true
+    }
+
     function zipCount() {
         var n = 0
         for (var i = 0; i < selectedFiles.length; ++i)
@@ -154,7 +169,7 @@ Item {
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "可多选；单文件 ≤ 25 MB，一次最多 50 个"
+                                text: "把照片 / ZIP 拖到这里，或点击选择 · 可多选；单文件 ≤ 25 MB，一次最多 50 个"
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.fontCaption
                             }
@@ -172,19 +187,16 @@ Item {
                             id: photoDrop
                             anchors.fill: parent
 
+                            onEntered: function(drag) { drag.acceptProposedAction() }
+
                             onDropped: function(drop) {
                                 if (!drop.hasUrls || drop.urls.length === 0)
                                     return
-                                var arr = root.selectedFiles.slice()
-                                for (var i = 0; i < drop.urls.length && arr.length < 50; ++i) {
-                                    var p = drop.urls[i].toString()
-                                    if (/\.(jpg|jpeg|png|webp|zip)$/.test(p.toLowerCase()))
-                                        arr.push(p)
-                                }
-                                if (arr.length !== root.selectedFiles.length) {
-                                    root.selectedFiles = arr
-                                    root.pendingJobId = ""
-                                }
+                                var urls = []
+                                for (var i = 0; i < drop.urls.length; ++i)
+                                    urls.push(drop.urls[i].toString())
+                                root.acceptDroppedPhotos(urls)
+                                drop.acceptProposedAction()
                             }
                         }
                     }

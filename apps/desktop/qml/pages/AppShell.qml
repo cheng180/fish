@@ -7,6 +7,7 @@ import "../components"
 Item {
     id: root
     property string initialModule: ""
+    property string currentModule: ""
     signal logoutRequested()
     signal updateRequested()
 
@@ -61,7 +62,37 @@ Item {
         onBack: content.pop()
     } }
 
+    // 全窗口拖入文件：视频 → 视频工作台，图片 / ZIP → 照片工作台
+    function handleDroppedUrls(urls) {
+        var videos = []
+        var photos = []
+        for (var i = 0; i < urls.length; i++) {
+            var u = urls[i].toString()
+            var low = u.toLowerCase()
+            if (/\.(mp4|mov|avi|mkv|webm)$/.test(low)) videos.push(u)
+            else if (/\.(jpg|jpeg|png|webp|zip)$/.test(low)) photos.push(u)
+        }
+        if (videos.length > 0) {
+            if (root.currentModule !== "upload")
+                show("upload")
+            topBar.active = "upload"
+            if (content.currentItem && typeof content.currentItem.acceptDroppedVideo === "function")
+                content.currentItem.acceptDroppedVideo(videos[0])
+            return true
+        }
+        if (photos.length > 0) {
+            if (root.currentModule !== "photos")
+                show("photos")
+            topBar.active = "photos"
+            if (content.currentItem && typeof content.currentItem.acceptDroppedPhotos === "function")
+                content.currentItem.acceptDroppedPhotos(photos)
+            return true
+        }
+        return false
+    }
+
     function show(module) {
+        root.currentModule = module
         var target
         switch (module) {
             case "upload": target = uploadPage; break

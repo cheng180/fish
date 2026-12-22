@@ -28,6 +28,16 @@ Item {
         return s === "SUCCEEDED" || s === "FAILED" || s === "CANCELLED"
     }
 
+    // 供拖放（页面内拖放区或窗口级拖入）调用：选中一个合法视频文件
+    function acceptDroppedVideo(url) {
+        var p = String(url)
+        if (!/\.(mp4|mov|avi|mkv|webm)$/i.test(p))
+            return false
+        root.selectedVideo = p
+        root.selectedVideoName = p.substring(p.lastIndexOf("/") + 1)
+        return true
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: Theme.pagePadding
@@ -148,7 +158,7 @@ Item {
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "MP4 / MOV / AVI / MKV，单文件 ≤ 25MB"
+                                text: "把视频拖到这里，或点击选择 · MP4 / MOV / AVI / MKV，单文件 ≤ 25MB"
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.fontCaption
                             }
@@ -166,15 +176,13 @@ Item {
                             id: videoDrop
                             anchors.fill: parent
 
+                            onEntered: function(drag) { drag.acceptProposedAction() }
+
                             onDropped: function(drop) {
                                 if (!drop.hasUrls || drop.urls.length === 0)
                                     return
-                                var p = drop.urls[0].toString()
-                                var low = p.toLowerCase()
-                                if (!/\.(mp4|mov|avi|mkv|webm)$/.test(low))
-                                    return
-                                root.selectedVideo = p
-                                root.selectedVideoName = p.substring(p.lastIndexOf("/") + 1)
+                                if (root.acceptDroppedVideo(drop.urls[0].toString()))
+                                    drop.acceptProposedAction()
                             }
                         }
                     }

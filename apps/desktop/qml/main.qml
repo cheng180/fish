@@ -17,6 +17,7 @@ ApplicationWindow {
 
     property string pendingModule: ""
     property bool entered: false
+    property bool dropActive: false
 
     function enterMain() {
         if (win.entered) return
@@ -28,6 +29,18 @@ ApplicationWindow {
         if (Backend.autoLogin && Backend.loggedIn && rootStack.depth === 1)
             rootStack.push(home)
         updateDelay.restart()
+    }
+
+    // 全窗口拖入文件：只有已登录的 AppShell 才接受拖放
+    function canAcceptDrop(drag) {
+        if (!drag || !drag.hasUrls) return false
+        var cur = rootStack.currentItem
+        if (!cur || typeof cur.handleDroppedUrls !== "function") return false
+        for (var i = 0; i < drag.urls.length; ++i) {
+            var low = drag.urls[i].toString().toLowerCase()
+            if (/\.(mp4|mov|avi|mkv|webm|jpg|jpeg|png|webp|zip)$/.test(low)) return true
+        }
+        return false
     }
 
     // 登录页（栈深度 1）用更深的海洋色调，与主界面区分
@@ -231,6 +244,47 @@ ApplicationWindow {
                     contentItem: Text { text: parent.text; color: "white"; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
             }
+        }
+    }
+
+    // —— 全窗口拖入导入：视频→视频工作台，照片/ZIP→照片工作台 ——
+    DropArea {
+        id: windowDrop
+        anchors.fill: parent
+        z: 500
+        onEntered: function(drag) {
+            if (win.canAcceptDrop(drag)) {
+                drag.acceptProposedAction()
+                win.dropActive = true
+            }
+        }
+        onExited: win.dropActive = false
+        onDropped: function(drop) {
+            win.dropActive = false
+            if (!drop.hasUrls) return
+            var urls = []
+            for (var i = 0; i < drop.urls.length; ++i) urls.push(drop.urls[i].toString())
+            var cur = rootStack.currentItem
+            if (cur && typeof cur.handleDroppedUrls === "function" && cur.handleDroppedUrls(urls))
+                drop.acceptProposedAction()
+        }
+    }
+
+    Rectangle {
+        id: dropOverlay
+        anchors.fill: parent
+        z: 600
+        radius: Theme.radius
+        visible: win.dropActive
+        color: Qt.rgba(0.02, 0.08, 0.16, 0.78)
+        border.color: Theme.accent
+        border.width: 2
+        Column {
+            anchors.centerIn: parent
+            spacing: 10
+            Image { anchors.horizontalCenter: parent.horizontalCenter; source: "qrc:/assets/fish.png"; width: 72; height: 72 }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "松开鼠标，开始导入"; color: "white"; font.pixelSize: 22; font.bold: true }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "视频 → 视频工作台　·　照片 / ZIP → 照片工作台"; color: Theme.textMuted; font.pixelSize: 13 }
         }
     }
 }
