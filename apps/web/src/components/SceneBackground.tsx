@@ -325,6 +325,10 @@ export function SceneBackground() {
 
     frame.addEventListener("load", onLoad);
     if (frame.contentDocument?.readyState === "complete") onLoad();
+    // iframe 的 src 可能在 effect 挂载之前就已加载完成（特别是 Vite 生产构建/缓存命中）；
+    // 不能只依赖 load 事件 + 一次 readyState 检查。轮询直到真实 journey document 出现，
+    // 否则背景 iframe 永远停在 initial about:blank 之后的等待状态。
+    timers.push(window.setInterval(onLoad, 250));
 
     return () => {
       disposed = true;
