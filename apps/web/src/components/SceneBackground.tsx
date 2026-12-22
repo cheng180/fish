@@ -14,18 +14,18 @@ const MUSIC_SRC = "/assets/audio/music-highq.ogg";
 const MUSIC_VOLUME = 0.18;
 
 const BMF_BACKGROUNDS: Record<string, string> = {
-  "/login": "marine-protected-areas",
-  "/register": "marine-protected-areas",
+  "/login": "blue-carbon-habitats",
+  "/register": "blue-carbon-habitats",
   // 三个模块用三个不同的 section=1 场景，避免工作台/报告背景撞车。
   "/upload": "sustainable-fisheries",
   "/tasks": "sustainable-fisheries",
   "/records": "sustainable-fisheries",
   "/farms": "blue-carbon-habitats",
   "/photos": "blue-carbon-habitats",
-  "/reports": "marine-protected-areas",
+  "/reports": "blue-carbon-habitats",
   "/performance": "sustainable-fisheries",
   "/trace": "sustainable-fisheries",
-  "/currents": "marine-protected-areas",
+  "/currents": "blue-carbon-habitats",
 };
 
 export function journeyForPath(pathname: string): string {
@@ -205,6 +205,7 @@ export function SceneBackground() {
     const timers: number[] = [];
     let disposed = false;
     let loadCount = 0;
+    let lastDocument: Document | null = null;
 
     const clickEnters = () => {
       try {
@@ -257,6 +258,18 @@ export function SceneBackground() {
     const revealDelay = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register") ? 10000 : 14000;
     const onLoad = () => {
       if (disposed) return;
+      // iframe 初始会经历一次 about:blank；它不应被当成“第二次加载/reload”。
+      // 同一 document 的重复 load 回调也忽略，否则首屏会被误判为 reload，提前 reveal
+      // 并跳过 BMF 进入按钮的后续重试点击。
+      const currentDocument = frame.contentDocument;
+      if (!currentDocument) return;
+      if (lastDocument === currentDocument) return;
+      try {
+        if (currentDocument.location.href === "about:blank") return;
+      } catch {
+        return;
+      }
+      lastDocument = currentDocument;
       loadCount += 1;
       // 新 journey 文档接管 iframe 后，上一页的“点进入/隐藏 UI”计时器必须作废；
       // 否则快速切换模块时旧计时器会打断新页面的转场，表现为特效消失/卡住。
