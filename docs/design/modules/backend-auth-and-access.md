@@ -33,7 +33,7 @@
 | GET | `/api/v1/auth/me` | 登录 | 返回当前用户 |
 | PATCH | `/api/v1/auth/password` | 登录 | 校验旧密码后更新哈希 |
 
-JWT payload 只放 `{ sub, username, role }`；`expiresIn` 由 `JWT_EXPIRES_IN_SECONDS` 决定（默认 3600）。**角色和状态不信任 token**，每次请求从数据库重新读取。
+JWT payload 只放 `{ sub, username, role }`；登录 token 有效期固定为 100 年（`auth.service.ts` 的 `buildSession`），对应桌面端“自动登录保持到用户主动退出登录”。`JWT_EXPIRES_IN_SECONDS` 仅保留为 JwtModule 默认值。**角色和状态不信任 token**，每次请求从数据库重新读取（账号禁用/删除立即失效）。
 
 ## 4. 鉴权流程
 
@@ -57,7 +57,7 @@ JWT payload 只放 `{ sub, username, role }`；`expiresIn` 由 `JWT_EXPIRES_IN_S
 
 ## 6. 风险与后续
 
-- 没有 refresh token，token 过期需重新登录；后续可加短期 access + 长期 refresh。
+- 没有 refresh token；登录 token 为 100 年长期有效（见上），退出登录只清客户端本地 token。服务端仍每次回查账号状态（禁用/删除即失效），但没有 token 吊销列表；后续可加 token 版本号。
 - 没有登录失败次数限制和验证码，生产前需要加限流。
 - 没有找回密码和邮箱验证流程，当前靠管理员重置（下一步补）。
 - 管理员改自己密码不强制下线：改密后旧 token 仍然有效到过期，后续可加 token 版本号。

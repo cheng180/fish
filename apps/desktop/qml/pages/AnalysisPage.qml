@@ -14,6 +14,8 @@ Item {
     property bool polling: true
     property real shownPercent: 0
     property string lastStatus: ""
+    // StackView.status 只能挂在 Item 上；放进 Timer 的绑定里会得到 false
+    readonly property bool pageActive: StackView.status === StackView.Active
 
     Component.onCompleted: Backend.loadJob(jobId)
 
@@ -22,7 +24,7 @@ Item {
         interval: 2000
         repeat: true
         // 页面不在前台时不轮询，避免覆盖其他页面的任务数据
-        running: root.polling && StackView.status === StackView.Active
+        running: root.polling && root.pageActive
         onTriggered: Backend.loadJob(jobId)
     }
 
