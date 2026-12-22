@@ -14,18 +14,18 @@ const MUSIC_SRC = "/assets/audio/music-highq.ogg";
 const MUSIC_VOLUME = 0.18;
 
 const BMF_BACKGROUNDS: Record<string, string> = {
-  "/login": "blue-carbon-habitats",
-  "/register": "blue-carbon-habitats",
+  "/login": "marine-protected-areas",
+  "/register": "marine-protected-areas",
   // 三个模块用三个不同的 section=1 场景，避免工作台/报告背景撞车。
   "/upload": "sustainable-fisheries",
   "/tasks": "sustainable-fisheries",
   "/records": "sustainable-fisheries",
   "/farms": "blue-carbon-habitats",
   "/photos": "blue-carbon-habitats",
-  "/reports": "blue-carbon-habitats",
+  "/reports": "marine-protected-areas",
   "/performance": "sustainable-fisheries",
   "/trace": "sustainable-fisheries",
-  "/currents": "blue-carbon-habitats",
+  "/currents": "marine-protected-areas",
 };
 
 export function journeyForPath(pathname: string): string {
@@ -350,7 +350,7 @@ export function SceneBackground() {
   }, []);
 
   return (
-    <div className="scene-bg scene-bg--static" aria-hidden="true" ref={sceneRef}>
+    <div className="scene-bg" aria-hidden="true" ref={sceneRef}>
       <iframe
         ref={frameRef}
         className="scene-bg__frame"
