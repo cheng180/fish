@@ -807,10 +807,7 @@ html:not(.scene-bg-ready) .auth-card {
    保证登录、报告与工作台始终能立刻看到海底背景；动态 iframe 仍保留
    在 DOM 中给后续修复复用，但不再拿它遮挡/替换可见背景。 */
 .scene-bg--static {
-  background-image: url("/assets/backgrounds/bmf-scene.jpg") !important;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background: url("/assets/backgrounds/bmf-scene.jpg") center / cover no-repeat !important;
 }
 .scene-bg--static .scene-bg__frame,
 .scene-bg--static .scene-bg__waves {
