@@ -802,6 +802,21 @@ html:not(.scene-bg-ready) .auth-card {
   z-index: 0;
 }
 
+/* 稳定的 BMF 场景底图：iframe 入口在部分浏览器/缓存命中时会卡在
+   loader 或 intro，导致登录页只剩深蓝背景。这里用同源 BMF 场景底图
+   保证登录、报告与工作台始终能立刻看到海底背景；动态 iframe 仍保留
+   在 DOM 中给后续修复复用，但不再拿它遮挡/替换可见背景。 */
+.scene-bg--static {
+  background-image: url("/assets/backgrounds/bmf-scene.jpg") !important;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.scene-bg--static .scene-bg__frame,
+.scene-bg--static .scene-bg__waves {
+  display: none !important;
+}
+
 /* 养殖场空态：不要白底，跟海洋场景统一成深色玻璃卡 */
 .empty-state {
   background:

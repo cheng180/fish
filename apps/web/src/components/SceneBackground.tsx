@@ -350,7 +350,7 @@ export function SceneBackground() {
   }, []);
 
   return (
-    <div className="scene-bg" aria-hidden="true" ref={sceneRef}>
+    <div className="scene-bg scene-bg--static" aria-hidden="true" ref={sceneRef}>
       <iframe
         ref={frameRef}
         className="scene-bg__frame"
