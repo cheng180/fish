@@ -205,7 +205,6 @@ export function SceneBackground() {
     const timers: number[] = [];
     let disposed = false;
     let loadCount = 0;
-    let lastDocument: Document | null = null;
 
     const clickEnters = () => {
       try {
@@ -258,18 +257,6 @@ export function SceneBackground() {
     const revealDelay = window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/register") ? 10000 : 14000;
     const onLoad = () => {
       if (disposed) return;
-      // iframe 初始会经历一次 about:blank；它不应被当成“第二次加载/reload”。
-      // 同一 document 的重复 load 回调也忽略，否则首屏会被误判为 reload，提前 reveal
-      // 并跳过 BMF 进入按钮的后续重试点击。
-      const currentDocument = frame.contentDocument;
-      if (!currentDocument) return;
-      if (lastDocument === currentDocument) return;
-      try {
-        if (currentDocument.location.href === "about:blank") return;
-      } catch {
-        return;
-      }
-      lastDocument = currentDocument;
       loadCount += 1;
       // 新 journey 文档接管 iframe 后，上一页的“点进入/隐藏 UI”计时器必须作废；
       // 否则快速切换模块时旧计时器会打断新页面的转场，表现为特效消失/卡住。
@@ -325,10 +312,6 @@ export function SceneBackground() {
 
     frame.addEventListener("load", onLoad);
     if (frame.contentDocument?.readyState === "complete") onLoad();
-    // iframe 的 src 可能在 effect 挂载之前就已加载完成（特别是 Vite 生产构建/缓存命中）；
-    // 不能只依赖 load 事件 + 一次 readyState 检查。轮询直到真实 journey document 出现，
-    // 否则背景 iframe 永远停在 initial about:blank 之后的等待状态。
-    timers.push(window.setInterval(onLoad, 250));
 
     return () => {
       disposed = true;
