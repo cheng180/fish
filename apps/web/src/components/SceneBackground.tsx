@@ -218,20 +218,6 @@ export function SceneBackground() {
       }
     };
 
-    const ensureDataLayer = () => {
-      // BMF theme.js 的 showUI() 会直接调用 window.dataLayer.push(...)。
-      // Journey HTML 里初始化 dataLayer 的脚本被 Complianz 包在 text/plain 中，
-      // 用户未同意统计 cookie 时不会执行；此时每次进入 section 就会抛
-      // "Cannot read properties of undefined (reading 'push')" 并阻断场景出画。
-      // 这里只补一个空的数据层桩，不启用任何统计/第三方脚本。
-      try {
-        const win = frame.contentWindow as (Window & { dataLayer?: unknown[] }) | null;
-        if (win && !Array.isArray(win.dataLayer)) win.dataLayer = [];
-      } catch {
-        /* iframe 尚未可访问 */
-      }
-    };
-
     const hideSiteUi = () => {
       try {
         const doc = frame.contentDocument;
@@ -272,7 +258,6 @@ export function SceneBackground() {
     const onLoad = () => {
       if (disposed) return;
       loadCount += 1;
-      ensureDataLayer();
       // 新 journey 文档接管 iframe 后，上一页的“点进入/隐藏 UI”计时器必须作废；
       // 否则快速切换模块时旧计时器会打断新页面的转场，表现为特效消失/卡住。
       timers.forEach((id) => window.clearTimeout(id));
