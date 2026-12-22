@@ -20,7 +20,6 @@ import { VerificationCodeService, normalizeEmail } from "./verification-code.ser
 @Injectable()
 export class AuthService {
   private readonly jwt: JwtService;
-  private readonly expiresInSeconds: number;
 
   constructor(
     @InjectRepository(UserEntity) private readonly users: Repository<UserEntity>,
@@ -31,7 +30,6 @@ export class AuthService {
   ) {
     const env = loadEnv();
     this.jwt = jwt ?? new JwtService({ secret: env.jwtSecret });
-    this.expiresInSeconds = env.jwtExpiresInSeconds;
   }
 
   /** 发送注册邮箱验证码。邮箱已注册时返回 EMAIL_TAKEN，方便前端提示改邮箱。 */
@@ -157,9 +155,12 @@ export class AuthService {
 
   private async buildSession(user: UserEntity) {
     const payload: JwtPayload = { sub: user.id, username: user.username, role: user.role };
+    // 桌面端“自动登录”只保存 accessToken（没有 refresh token），用户要求保持到主动退出登录。
+    // 这里签发 100 年的长期 token；退出登录由客户端清除本地 token，账号状态仍由 JwtAuthGuard 每次回查。
+    const expiresIn = 100 * 365 * 24 * 60 * 60;
     return {
-      accessToken: await this.jwt.signAsync(payload, { expiresIn: this.expiresInSeconds }),
-      expiresIn: this.expiresInSeconds,
+      accessToken: await this.jwt.signAsync(payload, { expiresIn }),
+      expiresIn,
       user: toPublicUser(user),
     };
   }

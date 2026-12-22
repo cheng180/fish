@@ -13,6 +13,26 @@ Item {
 
     function refresh() { Backend.listJobs(1, 60, "", "") }
 
+    // StackView.status 只能挂在 Item 上；放进 Timer 的绑定里会得到 false
+    readonly property bool pageActive: StackView.status === StackView.Active
+
+    function hasActiveJobs() {
+        if (!Backend.jobs) return false
+        for (var i = 0; i < Backend.jobs.length; ++i) {
+            var s = Backend.jobs[i].status
+            if (s !== "SUCCEEDED" && s !== "FAILED" && s !== "CANCELLED") return true
+        }
+        return false
+    }
+
+    // 有未结束任务时自动刷新，任务列表里的进度条才会动
+    Timer {
+        interval: 2500
+        repeat: true
+        running: root.pageActive && root.hasActiveJobs()
+        onTriggered: root.refresh()
+    }
+
     // —— 指标统计（只读展示，不改动任务逻辑）——
     function countAll() {
         return Backend.jobs ? Backend.jobs.length : 0

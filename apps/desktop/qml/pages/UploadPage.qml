@@ -21,6 +21,8 @@ Item {
     property string videoId: ""
     property string farmName: ""
     readonly property var cur: Backend.currentJob
+    // StackView.status 只能挂在 Item 上；放进 Timer 的绑定里会得到 false
+    readonly property bool pageActive: StackView.status === StackView.Active
 
     function isTerminal(s) {
         return s === "SUCCEEDED" || s === "FAILED" || s === "CANCELLED"
@@ -355,7 +357,7 @@ Item {
         interval: 2000
         repeat: true
         // 页面不在前台时停止轮询，避免覆盖其他页面的任务数据
-        running: root.jobId !== "" && StackView.status === StackView.Active
+        running: root.jobId !== "" && root.pageActive
                  && !(root.cur.id === root.jobId && root.isTerminal(root.cur.status))
         onTriggered: Backend.loadJob(root.jobId)
     }
